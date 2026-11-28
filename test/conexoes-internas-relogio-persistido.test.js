@@ -81,3 +81,19 @@ test('os dois visores respeitam a próxima luz oficial em vez de recalculá-la p
   metaLotes:{ativa:true,quantidade:5,dataAlvo:'2026-11-27',proximaLuzPrevistaEmMs:agora+120000}};
  for(const perfil of [false,true])assert.equal(visor(agenda,perfil).relogioTabuleiroIntegrado.textContent,'02:00');
 });
+
+test('consulta e executor Automático não herdam trava de meta/data Agendada',t=>{
+ const banco=new DatabaseSync(':memory:');t.after(()=>banco.close());
+ const sim={tabuleiro:{vendasDoCiclo:[]},abrirCatraca(){},pausarCatraca(){}};
+ const motor={banco,consultar:()=>({tabuleiro:{eventosNoCiclo:0,ciclosConcluidos:0},catraca:{giros:0},filaA:0,filaB:0}),
+  _transacao:fn=>{banco.exec('BEGIN IMMEDIATE');try{const r=fn(sim);banco.exec('COMMIT');return r;}catch(e){banco.exec('ROLLBACK');throw e;}}};
+ const catraca=new OperacaoCatracaAdminSQLite({banco,motor,agora:()=>new Date(ms('2026-11-28T10:00:00'))});
+ catraca.configurar({modo:'MANUAL',janelaInicio:'09:00',janelaFim:'18:00',metaCentrosDia:15,
+  metaDataAlvo:'2026-11-27',limiteDiario:null,revisaoEsperada:catraca.consultar().revisao,motivo:'AUTOMATICO_SEM_AGENDA_RESIDUAL'});
+ const d=catraca.consultar();
+ assert.equal(d.limiteNaoAtingido,true);
+ assert.equal(d.proximaLuzPrevistaEmMs,null);
+ assert.equal(projetarAgendaTabuleiroCompartilhada(d).modoExecucao,'NATURAL');
+ assert.equal(projetarAgendaTabuleiroCompartilhada(d).metaLotes,null);
+ assert.equal(catraca.executarGiro({origem:'FLUXO'}).motivo,'AGUARDANDO_SEIS_VENDAS');
+});

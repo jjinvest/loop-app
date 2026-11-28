@@ -315,6 +315,7 @@ class OperacaoCatracaAdminSQLite{
   const meta=this._meta();
   const diaTurno=p.inicio>=p.fim&&tempo.hora<p.fim?
    new Date(Date.parse(tempo.dia+'T12:00:00Z')-86400000).toISOString().slice(0,10):tempo.dia;
+  const programada=p.modo==='AUTOMATICA'&&meta.centrosDia>0;
   const metaAplicavel=meta.dataAlvo===null||meta.dataAlvo===diaTurno;
   const calculo=calcularIntervaloMeta({
    abertura:p.inicio,fechamento:p.fim,
@@ -331,7 +332,7 @@ class OperacaoCatracaAdminSQLite{
   const dentroDaMeta=metaAplicavel&&meta.centrosDia>0&&
    girosDia<meta.centrosDia;
   const permitido=(p.limite_diario===null||girosDia<p.limite_diario)&&
-   (meta.centrosDia===0||dentroDaMeta);
+   (!programada||dentroDaMeta);
   // O relogio e apenas uma previsao autenticada, independente de novas
   // vendas, sem autorizar um unico giro ate a prova bancaria real.
   const proximaLuzPrevistaEmMs=(p.limite_diario===null||girosDia<p.limite_diario)&&
@@ -446,7 +447,7 @@ class OperacaoCatracaAdminSQLite{
    if(p.limite_diario!==null&&this._girosDia(t.dia)>=p.limite_diario)
     return {girou:false,motivo:'LIMITE_DIARIO_DEFINIDO_PELO_ADMINISTRADOR'};
    const meta=this._meta();
-   if((origem==='AGENDA'||(origem==='FLUXO'&&meta.centrosDia>0))&&
+   if((origem==='AGENDA'||(origem==='FLUXO'&&p.modo==='AUTOMATICA'&&meta.centrosDia>0))&&
       (meta.centrosDia===0||
        (meta.dataAlvo!==null&&meta.dataAlvo!==avaliarExecucaoDistribuicao({agenda:{modo:p.modo,janelaInicio:p.inicio,janelaFim:p.fim,metaCentrosDia:meta.centrosDia},agoraMs:t.ts}).dia)||
        this._girosDia(t.dia)>=meta.centrosDia))
@@ -489,7 +490,7 @@ class OperacaoCatracaAdminSQLite{
      ultimoEventoEm:ultimo?.executado_em??null,marcoExecucaoEm:p.atualizado_em});
     const girosTurno=this.db.prepare('SELECT COUNT(*) AS n FROM loop_real_catraca_admin_giros WHERE executado_em>=? AND executado_em<?')
      .get(decisao.aberturaEmMs,decisao.fechamentoEmMs+60000).n;
-    if(meta.centrosDia>0&&girosTurno>=meta.centrosDia)
+    if(p.modo==='AUTOMATICA'&&meta.centrosDia>0&&girosTurno>=meta.centrosDia)
      falha('DISTRIBUICAO_META_DIARIA_ATINGIDA');
     if(!decisao.podeExecutar)falha('DISTRIBUICAO_'+decisao.motivo);
     this._log('EVENTO_DISTRIBUICAO',{pedidoId},t.ts);

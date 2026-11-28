@@ -5,7 +5,7 @@ const {agoraLocal,minutos}=require('./agenda-catraca-loop');
 // Não depende de START e nunca autoriza um evento.
 function preverProximaLuzDistribuicao({agenda={},agoraMs}={}){
  const meta=agenda.metaCentrosDia??0;
- if(agenda.modo==='PAUSADA'||!Number.isSafeInteger(meta)||meta<1)return null;
+ if(agenda.modo==='PAUSADA'||agenda.modo==='MANUAL'||!Number.isSafeInteger(meta)||meta<1)return null;
  const abertura=agenda.janelaInicio||'09:00',fechamento=agenda.janelaFim||'18:00';
  const inicio=minutos(abertura),fim=minutos(fechamento),local=agoraLocal(agoraMs);
  const duracao=((fim-inicio+1440)%1440)||1440;
@@ -31,8 +31,9 @@ function avaliarExecucaoDistribuicao({agenda={},agoraMs,ativa=false,
   new Date(Date.parse(local.dia+'T12:00:00Z')-86400000).toISOString().slice(0,10):local.dia;
  const comeco=Date.parse(dia+'T'+abertura+':00-03:00');
  const decorrido=agoraMs-comeco;
- const meta=agenda.metaCentrosDia??0,limite=agenda.limiteDiario??null;
- if(!Number.isSafeInteger(meta)||meta<0||meta>1000000||
+ const metaSalva=agenda.metaCentrosDia??0,limite=agenda.limiteDiario??null;
+ const meta=agenda.modo==='AUTOMATICA'?metaSalva:0;
+ if(!Number.isSafeInteger(metaSalva)||metaSalva<0||metaSalva>1000000||
     (limite!==null&&(!Number.isSafeInteger(limite)||limite<1))||
     !Number.isSafeInteger(girosHoje)||girosHoje<0||
     !['PAUSADA','MANUAL','AUTOMATICA'].includes(agenda.modo||'PAUSADA'))
@@ -48,7 +49,7 @@ function avaliarExecucaoDistribuicao({agenda={},agoraMs,ativa=false,
  if(!ativa||agenda.modo==='PAUSADA')return negar('DISTRIBUICAO_PAUSADA');
  // A última luz programada pertence ao fechamento; no livre, 18:00 fecha.
  if(decorrido<0||decorrido>=duracao*60000+(modo==='PROGRAMADO'?60000:0))return negar('FORA_DO_HORARIO');
- if(agenda.metaDataAlvo&&agenda.metaDataAlvo!==dia)return negar('FORA_DA_DATA');
+ if(agenda.modo==='AUTOMATICA'&&agenda.metaDataAlvo&&agenda.metaDataAlvo!==dia)return negar('FORA_DA_DATA');
  if(limite!==null&&girosHoje>=limite)return {...negar('LIMITE_DIARIO_ATINGIDO'),proximaLuzPrevistaEmMs:null};
  if(meta>0&&girosHoje>=meta)return {...negar('META_DIARIA_ATINGIDA'),proximaLuzPrevistaEmMs:null};
  if(intervaloMs===null&&Number.isSafeInteger(ultimoEventoEm)&&ultimoEventoEm>=agoraMs)
