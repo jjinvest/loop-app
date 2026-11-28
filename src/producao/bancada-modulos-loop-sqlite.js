@@ -150,7 +150,7 @@ class BancadaModulosLoopSQLite{
    comissoesDevidasCentavos:indicacoes*2500,
    bonusPorPosicao:this.db.prepare("SELECT i.indicador AS posicaoId,COUNT(*) AS indicacoes,COUNT(*)*2500 AS devidoCentavos,COALESCE(SUM(l.valor),0) AS bonusCentavos,COUNT(*)*2500-COALESCE(SUM(l.valor),0) AS pendenteCentavos FROM loop_teste_fluxo_indicacoes i LEFT JOIN loop_teste_fluxo_lancamentos l ON l.geracao=i.geracao AND l.referencia=i.referencia AND l.destino='BONUS' WHERE i.geracao=? GROUP BY i.indicador ORDER BY i.indicador").all(geracao),
    intervaloSegundos:(()=>{const a=this.consultarAgenda();
-    return a.metaCentrosDia>0?(((minutos(a.janelaFim)-minutos(a.janelaInicio)+1440)%1440)||1440)*60/(a.metaCentrosDia*6):null;})(),
+    return a.modo==='AUTOMATICA'&&a.metaCentrosDia>0?(((minutos(a.janelaFim)-minutos(a.janelaInicio)+1440)%1440)||1440)*60/(a.metaCentrosDia*6):null;})(),
    comissoes:indicacoes,comissoesPendentesCentavos:indicacoes*2500-destinos.BONUS,indicadores:this.db.prepare('SELECT COUNT(DISTINCT indicador) AS n FROM loop_teste_fluxo_indicacoes WHERE geracao=?').get(geracao).n,valorEventoCentavos:25000};
  }
  _lancamento(geracao,referencia,destino,valor,posicao){
@@ -358,6 +358,7 @@ class BancadaModulosLoopSQLite{
    const fluxo=modulo==='CATRACA'?this._fluxo(row.geracao):null;
    if(fluxo){
     if(acao==='CATRACA_INICIAR'){
+     if(agenda?.modo==='PAUSADA')falha('BANCADA_RELOGIO_PAUSADO');
      if(fluxo.saldoCentavos<25000)falha('FLUXO_CAIXA_INSUFICIENTE');
      row.porteira_aberta=1;
      sim.tabuleiro.proximoDaFila=opcoes=>sim.filas.proximoDaFila(opcoes);

@@ -916,7 +916,7 @@
     },
     {
       "path": "src/domain/politica-execucao-distribuicao-loop.js",
-      "sha": "0dbe6330d02462bc327cad45aebeea91a7c1c0ae"
+      "sha": "a98a407ac7c7868645701e600680d73989ab64bb"
     },
     {
       "path": "src/domain/ponte-compras-convites-demo-sqlite.js",
@@ -1340,7 +1340,7 @@
     },
     {
       "path": "src/producao/bancada-modulos-loop-sqlite.js",
-      "sha": "a873416f244376d398c6d554db33b773782fdc17"
+      "sha": "49ac9e3dc097c33f11bfac856814f9910054e4f7"
     },
     {
       "path": "src/producao/banner-mosaico-sqlite.js",
@@ -1496,7 +1496,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "3c10d1d23d85a8cf021b2e8cc826106c6616b700"
+      "sha": "bdadd15e0d07321e9a13f421faf90c8a82fd374c"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -1548,7 +1548,7 @@
     },
     {
       "path": "src/producao/operacao-catraca-admin-sqlite.js",
-      "sha": "3a2c21dfde71e7e8d990406b8321b3b017dd6096"
+      "sha": "5a5969a3f470341ef7f41fc8f91fa98dd739d97d"
     },
     {
       "path": "src/producao/operador-loja-fotos-real.js",
@@ -1588,7 +1588,7 @@
     },
     {
       "path": "src/producao/projecao-agenda-tabuleiro-compartilhada.js",
-      "sha": "d7706237114a9e7cdadda39a97b9ab55d8885564"
+      "sha": "2c998565df278053bc7fbfad874366778dfb05f0"
     },
     {
       "path": "src/producao/projecao-filas-relacional-sqlite.js",
@@ -2448,7 +2448,7 @@
     },
     {
       "path": "test/conexoes-internas-relogio-persistido.test.js",
-      "sha": "aa301abfc7aba8384650ab913e823e12f51622cc"
+      "sha": "700d46434067c3fb9ee780f6cb873e7c8a3f15fe"
     },
     {
       "path": "test/conferencia-observacoes-psp.test.js",
@@ -3296,7 +3296,7 @@
     },
     {
       "path": "test/politica-execucao-distribuicao-loop.test.js",
-      "sha": "8f6b6637980149e9795dfbe8090389011dd25df0"
+      "sha": "cd2571903a2f215dfad8f67151ad8caf58b6a029"
     },
     {
       "path": "test/ponte-catalogo-real-preview.test.js",
@@ -3516,7 +3516,7 @@
     },
     {
       "path": "test/relogio-fluxo-grade-financeiro.test.js",
-      "sha": "2e9f31de608b8b35031b54cd72609637381db8a2"
+      "sha": "0a6e4a7b290b2822b3d74a92b877cb2892360f3e"
     },
     {
       "path": "test/repositorio-catalogo-sqlite.test.js",
@@ -6157,6 +6157,76 @@
       "antes": "cb3a263319193e654c9c5839a981b85cb7d1f5e8",
       "depois": "e82989bc0a24bb8b0bd623b335f0da4d2af3e00c",
       "objetivo": "Unificação autorizada: entrada normal do operador não seleciona automaticamente bancada separada."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "src/domain/politica-execucao-distribuicao-loop.js",
+      "antes": "0dbe6330d02462bc327cad45aebeea91a7c1c0ae",
+      "depois": "a98a407ac7c7868645701e600680d73989ab64bb",
+      "objetivo": "Consertar conexões dos modos existentes conforme ordem do proprietário: Automático sem agenda residual, Agendada com cadência, Parada sem START. Preservar livros, origem de valores, telas e programação; nenhum START publicado."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "src/producao/bancada-modulos-loop-sqlite.js",
+      "antes": "a873416f244376d398c6d554db33b773782fdc17",
+      "depois": "49ac9e3dc097c33f11bfac856814f9910054e4f7",
+      "objetivo": "Consertar conexões dos modos existentes conforme ordem do proprietário: Automático sem agenda residual, Agendada com cadência, Parada sem START. Preservar livros, origem de valores, telas e programação; nenhum START publicado."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "src/producao/projecao-agenda-tabuleiro-compartilhada.js",
+      "antes": "d7706237114a9e7cdadda39a97b9ab55d8885564",
+      "depois": "ba4a27bded5206d7624d6a930021016ecb8818cb",
+      "objetivo": "Consertar conexões dos modos existentes conforme ordem do proprietário: Automático sem agenda residual, Agendada com cadência, Parada sem START. Preservar livros, origem de valores, telas e programação; nenhum START publicado."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "test/relogio-fluxo-grade-financeiro.test.js",
+      "antes": "2e9f31de608b8b35031b54cd72609637381db8a2",
+      "depois": "0a6e4a7b290b2822b3d74a92b877cb2892360f3e",
+      "objetivo": "Consertar conexões dos modos existentes conforme ordem do proprietário: Automático sem agenda residual, Agendada com cadência, Parada sem START. Preservar livros, origem de valores, telas e programação; nenhum START publicado."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "src/producao/operacao-catraca-admin-sqlite.js",
+      "antes": "3a2c21dfde71e7e8d990406b8321b3b017dd6096",
+      "depois": "5a5969a3f470341ef7f41fc8f91fa98dd739d97d",
+      "objetivo": "Correção autorizada das conexões de Parada, Automático e Agendada, preservando segurança, agenda, cofres e histórico. Testes com seis lançamentos registrados, virada diária e meta residual."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "test/conexoes-internas-relogio-persistido.test.js",
+      "antes": "aa301abfc7aba8384650ab913e823e12f51622cc",
+      "depois": "d47cc481aa470cfeabf06d0affa716e445c5dffb",
+      "objetivo": "Correção autorizada das conexões de Parada, Automático e Agendada, preservando segurança, agenda, cofres e histórico. Testes com seis lançamentos registrados, virada diária e meta residual."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "test/politica-execucao-distribuicao-loop.test.js",
+      "antes": "8f6b6637980149e9795dfbe8090389011dd25df0",
+      "depois": "cd2571903a2f215dfad8f67151ad8caf58b6a029",
+      "objetivo": "Correção autorizada das conexões de Parada, Automático e Agendada, preservando segurança, agenda, cofres e histórico. Testes com seis lançamentos registrados, virada diária e meta residual."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "3c10d1d23d85a8cf021b2e8cc826106c6616b700",
+      "depois": "bdadd15e0d07321e9a13f421faf90c8a82fd374c",
+      "objetivo": "A mesma seleção de modo governa execução e visor; modo Automático não exibe meta/data de Agendada como programação ativa. Sem mudança visual, START ou reset."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "src/producao/projecao-agenda-tabuleiro-compartilhada.js",
+      "antes": "ba4a27bded5206d7624d6a930021016ecb8818cb",
+      "depois": "2c998565df278053bc7fbfad874366778dfb05f0",
+      "objetivo": "A mesma seleção de modo governa execução e visor; modo Automático não exibe meta/data de Agendada como programação ativa. Sem mudança visual, START ou reset."
+    },
+    {
+      "data": "2026-11-28",
+      "path": "test/conexoes-internas-relogio-persistido.test.js",
+      "antes": "d47cc481aa470cfeabf06d0affa716e445c5dffb",
+      "depois": "700d46434067c3fb9ee780f6cb873e7c8a3f15fe",
+      "objetivo": "A mesma seleção de modo governa execução e visor; modo Automático não exibe meta/data de Agendada como programação ativa. Sem mudança visual, START ou reset."
     }
   ]
 }

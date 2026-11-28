@@ -36,6 +36,6 @@ test('programação noturna preserva a data de início após meia-noite',()=>{
 });
 test('pausa, data e limite barram apenas a execução',()=>{
  assert.equal(avaliar('12:00:00',{agenda:{...agenda,modo:'PAUSADA'}}).podeExecutar,false);
- assert.equal(avaliar('12:00:00',{agenda:{...agenda,metaDataAlvo:'2026-11-27'}}).motivo,'FORA_DA_DATA');
+ assert.equal(avaliar('12:00:00',{agenda:{...agenda,modo:'AUTOMATICA',metaCentrosDia:1,metaDataAlvo:'2026-11-27'}}).motivo,'FORA_DA_DATA');
  assert.equal(avaliar('12:00:00',{agenda:{...agenda,limiteDiario:1},girosHoje:1}).motivo,'LIMITE_DIARIO_ATINGIDO');
 });

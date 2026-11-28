@@ -3532,7 +3532,8 @@
    const agenda={...controle.agenda,luzesDoRelogioCompartilhado:false,
     luzesDoRelogioOperador:false,...(x.financeiro?{fluxoControlado:{
      ativa:x.catracaAtiva,modo:x.financeiro.execucao?.modo,
-     metaCentrosDia:controle.metaCentrosDia,metaDataAlvo:controle.metaDataAlvo,
+     metaCentrosDia:controle.modo==='MANUAL'?0:controle.metaCentrosDia,
+     metaDataAlvo:controle.modo==='MANUAL'?null:controle.metaDataAlvo,
      contadores:x.financeiro.contadores,
      abertura:controle.janelaInicio,fechamento:controle.janelaFim,
      motivo:x.financeiro.execucao?.motivo,

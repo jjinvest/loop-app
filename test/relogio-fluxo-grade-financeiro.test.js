@@ -177,3 +177,64 @@ test('livro da Distribuição roteia roxos, pretos e seis eventos da dourada, co
  }
  assert.ok(eventosDourados>=6,'ao menos um ciclo dourado completo foi conferido');
 });
+
+test('Automático ignora programação agendada anterior e Parada impede START e novos lançamentos',t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());
+ let agora=ms('2026-11-28T10:00:00');
+ const agenda={modo:'PAUSADA',janelaInicio:'09:00',janelaFim:'18:00',
+  metaCentrosDia:15,metaDataAlvo:'2026-11-27'};
+ const lote=new BancadaModulosLoopSQLite({banco:db,agora:()=>agora,consultarAgenda:()=>agenda});
+ lote.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparo-tres-modos-existentes'});
+ assert.throws(()=>lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-parado-nao-autorizado'}),/BANCADA_RELOGIO_PAUSADO/);
+ assert.equal(lote.consultar().catraca.catracaAtiva,false);
+ assert.equal(lote.consultar().catraca.financeiro.eventos,0);
+ agenda.modo='MANUAL';
+ lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-automatico-isolado'});
+ let f=lote.consultar().catraca.financeiro;
+ assert.equal(f.execucao.modo,'LIVRE');
+ assert.equal(f.execucao.proximaLuzPrevistaEmMs,null);
+ assert.equal(f.intervaloSegundos,null);
+ assert.equal(lote.processarRelogio().processado,true,'valor disponível alimenta o evento sem usar data/meta antiga');
+ assert.equal(lote.processarRelogio().processado,false,'mesmo instante não duplica');
+ const antes=lote.consultar().catraca.financeiro;
+ agenda.modo='PAUSADA';agora+=1000;
+ assert.equal(lote.processarRelogio().processado,false);
+ f=lote.consultar().catraca.financeiro;
+ assert.equal(f.eventos,antes.eventos);
+ assert.equal(f.saldoCentavos,antes.saldoCentavos);
+});
+
+test('Agendada de uma pessoa em 09–18 produz seis lançamentos de R$250 e preserva o histórico após meia-noite',t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());
+ let agora=ms('2026-11-28T08:59:00');
+ const agenda={modo:'AUTOMATICA',janelaInicio:'09:00',janelaFim:'18:00',
+  metaCentrosDia:1,metaDataAlvo:'2026-11-28'};
+ const lote=new BancadaModulosLoopSQLite({banco:db,agora:()=>agora,consultarAgenda:()=>agenda});
+ lote.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparo-um-centro-dia'});
+ lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-um-centro-isolado'});
+ assert.equal(lote.consultar().catraca.financeiro.intervaloSegundos,5400);
+ for(let i=1;i<=6;i++){
+  agora=ms('2026-11-28T09:00:00')+i*5400000-1;
+  assert.equal(lote.processarRelogio().processado,false,'não antecipa a luz '+i);
+  agora++;
+  assert.equal(lote.processarRelogio().processado,true,'lançamento da luz '+i);
+  assert.equal(lote.processarRelogio().processado,false,'não repete a luz '+i);
+  const f=lote.consultar().catraca.financeiro;
+  assert.equal(f.eventos,i);
+  assert.equal(f.saldoCentavos,2500000-i*25000);
+  const lanc=db.prepare("SELECT COUNT(*) n,SUM(valor) total FROM loop_teste_fluxo_lancamentos WHERE destino!='BONUS'").get();
+  assert.deepEqual({...lanc},{n:i,total:i*25000});
+ }
+ let x=lote.consultar().catraca;
+ assert.equal(x.financeiro.contadores.ciclosHoje,1);
+ assert.equal(x.financeiro.contadores.eventosHoje,6);
+ assert.equal(x.financeiro.contadores.eventosHistorico,6);
+ agora=ms('2026-11-29T00:00:00');
+ x=lote.consultar().catraca;
+ assert.equal(x.financeiro.contadores.ciclosHoje,0);
+ assert.equal(x.financeiro.contadores.eventosHoje,0);
+ assert.equal(x.financeiro.contadores.eventos24h,6);
+ assert.equal(x.financeiro.contadores.eventosHistorico,6);
+ assert.equal(x.financeiro.contadores.ciclosHistorico,1);
+ assert.equal(lote.processarRelogio().processado,false);
+});

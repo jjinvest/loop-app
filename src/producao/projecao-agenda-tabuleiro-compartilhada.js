@@ -38,7 +38,7 @@ function projetarAgendaTabuleiroCompartilhada(estado){
   contadores:estado.contadores??null,
   somenteLeitura:true,financeiroReal:false,
   modoExecucao:estado.modo==='PAUSADA'?'STOP':
-   estado.metaCentrosDia>0?'AGENDADA':'NATURAL',
+   estado.modo==='AUTOMATICA'&&estado.metaCentrosDia>0?'AGENDADA':'NATURAL',
   pausaManual:estado.modo==='PAUSADA',
   dentroDoHorario:estado.horarioPermitido===true,
   abertura:estado.janelaInicio,fechamento:estado.janelaFim,
@@ -57,7 +57,7 @@ function projetarAgendaTabuleiroCompartilhada(estado){
   ciclosRelogioHoje:estado.ciclosRelogioHoje??null,
   luzesRelogioAcumuladas:estado.luzesRelogioAcumuladas??null,
   ciclosRelogioAcumulados:estado.ciclosRelogioAcumulados??null,
-  metaLotes:estado.metaCentrosDia>0?{
+  metaLotes:estado.modo!=='MANUAL'&&estado.metaCentrosDia>0?{
    ativa:true,quantidade:estado.metaCentrosDia,
    dataAlvo:estado.metaDataAlvo??null,
    intervaloLuzSegundos:estado.intervaloLuzSegundos,
