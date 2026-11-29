@@ -588,9 +588,9 @@
     '<div class="loop03-admin-acoes"><button type="button" id="adminAtualizarPedidos">Atualizar pedidos</button><a href="/administrador">Gerenciar na Central</a></div>'
    ],
    conteudoLinks:[
-    '<h2>Links e acessos · Operador</h2>',
+    '<h2>Meus Links · Operador</h2>',
     '<p>Acessos oficiais ao escritório, à loja e à Central.</p>',
-    '<div class="loop03-admin-acoes"><a href="/escritorio/VILELA?visao=cliente">Meu escritório de cliente</a><a href="/loja/VILELA">Minha loja</a><a href="/administrador">Central do Administrador</a></div>'
+    ...[['Central do Operador','/administrador'],['Loja AKITEMM','/loja/VILELA'],['Escritório Loop 3.0','/escritorio/VILELA']].map(([rotulo,rota],i)=>'<div class="loop03-admin-campos"><label for="adminMeuLink'+i+'">'+rotulo+'</label><input id="adminMeuLink'+i+'" readonly value="'+location.origin+rota+'"><div class="loop03-admin-acoes"><a href="'+rota+'">Abrir</a><button type="button" data-copiar-link-operador="'+i+'">Copiar</button></div></div>')
    ],
    conteudoConta:[
     '<h2>Conta do operador</h2>',
@@ -604,6 +604,14 @@
    div.className='loop03-admin-section';
    div.innerHTML=linhas.join('');
    destino.prepend(div);
+   if(id==='conteudoLinks')for(const botao of div.querySelectorAll('[data-copiar-link-operador]')){
+    botao.addEventListener('click',async()=>{
+     const campo=$('adminMeuLink'+botao.dataset.copiarLinkOperador);
+     if(!campo)return;
+     try{await navigator.clipboard.writeText(campo.value);dizer('Link copiado.');}
+     catch{campo.focus();campo.select();dizer('Link selecionado. Use copiar no seu dispositivo.');}
+    });
+   }
   }
   // O painel autenticado de cofres fica SOB os dois cartões comerciais,
   // sem duplicar saldos, sem criar um quarto cofre ou mudar a visão cliente.
