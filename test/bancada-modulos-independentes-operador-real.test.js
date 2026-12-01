@@ -576,3 +576,28 @@ test('lote: START não abre a porteira, relógio sem centro não registra evento
  assert.equal(x.tabuleiro.vagas[5],null);
  assert.deepEqual(x.filaA,fechado.filaA);assert.deepEqual(x.filaB,fechado.filaB);
 });
+
+test('PDF pago individual alimenta caixa, produto e comprador distinto, posição azul e fila, sem START nem replay',t=>{
+ const c=contexto();t.after(()=>c.db.close());c.acao('CATRACA_PREPARAR_100');
+ const antes=c.teste.consultar().catraca;
+ const pagar=id=>c.teste.comandar({acao:'CATRACA_PDF_PAGO',idOperacao:id,nome:'Comprador exemplo'});
+ const r=pagar('pdf-avulso-prova-001');
+ assert.equal(r.valorCentavos,25000);assert.equal(r.financeiroReal,false);
+ assert.equal(pagar('pdf-avulso-prova-001').repetida,true);
+ let x=c.teste.consultar().catraca;
+ assert.equal(x.financeiro.saldoCentavos,antes.financeiro.saldoCentavos+25000);
+ assert.equal(x.financeiro.recebidoCentavos,antes.financeiro.recebidoCentavos+25000);
+ assert.equal(x.financeiro.vendasPorTipo.pdfs,101);
+ assert.equal(x.indicadoresComerciais.totalProdutosVendidos,101);
+ assert.equal(x.indicadoresComerciais.totalClientes,antes.indicadoresComerciais.totalClientes+1);
+ assert.equal(x.filaB.length,antes.filaB.length+1);
+ assert.equal(x.filaB.find(p=>p.id===r.posicaoId).pendente,true);
+ assert.equal(x.catracaAtiva,false);assert.equal(x.porteiraAberta,false);
+ assert.equal(x.financeiro.eventos,0);
+ pagar('pdf-avulso-prova-002');
+ x=c.teste.consultar().catraca;
+ assert.equal(x.indicadoresComerciais.totalProdutosVendidos,102);
+ assert.equal(x.indicadoresComerciais.totalClientes,antes.indicadoresComerciais.totalClientes+1);
+ assert.equal(x.financeiro.saldoCentavos,antes.financeiro.saldoCentavos+50000);
+ assert.deepEqual(new BancadaModulosLoopSQLite({banco:c.db,consultarAgenda:()=>c.agenda}).consultar().catraca.indicadoresComerciais,x.indicadoresComerciais);
+});

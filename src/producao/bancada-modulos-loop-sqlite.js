@@ -315,8 +315,21 @@ class BancadaModulosLoopSQLite{
     nickVisual:p.nome,empresa:p.empresa===true,dourada:p.empresa===true,
     pendente:p.statusAdesao==='PENDENTE',indicacoesVinculadas:p.indicacoesVinculadas||0
    });
+   const financeiro=modulo==='CATRACA'?this._fluxo(row.geracao):null;
+   let indicadoresComerciais=null;
+   if(financeiro){
+    const recebimentos=this.db.prepare('SELECT numero,pedido,tipo FROM loop_teste_fluxo_recebimentos WHERE geracao=?').all(row.geracao);
+    const titulares=new Set();
+    for(const r of recebimentos){
+     const p=sim.filas.vendasRegistradas.get(r.pedido);
+     if(!p||p.id!==r.numero)falha('FLUXO_RECEBIMENTO_POSICAO_DIVERGENTE');
+     if(r.tipo!=='DOURADA')titulares.add(p.participanteId);
+    }
+    indicadoresComerciais={fonte:'SQLITE_COMERCIAL_CONFERENCIA',financeiroReal:false,
+     totalClientes:titulares.size,totalProdutosVendidos:recebimentos.length};
+   }
    result[modulo.toLowerCase()]={
-    ...(modulo==='CATRACA'?{financeiro:this._fluxo(row.geracao)}:{}),
+    ...(modulo==='CATRACA'?{financeiro,indicadoresComerciais}:{}),
     porteiraAberta:row.porteira_aberta===1,
     catracaAtiva:row.catraca_ativa===1,
     filaA:sim.filas.filaA.map(visualFila),
@@ -360,7 +373,26 @@ class BancadaModulosLoopSQLite{
    if(acao==='CATRACA_PREPARAR_1000')return this._prepararFluxo(row,sim,1000);
    if(acao==='CATRACA_CONCILIAR_BONUS')return this._creditarBonusConfirmados(row);
    const fluxo=modulo==='CATRACA'?this._fluxo(row.geracao):null;
+   if(acao==='CATRACA_PDF_PAGO'&&!fluxo)falha('FLUXO_LOTE_NAO_PREPARADO');
    if(fluxo){
+    if(acao==='CATRACA_PDF_PAGO'){
+     if(typeof nome!=='string'||nome.trim().length<2||nome.length>70)
+      falha('BANCADA_NOME_INVALIDO');
+     const chave=nome.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+     if(!chave||chave.length>70)falha('BANCADA_NOME_INVALIDO');
+     const titular='ensaio-'+chave;
+     const ativas=[...sim.filas.filaA,...sim.filas.filaB,sim.tabuleiro.centro,...sim.tabuleiro.vagas]
+      .filter(p=>p?.participanteId===titular).length;
+     if(ativas>=10)falha('LOOP_MAXIMO_DEZ_POSICOES');
+     const pedido='pdf-avulso-'+idOperacao;
+     const r=sim.registrarPosicaoSimulada({nome:nome.trim(),participanteId:titular,
+      vendaId:pedido,adesaoPendente:true});
+     this.db.prepare('INSERT INTO loop_teste_fluxo_recebimentos VALUES(?,?,?,?,?,?)')
+      .run(row.geracao,r.posicao.id,pedido,25000,this.agora(),'AZUL');
+     return {acao,pedido,posicaoId:r.posicao.id,entrouNaFila:'B',
+      valorCentavos:25000,financeiroReal:false,porteiraAberta:row.porteira_aberta===1};
+    }
     if(acao==='CATRACA_INICIAR'){
      if(agenda?.modo==='PAUSADA')falha('BANCADA_RELOGIO_PAUSADO');
      if(fluxo.saldoCentavos<25000)falha('FLUXO_CAIXA_INSUFICIENTE');

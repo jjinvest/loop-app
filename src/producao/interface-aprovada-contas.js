@@ -1382,9 +1382,11 @@
   if(!Number.isSafeInteger(d?.totalClientes)||d.totalClientes<0||
      !(d.totalProdutosVendidos===null||
        Number.isSafeInteger(d.totalProdutosVendidos)&&d.totalProdutosVendidos>=0)||
-     d.fonte!=='SQLITE_COMERCIAL_REAL')
+     !((d.fonte==='SQLITE_COMERCIAL_REAL'&&(typeof visualTesteModulo==='undefined'||visualTesteModulo===null))||
+       (d.fonte==='SQLITE_COMERCIAL_CONFERENCIA'&&d.financeiroReal===false&&
+        typeof visualTesteModulo!=='undefined'&&visualTesteModulo==='CATRACA')))
    throw Error('INDICADORES_COMERCIAIS_INVALIDOS');
-  const assinatura=JSON.stringify([d.totalClientes,d.totalProdutosVendidos]);
+  const assinatura=JSON.stringify([d.fonte,d.totalClientes,d.totalProdutosVendidos]);
   if(destino.dataset.assinaturaComercial===assinatura&&
      destino.querySelectorAll('.loop03-resumo-contador').length===2)return;
   const cartao=(nome,valor)=>{
@@ -1399,14 +1401,15 @@
    return quadro;
   };
   destino.replaceChildren(
-   cartao('TOTAL DE CLIENTES',d.totalClientes),
-   cartao('PRODUTOS VENDIDOS',d.totalProdutosVendidos)
+   cartao(d.fonte==='SQLITE_COMERCIAL_CONFERENCIA'?'CLIENTES · CONFERÊNCIA':'TOTAL DE CLIENTES',d.totalClientes),
+   cartao(d.fonte==='SQLITE_COMERCIAL_CONFERENCIA'?'PRODUTOS · CONFERÊNCIA':'PRODUTOS VENDIDOS',d.totalProdutosVendidos)
   );
   destino.dataset.assinaturaComercial=assinatura;
  }
  let indicadoresComerciaisConsultando=false;
  async function carregarIndicadoresComerciaisOperador(){
-  if(!modoOperadorAtual||indicadoresComerciaisConsultando)return;
+  if(!modoOperadorAtual||indicadoresComerciaisConsultando||
+     (typeof visualTesteModulo!=='undefined'&&visualTesteModulo!==null))return;
   const alvo=$('adminResumoComercial');if(!alvo)return;
   indicadoresComerciaisConsultando=true;
   alvo.setAttribute('aria-busy','true');
@@ -1416,9 +1419,10 @@
    });
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw Error(d.erro||'INDICADORES_COMERCIAIS_INDISPONIVEIS');
-   if(modoOperadorAtual)mostrarResumoComercialOperador(alvo,d);
+   if(modoOperadorAtual&&(typeof visualTesteModulo==='undefined'||visualTesteModulo===null))
+    mostrarResumoComercialOperador(alvo,d);
   }catch(e){
-   if(modoOperadorAtual)alvo.textContent=
+   if(modoOperadorAtual&&(typeof visualTesteModulo==='undefined'||visualTesteModulo===null))alvo.textContent=
     'Contadores comerciais indisponíveis: '+e.message;
   }finally{indicadoresComerciaisConsultando=false;alvo.setAttribute('aria-busy','false');}
  }
@@ -1513,6 +1517,8 @@
       if(!modoOperadorAtual||visualTesteModulo!==moduloLeitura)return;
       registrarFluxoDistribuicao(x,controle);
      }
+     if(moduloLeitura==='CATRACA'&&x.financeiro&&$('adminResumoComercial'))
+      mostrarResumoComercialOperador($('adminResumoComercial'),x.indicadoresComerciais);
      const marcador=JSON.stringify([x.filaA,x.filaB,x.tabuleiro,x.financeiro?.contadores]);
      if(silencioso&&destino.dataset.marcadorFluxo===marcador){
       if(x.financeiro)aplicarSaldoCompartilhado(x.financeiro);return;
@@ -1712,6 +1718,7 @@
   if(!modoOperadorAtual||!cenarioDisponivel)return;
   ++versaoEntradaOperador;
   visualTesteModulo=ativo?'CATRACA':null;
+  if($('adminResumoComercial'))$('adminResumoComercial').replaceChildren();
   ultimoFluxoCompartilhado=null;ultimaConsultaCofres=0;limparCofresOperador();
   if($('adminCofreDouradasSaldo'))$('adminCofreDouradasSaldo').textContent='—';
   if($('adminCofreDouradasEstado'))$('adminCofreDouradasEstado').textContent='';

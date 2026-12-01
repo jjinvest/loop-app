@@ -825,6 +825,7 @@
  }
  // Bancada operacional isolada foi movida do Escritório para a CENTRAL.
  // Uma operação desta bancada não grava compra, cliente, Pix nem saldo.
+ let tipoEntradaCatraca=null;
  async function consultarBancadaCentral(){
   const painel=$('centralTestesOperacionais');
   if(!painel||!csrf)return;
@@ -841,6 +842,11 @@
       !Array.isArray(d.fila?.filaB))
     throw Error('BANCADA_FONTE_INVALIDA');
    const c=d.catraca,x=d.fila;
+   tipoEntradaCatraca=c.financeiro?.origem==='RECEBIMENTOS_FICTICIOS_SQLITE'&&c.financeiro.financeiroReal===false?
+    'CATRACA_PDF_PAGO':'CATRACA_ENTRAR';
+   const botaoEntrada=$('adminTesteFormCatracaFila')?.querySelector('button[type="submit"]');
+   if(botaoEntrada)botaoEntrada.textContent=tipoEntradaCatraca==='CATRACA_PDF_PAGO'?
+    'Registrar PDF pago fictício · R$ 250':'Adicionar à fila conectada';
    $('adminTesteEstadoCatraca').textContent=
     'Catraca: '+(c.catracaAtiva?'ATIVA':'PARADA')+
     ' · Porteira '+(c.porteiraAberta?'ABERTA':'FECHADA')+
@@ -852,7 +858,7 @@
     'Porteira da fila: '+(x.porteiraAberta?'ABERTA':'FECHADA')+
     ' · Fila A '+x.filaA.length+' · Fila B '+x.filaB.length+
     ' · Giros de teste '+x.tabuleiro.giros;
-  }catch(e){$('adminTesteMensagem').textContent=
+  }catch(e){tipoEntradaCatraca=null;$('adminTesteMensagem').textContent=
    'Leitura da bancada indisponível: '+e.message;}
  }
  async function acionarBancadaCentral(acao,extra={}){
@@ -897,7 +903,8 @@
   });
  $('adminTesteFormCatracaFila')?.addEventListener('submit',e=>{
   e.preventDefault();
-  void acionarBancadaCentral('CATRACA_ENTRAR',{
+  if(!tipoEntradaCatraca){$('adminTesteMensagem').textContent='Consulte o estado da conferência antes de registrar.';return;}
+  void acionarBancadaCentral(tipoEntradaCatraca,{
    nome:$('adminTesteNomeCatraca').value.trim()
   });
  });
