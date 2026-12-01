@@ -25,3 +25,8 @@ Registro central de alterações. Histórico anterior preservado no [índice vig
 
 ## Política obrigatória
 Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR/commit, testes efetivamente realizados, pendências, aprovação e publicação quando aplicável. Usar desenvolvimento como integração; main recebe versão aprovada. Não duplicar especificações: referenciar documentação canônica. Preservar histórico e telas aprovadas. Não confundir publicação técnica com autorização financeira ou comercial.
+
+### Consolidação documental
+- Recuperados 18 guias temáticos de 26/11 a partir de `b353a02`, preservados como acervo histórico, sem substituir regras vigentes.
+- Criada entrada central `docs/README.md`; README e AGENTS atualizados com política desenvolvimento → aprovação → main → Railway.
+- Escopo documental; nenhuma mudança em código funcional ou bancos. Testes funcionais ainda pendentes.

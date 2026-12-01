@@ -32,3 +32,7 @@ Leitura obrigatória: [continuidade START/STOP e relógio](docs/CONTINUIDADE_VIG
 ## Marco aprovado de 01/12/2026
 
 Antes de novos ajustes na Distribuição, ler [registro de aceite e preservação](docs/MARCO_APROVADO_START_LOOP_01DEZ2026.md). O código publicado aprovado pelo proprietário foi preservado na branch `preservacao/loop-3-0-start-aprovado-20261201`. Não reescrever essa referência. Não confundir preservação de código com backup de dados.
+
+## Política vigente — 01/12/2026: branches e rastreabilidade
+
+Criar, testar, corrigir e retestar exclusivamente em `desenvolvimento`. Registrar cada implementação no `CHANGELOG.md` com objetivo, alterações, evidências e pendências. Após aprovação explícita do proprietário, promover a revisão validada para `main` (REAL) e publicar no Railway, conferindo o domínio real. Durante a migração, preservar a branch atualmente publicada; não mudar bancos de dados, não excluir branches não auditadas e não alterar telas fora da missão. Esta política substitui referências anteriores à branch de trabalho, sem modificar regras de negócio.
