@@ -33,3 +33,7 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 
 ### Validação da nova branch
 - Adicionado CI exclusivo de desenvolvimento e PR para main, Node 24 conforme package.json, npm ci e npm test, sem credenciais de produção ou deploy. Resultado deve ser conferido no GitHub Actions antes da promoção.
+
+### Evidência de testes e preparação da limpeza
+- 1.803 testes passaram, zero falhas e zero ignorados no commit 6d204d7 ([CI](https://github.com/jjinvest/loop-app/actions/runs/46741571403)). Trava mantida; inventário candidato atualizado sem promover âncora externa.
+- Criada [lista única de limpeza](docs/limpeza-branches/README.md): 159 candidatas e 26 reservadas. Exclusão ainda não autorizada pela validação final; não houve alteração de refs antigas, main, Railway ou bancos.
