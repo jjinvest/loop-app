@@ -132,9 +132,9 @@ test('consulta lenta não remove cartões, não pisca texto e não duplica requi
  const alvo=new No();let n=0,soltar;
  const dados={fonte:'SQLITE_COMERCIAL_REAL',totalClientes:2,totalProdutosVendidos:0};
  const resposta=d=>({ok:true,json:async()=>d});
- const ctx={modoOperadorAtual:true,$:()=>alvo,document:{createElement:()=>new No()},
+ const ctx={modoOperadorAtual:true,visualTesteModulo:null,$:()=>alvo,document:{createElement:()=>new No()},
   fetch:async()=>{n++;return n===2?new Promise(r=>{soltar=r;}):resposta(dados);},Number,JSON};
- vm.runInNewContext(trecho+';this.atualizar=carregarIndicadoresComerciaisOperador;',ctx);
+ vm.runInNewContext(trecho+';this.atualizar=carregarIndicadoresComerciaisOperador;this.render=mostrarResumoComercialOperador;',ctx);
  await ctx.atualizar();const cards=[...alvo.children];
  const pendente=ctx.atualizar();
  assert.equal(alvo.children[0],cards[0],'cartão continua visível durante HTTP pendente');
@@ -145,4 +145,12 @@ test('consulta lenta não remove cartões, não pisca texto e não duplica requi
  ctx.fetch=async()=>resposta({...dados,totalProdutosVendidos:1});await ctx.atualizar();
  assert.notEqual(alvo.children[0],cards[0],'dado alterado é representado');
  assert.equal(alvo.attrs['aria-busy'],'false');
+ ctx.visualTesteModulo='CATRACA';
+ ctx.render(alvo,{fonte:'SQLITE_COMERCIAL_CONFERENCIA',financeiroReal:false,totalClientes:90,totalProdutosVendidos:100});
+ assert.equal(alvo.children[0].children[0].textContent,'CLIENTES · CONFERÊNCIA');
+ assert.equal(alvo.children[1].children[1].textContent,'100');
+ await ctx.atualizar();assert.equal(alvo.children[1].children[1].textContent,'100');
+ assert.throws(()=>ctx.render(alvo,dados),/INDICADORES_COMERCIAIS_INVALIDOS/);
+ ctx.visualTesteModulo=null;
+ await ctx.atualizar();assert.equal(alvo.children[1].children[1].textContent,'1');
 });
