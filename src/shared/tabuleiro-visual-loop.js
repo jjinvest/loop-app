@@ -21,10 +21,21 @@
   }
   function numero(p,centro=false){
    if(!p)return centro?'#0000':'—';
-   if(dourada(p))return rotuloDourada(p)||'●';
+   if(dourada(p))return rotuloDourada(p)||(Number.isSafeInteger(p.numero)&&p.numero>0?'#'+String(p.numero).padStart(7,'0'):'●');
    if(!Number.isSafeInteger(p.numero)||p.numero<1)
     throw Error('POSICAO_NUMERO_INVALIDO');
    return '#'+p.numero;
+  }
+  // A identidade é a da posição persistida, nunca o número da vaga.
+  function detalhePosicao(p,exibirNomesTeste=false){
+   if(dourada(p))return '';
+   const nick=typeof p?.nickVisual==='string'&&/^[A-Za-z]{1,12}$/.test(p.nickVisual)?p.nickVisual:'';
+   const nomeTeste=exibirNomesTeste===true&&typeof p?.nome==='string'?p.nome.trim().slice(0,70):'';
+   return nick||nomeTeste;
+  }
+  function tipoPosicao(p,fila){
+   return dourada(p)?'dourada':pendente(p)?'azul':aceito(p)?'verde':
+    fila==='A'?'a':fila==='B'?'b':null;
   }
   function preencherVaga(id,p,centro=false){
    const area=$(id);
@@ -33,7 +44,9 @@
    if(!esfera)throw Error('ESTRUTURA_TABULEIRO_DIVERGENTE');
    // Cor efetiva no próprio círculo: não depende da prioridade de CSS
    // antigo (estado, fila, aceite ou posicao pessoal).
-   const aparencia=dourada(p)?{
+   const fila=p?.origemFila||p?.fila;
+   const tipo=tipoPosicao(p,fila);
+   const aparenciaBase=dourada(p)?{
     fundo:'radial-gradient(circle at 28% 17%,#fff2b5 0%,#ebc35d 43%,#d29d28 76%,#8b570e 100%)',
     borda:'#fff0ae'
    }:centro?{
@@ -46,19 +59,50 @@
     fundo:'radial-gradient(circle at 28% 17%,#fff 0%,#f6f8fa 37%,#dce4ec 77%,#a5b0c1 100%)',
     borda:'#f6f9ff'
    };
+   // Quando há origem comprovada, a bola conserva a cor que tinha na fila.
+   // O centro mantém a borda roxa de função; a vaga vazia conserva o desenho original.
+   const paletas={
+    a:{fundo:'radial-gradient(circle at 29% 22%,#fff4ad,#f4b827 83%)',borda:'#fce797',texto:'#392406'},
+    b:{fundo:'radial-gradient(circle at 28% 20%,#fff,#d6dde7 80%)',borda:'#ffffff',texto:'#111827'},
+    azul:{fundo:'radial-gradient(circle at 30% 20%,#69a7f5,#1e58b0 77%)',borda:'#96c3ff',texto:'#fff'},
+    verde:{fundo:'radial-gradient(circle at 28% 17%,#caffdf 0%,#51d598 47%,#138658 80%,#075237 100%)',borda:'#baf5d3',texto:'#fff'},
+    dourada:{...aparenciaBase,texto:'#573a0b'}
+   };
+   const aparencia=p&&tipo?paletas[tipo]:aparenciaBase;
+   const corBorda=centro&&p&&tipo&&!dourada(p)?'#a66be5':aparencia.borda;
    if(typeof esfera.style?.setProperty==='function'){
     esfera.style.setProperty('background',aparencia.fundo,'important');
-    esfera.style.setProperty('border-color',aparencia.borda,'important');
+    esfera.style.setProperty('border-color',corBorda,'important');
    }else if(esfera.style){
     esfera.style.background=aparencia.fundo;
-    esfera.style.borderColor=aparencia.borda;
+    esfera.style.borderColor=corBorda;
    }
-   area.textContent=numero(p,centro);
-   // Exibir nick somente quando o backend já tiver fornecido dado autorizado.
-   // Sem identidade disponível, o espaço reservado permanece vazio.
+   const rotulo=p&&tipo&&Number.isSafeInteger(p.numero)&&p.numero>0&&!dourada(p)?
+    '#'+String(p.numero).padStart(7,'0'):numero(p,centro);
+   area.textContent=rotulo;
+   // O nome de ensaio é autorizado apenas na projeção isolada do operador.
+   const detalhe=detalhePosicao(p,p?.nomeVisualTeste===true);
    const nickArea=esfera.querySelector?.('.nick-posicao-tabuleiro');
-   if(nickArea)nickArea.textContent=typeof p?.nickVisual==='string'&&
-    /^[A-Za-z]{1,12}$/.test(p.nickVisual)?p.nickVisual:'';
+   if(nickArea)nickArea.textContent=detalhe;
+   const titulo=esfera.querySelector?.('.titulo-espaco-tabuleiro-demo');
+   for(const el of [area,nickArea,titulo]){
+    if(!el?.style)continue;
+    if(typeof el.style.setProperty==='function'){
+     if(aparencia.texto)el.style.setProperty('color',aparencia.texto,'important');
+     else el.style.removeProperty('color');
+    }else el.style.color=aparencia.texto||'';
+   }
+   if(p&&tipo&&!dourada(p)&&Number.isSafeInteger(p.indicacoesVinculadas)&&p.indicacoesVinculadas>0){
+    const indicador=document.createElement('span');
+    indicador.setAttribute('aria-label',p.indicacoesVinculadas+' indicações');
+    Object.assign(indicador.style,{display:'flex',alignItems:'center',justifyContent:'center',gap:'2px',fontSize:'0.68em',lineHeight:'1'});
+    const pessoa=document.createElement('span');
+    pessoa.className='loop03-fila-pessoa';
+    pessoa.setAttribute('aria-hidden','true');
+    Object.assign(pessoa.style,{width:'7px',height:'10px',flex:'0 0 7px',background:'#b38116'});
+    const total=document.createElement('span');total.textContent=String(p.indicacoesVinculadas);
+    indicador.append(pessoa,total);area.append(indicador);
+   }
    area.classList.toggle('posicao-dourado',dourada(p));
    area.classList.toggle('posicao-azul',pendente(p));
    area.classList.toggle('posicao-verde',aceito(p));
@@ -66,13 +110,13 @@
    // periferica seja o centro roxo. As cores visuais do tabuleiro
    // seguem titularidade/filas/pendencia/empresa.
    area.classList.toggle('posicao-cliente',p?.minha===true);
-   area.classList.toggle('posicao-fila-a',p?.fila==='A');
-   area.classList.toggle('posicao-fila-b',p?.fila==='B');
+   area.classList.toggle('posicao-fila-a',fila==='A');
+   area.classList.toggle('posicao-fila-b',fila==='B');
    area.classList.toggle('posicao-vazia',!p);
    area.classList.toggle('loop03-iluminada',p?.minha===true);
    esfera.setAttribute('aria-label',(centro?'Centro':'Vaga do tabuleiro')+
-    ': '+(p?(dourada(p)?'dourada · ':'')+numero(p).replace('\n',' · '):
-    'vazio')+(p?.minha?' · minha posição':''));
+    ': '+(p?(dourada(p)?'dourada · ':'')+rotulo.replace('\n',' · '):
+    'vazio')+(detalhe?' · '+detalhe:'')+(p?.minha?' · minha posição':''));
   }
   function preencherFila(id,itens,tipo,{inicio=0,exibirNomesTeste=false,reservarLugares=0}={}){
    if(!Number.isSafeInteger(inicio)||inicio<0)throw Error('FILA_INICIO_INVALIDO');
@@ -97,16 +141,14 @@
     linha.className='loop03-linha-fila';
     const numeroPosicao=Number.isSafeInteger(p?.numero)&&p.numero>0?p.numero:null;
     const ouro=dourada(p);
-    const nick=!ouro&&typeof p?.nickVisual==='string'&&/^[A-Za-z]{1,12}$/.test(p.nickVisual)?p.nickVisual:'';
-    const nomeTeste=exibirNomesTeste===true&&!ouro&&typeof p?.nome==='string'?p.nome.trim().slice(0,70):'';
-    const detalhe=nick||nomeTeste;
+    const detalhe=detalhePosicao(p,exibirNomesTeste);
     const ordemBranca=document.createElement('span');
     ordemBranca.className='loop03-fila-ordinal-branca';
     ordemBranca.textContent=String(ordem);
     ordemBranca.setAttribute('aria-label','Lugar '+ordem+' na fila');
     const inicial=document.createElement('button');
     inicial.type='button';
-    inicial.className='loop03-inicial-fila loop03-bola-interativa '+(ouro?'loop03-dourada':pendente(p)?'loop03-azul':aceito(p)?'loop03-verde':tipo==='A'?'loop03-a':'loop03-b');
+    inicial.className='loop03-inicial-fila loop03-bola-interativa '+('loop03-'+tipoPosicao(p,tipo));
     const identificacao=document.createElement('span');
     identificacao.className='loop03-numero-titular';
     const numeroCompleto=numeroPosicao===null?'':'#'+String(numeroPosicao).padStart(7,'0');
