@@ -674,11 +674,17 @@ function montarGatewayAdminComercial(app,{
   const b=req.body;
   const permitidos=b.acao==='CONFIGURAR'?
    ['acao','modo','janelaInicio','janelaFim','limiteDiario',
-    'metaCentrosDia','metaDataAlvo','revisaoEsperada','motivo']:
+    'metaCentrosDia','metaDataAlvo','revisaoEsperada','motivo','conferencia']:
    b.acao==='GIRAR'?['acao']:null;
-  if(!permitidos||Object.keys(b).some(k=>!permitidos.includes(k)))
+  if(!permitidos||Object.keys(b).some(k=>!permitidos.includes(k))||
+     (b.conferencia!==undefined&&typeof b.conferencia!=='boolean'))
    return res.status(400).json({erro:'CATRACA_ACAO_OU_CAMPOS_INVALIDOS'});
   try{
+   if(b.conferencia===true){
+    const f=bancadaOperacional?.consultar()?.catraca?.financeiro;
+    if(f?.origem!=='RECEBIMENTOS_FICTICIOS_SQLITE'||f.financeiroReal!==false)
+     return res.status(409).json({erro:'CONFERENCIA_LOTE_NAO_PREPARADO'});
+   }
    const resultado=b.acao==='CONFIGURAR'?
     catraca.configurar({modo:b.modo,janelaInicio:b.janelaInicio,
      janelaFim:b.janelaFim,limiteDiario:b.limiteDiario,
@@ -687,7 +693,27 @@ function montarGatewayAdminComercial(app,{
     catraca.executarGiro({origem:'OPERADOR'});
    const proximos=resultado.girou&&integradorComercialEnsaio?
     integradorComercialEnsaio.sincronizar():null;
+   // Salvar a agenda de conferência arma o relógio isolado.
+   // A porteira mantém seu estado; nenhum giro ou pagamento real.
+   let conferencia=null;
+   if(b.conferencia===true&&b.acao==='CONFIGURAR'){
+    try{
+     const acao=resultado.modo==='AUTOMATICA'&&resultado.metaCentrosDia>0?
+      'CATRACA_INICIAR':resultado.modo==='PAUSADA'||resultado.modo==='AUTOMATICA'?
+       'CATRACA_PAUSAR':null;
+     if(acao)bancadaOperacional.comandar({acao,idOperacao:'agenda-conferencia-'+resultado.revisao});
+     const c=bancadaOperacional.consultar().catraca;
+     conferencia={confirmada:true,financeiroReal:false,
+      catracaAtiva:c.catracaAtiva,porteiraAberta:c.porteiraAberta,
+      motivo:c.financeiro.execucao?.motivo??null};
+    }catch(e){
+     // A política foi persistida; informar falha da ativação sem
+     // declarar o relógio operacional quando o segundo registro falhou.
+     conferencia={confirmada:false,financeiroReal:false,erro:e.codigo||'CONFERENCIA_RELOGIO_INDISPONIVEL'};
+    }
+   }
    return res.json({...resultado,financeiroReal:false,
+    ...(conferencia?{conferencia}:{}),
     ...(proximos?{eventosReabastecidos:proximos.novosEventos}:{})});
   }catch(e){
    const codigo=e.codigo||'CATRACA_OPERACAO_INDISPONIVEL';

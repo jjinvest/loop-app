@@ -1540,3 +1540,51 @@ test('conferência HTTP: só operador vincula e só titular autenticado lê seus
  assert.equal(x.motor.consultar().catraca.giros,0);
  assert.equal((await fetch(base+'/api/financeiro/me',{headers:{Cookie:a}})).status,200);
 });
+
+
+test('salvar programação de conferência arma relógio sem START, preserva porteira e permite STOP',async t=>{
+ const x=await fixture(t);
+ const {BancadaModulosLoopSQLite}=require('../src/producao/bancada-modulos-loop-sqlite');
+ const {OperacaoCatracaAdminSQLite}=require('../src/producao/operacao-catraca-admin-sqlite');
+ const dbTeste=new DatabaseSync(':memory:');t.after(()=>dbTeste.close());
+ let agora=Date.parse('2026-11-23T12:00:00Z');
+ const operacao=new OperacaoCatracaAdminSQLite({banco:x.db,motor:x.motor,agora:()=>new Date(agora)});
+ const bancada=new BancadaModulosLoopSQLite({banco:dbTeste,agora:()=>agora,consultarAgenda:()=>operacao.consultar()});
+ bancada.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparo-agenda-http'});
+ const origin='https://contas.example.invalid';
+ const app=criarAppIdentidadeLoop({contas:x.contas,motorLoop:x.motor,origemHttps:origin,
+  adminComercial:{catalogo:x.catalogo,controle:x.controle,sessoes:x.sessoes,
+   auditoria:x.auditoria,manutencao:x.manutencao,bancadaOperacional:bancada,operacaoCatraca:operacao}});
+ const server=app.listen(0,'127.0.0.1');await once(server,'listening');
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const base='http://127.0.0.1:'+server.address().port;
+ const login=await fetch(base+'/administrador/entrar',{method:'POST',redirect:'manual',
+  headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},
+  body:new URLSearchParams({senha:'CredencialAdminSomenteEnsaios2026!Complexa'})});
+ assert.equal(login.status,303);const cookie=login.headers.get('set-cookie').split(';')[0];
+ const token=await (await fetch(base+'/api/admin/comercial/sessao',{headers:{Cookie:cookie}})).json();
+ const headers={Cookie:cookie,Origin:origin,'Content-Type':'application/json','X-Loop-Admin-Csrf':token.csrfToken};
+ const salvar=async(modo,conferencia=true)=>{
+  const r=await fetch(base+'/api/admin/loop/controle',{method:'POST',headers,
+   body:JSON.stringify({acao:'CONFIGURAR',modo,janelaInicio:'09:00',janelaFim:'10:00',
+    limiteDiario:null,metaCentrosDia:10,metaDataAlvo:null,revisaoEsperada:operacao.consultar().revisao,
+    motivo:'AJUSTE_OPERACIONAL',...(conferencia?{conferencia:true}:{})})});
+  assert.equal(r.status,200);return r.json();
+ };
+ const normal=await salvar('AUTOMATICA',false);
+ assert.equal(normal.conferencia,undefined);assert.equal(bancada.consultar().catraca.catracaAtiva,false);
+ const armado=await salvar('AUTOMATICA');
+ assert.equal(armado.conferencia.confirmada,true);assert.equal(armado.conferencia.catracaAtiva,true);
+ assert.equal(armado.conferencia.porteiraAberta,false);
+ assert.equal(bancada.consultar().catraca.financeiro.eventos,0);
+ assert.equal(bancada.processarRelogio().processado,false);
+ bancada.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-agenda-http'});
+ assert.equal(bancada.consultar().catraca.catracaAtiva,true);
+ agora+=60000;assert.equal(bancada.processarRelogio().processado,true);
+ const parado=await salvar('PAUSADA');
+ assert.equal(parado.conferencia.confirmada,true);assert.equal(parado.conferencia.catracaAtiva,false);
+ assert.equal(parado.conferencia.porteiraAberta,true);
+ agora+=60000;assert.equal(bancada.processarRelogio().processado,false);
+ assert.equal(bancada.consultar().catraca.financeiro.eventos,1);
+ assert.equal(x.motor.consultar().catraca.giros,0);
+});
