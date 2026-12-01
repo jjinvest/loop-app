@@ -1521,6 +1521,27 @@ test('conferência HTTP: só operador vincula e só titular autenticado lê seus
   assert.equal(r.status,200);return r.headers.get('set-cookie').split(';')[0];
  };
  const a=await entrar('Comprador'),b=await entrar('Outro');
+ const espelho=base+'/api/loop/conferencia/distribuicao';
+ assert.equal((await fetch(espelho)).status,401);
+ const consultarEspelho=async()=>{
+  const resposta=await fetch(espelho,{headers:{Cookie:a}});
+  assert.equal(resposta.status,200);
+  const e=await resposta.json();
+  const op=bancada.consultar().catraca;
+  assert.equal(e.somenteLeitura,true);
+  assert.equal(e.financeiroReal,false);
+  assert.equal(e.sacavel,false);
+  assert.equal(e.filaA.length,op.filaA.length);
+  assert.equal(e.filaB.length,op.filaB.length);
+  assert.equal(e.eventos,op.tabuleiro.eventosNoCiclo);
+  assert.equal(e.giros,op.tabuleiro.giros);
+  assert.equal(e.centro?.numero,op.tabuleiro.centroPosicao?.numero);
+  assert.deepEqual(e.vagas.map(p=>p?.numero),
+   op.tabuleiro.vagasPosicoes.map(p=>p?.numero));
+  assert.equal(e.filaA.some(p=>Object.hasOwn(p,'titular')),false);
+ };
+ await consultarEspelho();
+
  const post=(cookie,csrf)=>fetch(escrita,{method:'POST',headers:{Cookie:cookie,Origin:origin,
   'Content-Type':'application/json',...(csrf?{'X-Loop-Admin-Csrf':csrf}:{})},
   body:JSON.stringify({acao:'CATRACA_VINCULAR_TITULAR',idOperacao:'vinculo-http-titular',posicaoId,nome:'Comprador'})});
@@ -1535,6 +1556,7 @@ test('conferência HTTP: só operador vincula e só titular autenticado lê seus
  bancada.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-http-titular'});
  bancada.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-http-titular'});
  for(let i=1;i<=6;i++){agora+=1000;assert.equal(bancada.processarRelogio().processado,true);}
+ await consultarEspelho();
  const d=await ler(a);assert.equal(d.participacaoCentavos,75000);assert.equal(d.sacavel,false);
  assert.equal(d.posicoes[0].numero,posicaoId);assert.deepEqual((await ler(b)).posicoes,[]);
  assert.equal(x.motor.consultar().catraca.giros,0);
