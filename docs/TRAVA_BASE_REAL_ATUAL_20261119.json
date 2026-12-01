@@ -3400,7 +3400,7 @@
     },
     {
       "path": "test/promocao-pedido-motor-ensaio-sqlite.test.js",
-      "sha": "7cbd6b1f2dae53cb80e99f34efa70fd10334a0e1"
+      "sha": "51d6743fbcbb79e334ecfe3e47342b1ea7ef1839"
     },
     {
       "path": "test/prontidao-financeira-ensaio.test.js",
@@ -6395,6 +6395,13 @@
       "antes": "a3d8decd3870c3a00d65bfbd79aaa59ea2b97617",
       "depois": "df65e2ba635fd239eb0394e008f5241720fdf062",
       "objetivo": "Conferência privada carregada pela entrada da aba, sem acoplar a função de saque e preservando sua prova isolada."
+    },
+    {
+      "data": "2026-11-30",
+      "path": "test/promocao-pedido-motor-ensaio-sqlite.test.js",
+      "antes": "7cbd6b1f2dae53cb80e99f34efa70fd10334a0e1",
+      "depois": "51d6743fbcbb79e334ecfe3e47342b1ea7ef1839",
+      "objetivo": "Provar por HTTP sessão do operador, CSRF, isolamento de dois titulares, crédito fictício após seis eventos e ausência de giros reais."
     }
   ]
 }
