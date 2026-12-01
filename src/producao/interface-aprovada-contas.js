@@ -3404,6 +3404,7 @@
     salvar.disabled=true;status.textContent='Salvando programação…';
     try{
      const token=await obterCsrfOperadorReal();
+     const conferencia=visualTesteModulo==='CATRACA';
      const response=await fetch('/api/admin/loop/controle',{
       method:'POST',credentials:'same-origin',cache:'no-store',
       headers:{'Content-Type':'application/json','X-Loop-Admin-Csrf':token},
@@ -3411,7 +3412,8 @@
        janelaInicio:inicio.value,janelaFim:fim.value,
        limiteDiario:limiteRaw===''?null:Number(limiteRaw),
        metaCentrosDia:Number(meta.value),metaDataAlvo:data.value||null,
-       revisaoEsperada:d.revisao,motivo:'AJUSTE_OPERACIONAL'})
+       revisaoEsperada:d.revisao,motivo:'AJUSTE_OPERACIONAL',
+       ...(conferencia?{conferencia:true}:{})})
      });
      const resultado=await response.json().catch(()=>({}));
      if(!response.ok||resultado.alterado!==true)
@@ -3439,6 +3441,15 @@
       dataAgendaOperador(atual.metaDataAlvo)+' · '+atual.janelaInicio+'–'+
       atual.janelaFim+' · '+atual.metaCentrosDia+' centros ('+
       (atual.metaCentrosDia*6)+' luzes). ';
+     if(conferencia){
+      const c=resultado.conferencia;
+      if(c?.confirmada!==true||c.financeiroReal!==false){
+       status.textContent+='Relógio de conferência não confirmado: '+(c?.erro||'RESPOSTA_INDISPONIVEL');
+      }else{
+       status.textContent+=(c.catracaAtiva?'Relógio armado. ':'Relógio parado. ')+
+        (c.porteiraAberta?'Porteira aberta.':'Porteira fechada.');
+      }
+     }
      await carregarTabuleiroOperador();
     }catch(e){status.textContent='Alteração não realizada: '+e.message;}
     finally{salvar.disabled=false;}
