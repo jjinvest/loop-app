@@ -601,3 +601,30 @@ test('PDF pago individual alimenta caixa, produto e comprador distinto, posiçã
  assert.equal(x.financeiro.saldoCentavos,antes.financeiro.saldoCentavos+50000);
  assert.deepEqual(new BancadaModulosLoopSQLite({banco:c.db,consultarAgenda:()=>c.agenda}).consultar().catraca.indicadoresComerciais,x.indicadoresComerciais);
 });
+
+test('titular explicitamente vinculado lê somente créditos fictícios de sua posição, sem saque nem reatribuição',t=>{
+ const c=contexto();t.after(()=>c.db.close());c.agenda.metaCentrosDia=0;c.acao('CATRACA_PREPARAR_100');
+ const {chaveTitularConferencia}=require('../src/producao/bancada-modulos-loop-sqlite');
+ const chave=Buffer.alloc(32,7),a=chaveTitularConferencia(chave,'conta-a'),b=chaveTitularConferencia(chave,'conta-b');
+ const p=c.teste.consultar().catraca.filaA[0].id;
+ const vincular=(id,posicaoId,chaveTitular)=>c.teste.vincularTitularConferencia({idOperacao:id,posicaoId,chaveTitular});
+ assert.equal(vincular('vinculo-titular-001',p,a).vinculado,true);
+ assert.equal(vincular('vinculo-titular-001',p,a).repetida,true);
+ assert.throws(()=>vincular('vinculo-titular-002',p,b),/CONFERENCIA_VINCULO_JA_DEFINIDO/);
+ assert.equal(c.teste.consultarTitularConferencia(a).participacaoCentavos,0);
+ assert.deepEqual(c.teste.consultarTitularConferencia(b).posicoes,[]);
+ c.acao('CATRACA_ABRIR_PORTEIRA');c.acao('CATRACA_INICIAR');
+ assert.equal(c.teste.consultar().catraca.tabuleiro.centroPosicao.numero,p);
+ for(let i=1;i<=6;i++){
+  c.mudarTempo(Date.parse('2026-11-23T12:00:00Z')+1000*i);
+  assert.equal(c.teste.processarRelogio().processado,true);
+ }
+ const x=c.teste.consultarTitularConferencia(a);
+ assert.equal(x.participacaoCentavos,75000);assert.equal(x.financeiroReal,false);assert.equal(x.sacavel,false);
+ assert.equal(x.posicoes.length,1);assert.equal(x.posicoes[0].numero,p);
+ assert.equal(x.bonusCentavos,c.db.prepare("SELECT COALESCE(SUM(valor),0) n FROM loop_teste_fluxo_lancamentos WHERE destino='BONUS' AND posicao=?").get(p).n);
+ assert.deepEqual(c.teste.consultarTitularConferencia(b).posicoes,[]);
+ const reiniciado=new BancadaModulosLoopSQLite({banco:c.db,consultarAgenda:()=>c.agenda});
+ assert.deepEqual(reiniciado.consultarTitularConferencia(a),x);
+ assert.equal(c.db.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'loop_real_%'").get().n,0);
+});

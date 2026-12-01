@@ -1,6 +1,7 @@
 'use strict';
 const express=require('express');
 const {createHash}=require('node:crypto');
+const {chaveTitularConferencia}=require('./bancada-modulos-loop-sqlite');
 const {validar:validarFotoOperador}=require('../domain/akitemm-midia-avaliacoes-demo');
 const {COOKIE_ADMIN}=require('./sessao-admin-comercial-sqlite');
 const {OperacaoCatracaAdminSQLite}=require('./operacao-catraca-admin-sqlite');
@@ -715,8 +716,18 @@ function montarGatewayAdminComercial(app,{
      Object.keys(req.body).some(k=>
       !['acao','idOperacao','nome','posicaoId'].includes(k)))
    return res.status(400).json({erro:'BANCADA_COMANDO_INVALIDO'});
-  try{return res.set('Cache-Control','private, no-store').json(
-   bancadaOperacional.comandar(req.body));}
+  try{
+   if(req.body.acao==='CATRACA_VINCULAR_TITULAR'){
+    const {nome:nick,posicaoId,idOperacao}=req.body;
+    if(!contas||typeof nick!=='string'||!/^[A-Za-z]{1,12}$/.test(nick))
+     erro('CONFERENCIA_NICK_INVALIDO');
+    const titular=contas.banco.prepare('SELECT id FROM loop_real_contas WHERE nick=? COLLATE NOCASE').get(nick);
+    if(!titular)erro('CONFERENCIA_TITULAR_NAO_ENCONTRADO');
+    return res.set('Cache-Control','private, no-store').json(bancadaOperacional.vincularTitularConferencia({
+     idOperacao,posicaoId,chaveTitular:chaveTitularConferencia(contas.keyCodigo,titular.id)
+    }));
+   }
+   return res.set('Cache-Control','private, no-store').json(bancadaOperacional.comandar(req.body));}
   catch(e){const codigo=e.codigo||'BANCADA_OPERACAO_INDISPONIVEL';
    return res.status(/INVALID|OPERACAO_INVALIDA/.test(codigo)?400:409)
     .json({erro:codigo});}

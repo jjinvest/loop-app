@@ -1492,3 +1492,51 @@ test('outbox: loja confirma compras sem giro, persiste fila de eventos e ignora 
  assert.deepEqual(x.outbox.listarPendentes().map(p=>p.pedido_id),[a.pedidoId]);
  assert.equal(x.motor.consultar({titularId:x.titular.titularId}).catraca.giros,0);
 });
+
+test('conferência HTTP: só operador vincula e só titular autenticado lê seus créditos fictícios',async t=>{
+ const x=await fixture(t);
+ const {BancadaModulosLoopSQLite}=require('../src/producao/bancada-modulos-loop-sqlite');
+ const dbTeste=new DatabaseSync(':memory:');t.after(()=>dbTeste.close());
+ let agora=Date.parse('2026-11-23T12:00:00Z');
+ const bancada=new BancadaModulosLoopSQLite({banco:dbTeste,agora:()=>agora,
+  consultarAgenda:()=>({modo:'MANUAL',janelaInicio:'09:00',janelaFim:'18:00',metaCentrosDia:0})});
+ bancada.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparo-http-titular'});
+ const posicaoId=bancada.consultar().catraca.filaA[0].id;
+ const origin='https://contas.example.invalid';
+ const app=criarAppIdentidadeLoop({contas:x.contas,motorLoop:x.motor,origemHttps:origin,
+  adminComercial:{catalogo:x.catalogo,controle:x.controle,sessoes:x.sessoes,
+   auditoria:x.auditoria,manutencao:x.manutencao,bancadaOperacional:bancada}});
+ const server=app.listen(0,'127.0.0.1');await once(server,'listening');
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const base='http://127.0.0.1:'+server.address().port,leitura=base+'/api/financeiro/conferencia',
+  escrita=base+'/api/admin/loop/testes-modulos';
+ const login=await fetch(base+'/administrador/entrar',{method:'POST',redirect:'manual',
+  headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},
+  body:new URLSearchParams({senha:'CredencialAdminSomenteEnsaios2026!Complexa'})});
+ assert.equal(login.status,303);const admin=login.headers.get('set-cookie').split(';')[0];
+ const token=await (await fetch(base+'/api/admin/comercial/sessao',{headers:{Cookie:admin}})).json();
+ const entrar=async nick=>{
+  const r=await fetch(base+'/api/contas/entrar',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},
+   body:JSON.stringify({nick,senha:'SenhaDeEnsaio2026!'})});
+  assert.equal(r.status,200);return r.headers.get('set-cookie').split(';')[0];
+ };
+ const a=await entrar('Comprador'),b=await entrar('Outro');
+ const post=(cookie,csrf)=>fetch(escrita,{method:'POST',headers:{Cookie:cookie,Origin:origin,
+  'Content-Type':'application/json',...(csrf?{'X-Loop-Admin-Csrf':csrf}:{})},
+  body:JSON.stringify({acao:'CATRACA_VINCULAR_TITULAR',idOperacao:'vinculo-http-titular',posicaoId,nome:'Comprador'})});
+ assert.equal((await fetch(leitura)).status,401);
+ assert.equal((await post(a,token.csrfToken)).status,401);
+ assert.equal((await post(admin,null)).status,403);
+ assert.equal((await post(admin,token.csrfToken)).status,200);
+ const ler=async cookie=>{const r=await fetch(leitura,{headers:{Cookie:cookie}});assert.equal(r.status,200);return r.json();};
+ assert.equal((await ler(a)).participacaoCentavos,0);
+ assert.deepEqual((await ler(b)).posicoes,[]);
+ assert.equal((await fetch(leitura+'?titularId='+x.titular.titularId,{headers:{Cookie:b}})).status,400);
+ bancada.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-http-titular'});
+ bancada.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-http-titular'});
+ for(let i=1;i<=6;i++){agora+=1000;assert.equal(bancada.processarRelogio().processado,true);}
+ const d=await ler(a);assert.equal(d.participacaoCentavos,75000);assert.equal(d.sacavel,false);
+ assert.equal(d.posicoes[0].numero,posicaoId);assert.deepEqual((await ler(b)).posicoes,[]);
+ assert.equal(x.motor.consultar().catraca.giros,0);
+ assert.equal((await fetch(base+'/api/financeiro/me',{headers:{Cookie:a}})).status,200);
+});

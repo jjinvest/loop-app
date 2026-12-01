@@ -908,6 +908,14 @@
    nome:$('adminTesteNomeCatraca').value.trim()
   });
  });
+ $('adminTesteVincularTitular')?.addEventListener('click',()=>{
+  const posicaoId=Number($('adminTestePosicaoCatraca').value);
+  const nome=$('adminTesteNickTitular').value.trim();
+  if(!Number.isSafeInteger(posicaoId)||posicaoId<1||!/^[A-Za-z]{1,12}$/.test(nome)){
+   $('adminTesteMensagem').textContent='Informe o número da posição e o nick exato da conta.';return;
+  }
+  void acionarBancadaCentral('CATRACA_VINCULAR_TITULAR',{posicaoId,nome});
+ });
  $('adminTesteFormFila')?.addEventListener('submit',e=>{
   e.preventDefault();
   void acionarBancadaCentral('FILA_ENTRAR',{
