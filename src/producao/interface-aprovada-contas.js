@@ -3556,7 +3556,7 @@
    const estado=document.createElement('p');estado.id='adminFluxoAoVivoEstado';estado.setAttribute('role','status');
    const msg=document.createElement('p');msg.id='adminFluxoAoVivoMensagem';msg.setAttribute('role','status');
    const botoes=document.createElement('div');botoes.className='loop03-admin-acoes';
-   for(const [id,titulo,acao] of [['adminFluxoStart','START','CATRACA_INICIAR'],['adminFluxoStop','Pausar','CATRACA_PAUSAR']]){
+   for(const [id,titulo,acao] of [['adminFluxoStart','START','CATRACA_START_LOOP'],['adminFluxoStop','STOP','CATRACA_STOP_LOOP']]){
     const b=document.createElement('button');b.type='button';b.id=id;b.textContent=titulo;
     b.addEventListener('click',async()=>{
      if(!modoOperadorAtual||visualTesteModulo!=='CATRACA')return;
@@ -3567,7 +3567,11 @@
        headers:{'Content-Type':'application/json','X-Loop-Admin-Csrf':token},
        body:JSON.stringify({acao,idOperacao:crypto.randomUUID()})});
       const d=await r.json();if(!r.ok)throw Error(d.erro||'COMANDO_NAO_CONFIRMADO');
-      msg.textContent=acao==='CATRACA_INICIAR'?'START confirmado pelo servidor.':'Pausa confirmada pelo servidor.';
+      if(d.financeiroReal!==false||
+         d.catracaAtiva!==(acao==='CATRACA_START_LOOP')||
+         d.porteiraAberta!==(acao==='CATRACA_START_LOOP'))
+       throw Error('ESTADO_GERAL_NAO_CONFIRMADO');
+      msg.textContent=acao==='CATRACA_START_LOOP'?'START confirmado pelo servidor.':'STOP confirmado pelo servidor.';
       await carregarTabuleiroOperador();
      }catch(e){msg.textContent='Comando não executado: '+e.message;b.disabled=false;}
     });botoes.append(b);
@@ -3585,8 +3589,8 @@
     f.intervaloSegundos===null?'EM EXECUÇÃO · fluxo de vendas':
     'EM EXECUÇÃO · programação do operador'):
    f.saldoCentavos<25000?'ENCERRADO · caixa insuficiente para outro evento':'PARADA · aguardando START';
-  $('adminFluxoStart').disabled=x.catracaAtiva||f.saldoCentavos<25000;
-  $('adminFluxoStop').disabled=!x.catracaAtiva;
+  $('adminFluxoStart').disabled=(x.catracaAtiva&&x.porteiraAberta)||f.saldoCentavos<25000;
+  $('adminFluxoStop').disabled=!x.catracaAtiva&&!x.porteiraAberta;
   renderizarQuadroDistribuicao($('adminFluxoAoVivoDados'),f);
  }
  function registrarFluxoDistribuicao(x,controle){
