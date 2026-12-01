@@ -508,11 +508,21 @@ function montarGatewayAdminComercial(app,{
   }
  });
  // Mesmo motor interno que a sessão do cliente; somente consulta agregada.
- app.get('/api/admin/loop/estado',proteger,(_req,res)=>{
+ app.get('/api/admin/loop/estado',proteger,(req,res)=>{
   if(!motorLoop)return res.status(503).json({
    erro:'MOTOR_INTERNO_INDISPONIVEL'
   });
-  try{return res.json(motorLoop.consultar());}
+  try{
+   if(req.query.comControle==='1'){
+    if(!catraca)throw Error('CATRACA_INDISPONIVEL');
+    const {estadoMotor,...controle}=catraca.consultar({incluirMotor:true});
+    return res.set('Cache-Control','private, no-store').json({
+     ...estadoMotor,
+     controle:{...controle,agenda:projetarAgendaTabuleiroCompartilhada(controle)}
+    });
+   }
+   return res.json(motorLoop.consultar());
+  }
   catch{return res.status(503).json({erro:'MOTOR_INTERNO_INDISPONIVEL'});}
  });
  // Contadores independentes da fila: um cadastro = um cliente,
