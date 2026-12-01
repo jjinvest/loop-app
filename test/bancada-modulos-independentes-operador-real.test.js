@@ -288,7 +288,7 @@ test('100 PDFs: posições classificadas, caixa separado, START explícito e 100
  assert.equal(c.db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
 });
 
-test('entrada normal mantém a fonte oficial e apenas descobre conferência sem selecioná-la',()=>{
+test('entrada normal seleciona o lote preservado de conferência, sem iniciar nem mudar URL',async()=>{
  const office=fs.readFileSync('src/producao/interface-aprovada-contas.js','utf8');
  const inicio=office.indexOf('async function selecionarCenarioPreparado(versao)');
  const fim=office.indexOf('function abrirPainelOperador()',inicio);
@@ -297,7 +297,23 @@ test('entrada normal mantém a fonte oficial e apenas descobre conferência sem 
  assert.match(trecho,/modoOperadorAtual/);
  assert.match(trecho,/versao!==versaoEntradaOperador/);
  assert.match(trecho,/RECEBIMENTOS_FICTICIOS_SQLITE/);
- assert.doesNotMatch(trecho,/visualTesteModulo\s*=/);
+ assert.match(trecho,/cenarioDisponivel&&visualTesteModulo===null/);
+ assert.match(trecho,/alternarCenarioOperador\(true\)/);
+ const vm=require('node:vm');
+ const dados={fonte:'MOTOR_LOOP_ISOLADO_COM_SNAPSHOTS_SQLITE',catraca:{financeiro:{origem:'RECEBIMENTOS_FICTICIOS_SQLITE',financeiroReal:false}}};
+ let chamadas=[],selecoes=0;
+ const ctx={modoOperadorAtual:true,versaoEntradaOperador:1,visualTesteModulo:null,cenarioDisponivel:false,
+  fetch:async(url,opts)=>{chamadas.push([url,opts.method||'GET']);return {ok:true,json:async()=>dados};},
+  atualizarSeletorCenarioOperador:()=>{},alternarCenarioOperador:ativo=>{assert.equal(ativo,true);selecoes++;ctx.visualTesteModulo='CATRACA';}};
+ vm.createContext(ctx);vm.runInContext(trecho,ctx);
+ await ctx.selecionarCenarioPreparado(1);
+ assert.equal(selecoes,1);assert.deepEqual(chamadas,[['/api/admin/loop/testes-modulos','GET']]);
+ ctx.visualTesteModulo=null;
+ await ctx.selecionarCenarioPreparado(0);
+ assert.equal(selecoes,1,'sessão anterior não muda a fonte');
+ ctx.modoOperadorAtual=false;
+ await ctx.selecionarCenarioPreparado(1);
+ assert.equal(selecoes,1,'cliente não recebe fonte administrativa');
  assert.doesNotMatch(trecho,/CATRACA_INICIAR|method:'POST'|location\./);
  assert.ok(office.includes('void selecionarCenarioPreparado(versao)'));
  assert.ok(office.includes("botao.addEventListener('click',()=>alternarCenarioOperador(visualTesteModulo!=='CATRACA'))"));

@@ -1503,7 +1503,7 @@
    const r=await fetch(info[0],{credentials:'same-origin',cache:'no-store'});
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw Error(d.erro||'Consulta indisponível.');
-   if(!modoOperadorAtual)return;
+   if(!modoOperadorAtual||visualTesteModulo!==moduloLeitura)return;
    if(id==='abaPosicoes'){
     if(posicoesEmTeste){
      if(visualTesteModulo!==moduloLeitura)return;
@@ -1551,6 +1551,7 @@
      const [filaA,filaB]=await Promise.all([
       consultarFilaOperador('A'),consultarFilaOperador('B')
      ]);
+     if(!modoOperadorAtual||visualTesteModulo!==moduloLeitura)return;
      if(filaA.total!==d.filaA||filaB.total!==d.filaB)
       throw Error('FILA_OPERADOR_TOTAL_DIVERGENTE');
      mostrarResumoPosicoesOperador(destino,{
@@ -1573,7 +1574,7 @@
      '\nEstrutura: '+d.statusEstrutural+
      '\n';
    }
-  }catch(e){destino.textContent='Dados indisponíveis: '+e.message;}
+  }catch(e){if(modoOperadorAtual&&visualTesteModulo===moduloLeitura)destino.textContent='Dados indisponíveis: '+e.message;}
  }
  // Cofres do LOOP: apenas leitura de banco/PSP conciliado no servidor.
  // O operador pode atualizar; o cliente nunca recebe dados destes cofres.
@@ -1719,6 +1720,7 @@
   if(!modoOperadorAtual||!cenarioDisponivel)return;
   ++versaoEntradaOperador;
   visualTesteModulo=ativo?'CATRACA':null;
+  $('loop03NickIntegrado').textContent=ativo?'OPERADOR · CONFERÊNCIA':'OPERADOR';
   if($('adminResumoComercial'))$('adminResumoComercial').replaceChildren();
   ultimoFluxoCompartilhado=null;ultimaConsultaCofres=0;limparCofresOperador();
   if($('adminCofreDouradasSaldo'))$('adminCofreDouradasSaldo').textContent='—';
@@ -1739,8 +1741,12 @@
    const f=d.catraca?.financeiro;
    cenarioDisponivel=d.fonte==='MOTOR_LOOP_ISOLADO_COM_SNAPSHOTS_SQLITE'&&
     f?.origem==='RECEBIMENTOS_FICTICIOS_SQLITE'&&f.financeiroReal===false;
-   // Descobrir uma bancada preservada não troca a fonte operacional.
-   // Conferência só pode ser aberta pelo comando explícito existente.
+   // Ordem do proprietário: durante a conferência, o escritório normal
+   // abre o lote persistido. Selecionar a leitura não executa START.
+   if(cenarioDisponivel&&visualTesteModulo===null){
+    alternarCenarioOperador(true);
+    return;
+   }
    atualizarSeletorCenarioOperador();
   }catch{/* Sem fonte confirmada, manter a operação comercial. */}
  }
@@ -1803,6 +1809,7 @@
    $('abaTabuleiro')?.click();
   }else if(parametrosEntrada.get('teste')==='catraca'){
    visualTesteModulo='CATRACA';
+   $('loop03NickIntegrado').textContent='OPERADOR · CONFERÊNCIA';
    $('abaTabuleiro')?.click();
   }else{visualTesteModulo=null;void selecionarCenarioPreparado(versao);}
   atualizarSeletorCenarioOperador();
