@@ -3,6 +3,7 @@
 // src/candidato e nunca monta as rotas de laboratório ou dinheiro.
 const express=require('express');
 const {COOKIE}=require('./identidade-cliente-loop-sqlite');
+const {chaveTitularConferencia}=require('./bancada-modulos-loop-sqlite');
 const {consultarDivulgacao,consultarComissoesDivulgacao,
  verificarNickDivulgador}=
  require('./direitos-divulgacao-loop-sqlite');
@@ -737,6 +738,17 @@ function criarAppIdentidadeLoop({contas,origemHttps,
   }catch(e){return res.status(
     e.codigo==='FIN_POSICAO_NAO_PERTENCE_A_TITULAR'?404:503
    ).json({erro:e.codigo||'LIVRO_FINANCEIRO_INDISPONIVEL'});}
+ });
+ // Consulta pessoal de conferência, isolada do livro financeiro e dos saques.
+ app.get('/api/financeiro/conferencia',protegido,(req,res)=>{
+  if(Object.keys(req.query).length)return res.status(400).json({erro:'CONFERENCIA_CONSULTA_INVALIDA'});
+  const bancada=adminComercial?.bancadaOperacional;
+  if(!bancada||typeof bancada.consultarTitularConferencia!=='function')
+   return res.status(404).json({erro:'CONFERENCIA_INDISPONIVEL'});
+  try{
+   return res.set('Cache-Control','private, no-store').json(
+    bancada.consultarTitularConferencia(chaveTitularConferencia(contas.keyCodigo,req.conta.titularId)));
+  }catch(e){return res.status(503).json({erro:e.codigo||'CONFERENCIA_INDISPONIVEL'});}
  });
  app.get('/api/financeiro/historico',protegido,(req,res)=>{
   if(!livroFinanceiro)return res.status(503).json({

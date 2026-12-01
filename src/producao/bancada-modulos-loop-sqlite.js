@@ -6,12 +6,18 @@
 const {SimuladorLoop}=require('../domain/simulador-loop');
 const {avaliarExecucaoDistribuicao}=require('../domain/politica-execucao-distribuicao-loop');
 const {agoraLocal,minutos}=require('../domain/agenda-catraca-loop');
-const {createHash}=require('node:crypto');
+const {createHash,createHmac}=require('node:crypto');
 const MODULOS=Object.freeze(['FILA','CATRACA']);
 const OPERACAO=/^[a-zA-Z0-9:_-]{8,120}$/;
 function falha(codigo){const e=new Error(codigo);e.codigo=codigo;throw e;}
 function diaAnterior(d){return new Date(Date.parse(d+'T12:00:00Z')-86400000)
  .toISOString().slice(0,10);}
+// Identificador opaco e exclusivo da conferência; nunca guarda nick/CPF da conta.
+function chaveTitularConferencia(chave,titularId){
+ if(!Buffer.isBuffer(chave)||chave.length!==32||typeof titularId!=='string'||!titularId)
+  falha('CONFERENCIA_TITULAR_INVALIDO');
+ return createHmac('sha256',chave).update('LOOP-CONFERENCIA-TITULAR-V1:'+titularId).digest('hex');
+}
 class BancadaModulosLoopSQLite{
  constructor({banco,consultarAgenda,agora=()=>Date.now()}={}){
   if(typeof banco?.prepare!=='function'||typeof banco?.exec!=='function'||
@@ -44,6 +50,10 @@ class BancadaModulosLoopSQLite{
    "tipo TEXT NOT NULL CHECK(tipo IN ('DOURADA','AZUL','CONFIRMADA')),PRIMARY KEY(geracao,numero));",
    'CREATE TABLE IF NOT EXISTS loop_teste_fluxo_indicacoes(geracao INTEGER NOT NULL,referencia TEXT NOT NULL,',
    'indicador INTEGER NOT NULL,indicado INTEGER NOT NULL,PRIMARY KEY(geracao,referencia),UNIQUE(geracao,indicado));',
+   'CREATE TABLE IF NOT EXISTS loop_teste_fluxo_titulares(geracao INTEGER NOT NULL,posicao INTEGER NOT NULL,chave TEXT NOT NULL,registrado_em INTEGER NOT NULL,PRIMARY KEY(geracao,posicao));',
+   'CREATE INDEX IF NOT EXISTS loop_teste_fluxo_titulares_chave ON loop_teste_fluxo_titulares(geracao,chave);',
+   'CREATE TRIGGER IF NOT EXISTS loop_teste_fluxo_titular_sem_update BEFORE UPDATE ON loop_teste_fluxo_titulares BEGIN SELECT RAISE(ABORT,\'vinculo imutavel\'); END;',
+   'CREATE TRIGGER IF NOT EXISTS loop_teste_fluxo_titular_sem_delete BEFORE DELETE ON loop_teste_fluxo_titulares BEGIN SELECT RAISE(ABORT,\'vinculo imutavel\'); END;',
    'CREATE TABLE IF NOT EXISTS loop_teste_fluxo_lancamentos(geracao INTEGER NOT NULL,referencia TEXT NOT NULL,',
    'destino TEXT NOT NULL,valor INTEGER NOT NULL CHECK(valor>0),posicao INTEGER NOT NULL,',
    'registrado_em INTEGER NOT NULL,PRIMARY KEY(geracao,referencia));',
@@ -206,6 +216,40 @@ class BancadaModulosLoopSQLite{
    const vinculo=this._vincularIndicacaoConfirmada(row,sim,indicadorPosicaoId,indicadoPosicaoId);
    return {...vinculo,...this._creditarBonusConfirmados(row)};
   });
+ }
+ vincularTitularConferencia({idOperacao,posicaoId,chaveTitular}={}){
+  if(!Number.isSafeInteger(posicaoId)||posicaoId<1||! /^[a-f0-9]{64}$/.test(chaveTitular||''))
+   falha('CONFERENCIA_VINCULO_INVALIDO');
+  return this._transacao('CATRACA',idOperacao,{acao:'VINCULAR_TITULAR_CONFERENCIA',posicaoId,chaveTitular},({row,sim})=>{
+   const receb=this.db.prepare('SELECT tipo FROM loop_teste_fluxo_recebimentos WHERE geracao=? AND numero=?').get(row.geracao,posicaoId);
+   const p=[...sim.filas.filaA,...sim.filas.filaB,sim.tabuleiro.centro,...sim.tabuleiro.vagas].find(x=>x?.id===posicaoId);
+   const anterior=this.db.prepare('SELECT chave FROM loop_teste_fluxo_titulares WHERE geracao=? AND posicao=?').get(row.geracao,posicaoId);
+   if(anterior){
+    if(anterior.chave!==chaveTitular)falha('CONFERENCIA_VINCULO_JA_DEFINIDO');
+    return {posicaoId,vinculado:true,financeiroReal:false,jaVinculado:true};
+   }
+   if(row.catraca_ativa===1||!receb||receb.tipo==='DOURADA'||!p||p.empresa===true)
+    falha('CONFERENCIA_POSICAO_NAO_VINCULAVEL');
+   if(this.db.prepare("SELECT 1 FROM loop_teste_fluxo_lancamentos WHERE geracao=? AND posicao=? AND destino IN ('LOOP_CENTRO','BONUS')").get(row.geracao,posicaoId))
+    falha('CONFERENCIA_POSICAO_JA_CREDITADA');
+   if(this.db.prepare('SELECT COUNT(*) n FROM loop_teste_fluxo_titulares WHERE geracao=? AND chave=?').get(row.geracao,chaveTitular).n>=10)
+    falha('CONFERENCIA_LIMITE_TITULAR');
+   this.db.prepare('INSERT INTO loop_teste_fluxo_titulares VALUES(?,?,?,?)').run(row.geracao,posicaoId,chaveTitular,this.agora());
+   return {posicaoId,vinculado:true,financeiroReal:false};
+  });
+ }
+ consultarTitularConferencia(chaveTitular){
+  if(!/^[a-f0-9]{64}$/.test(chaveTitular||''))falha('CONFERENCIA_TITULAR_INVALIDO');
+  const {geracao}=this._linha('CATRACA');
+  const posicoes=this.db.prepare([
+   "SELECT v.posicao AS numero,COALESCE(SUM(CASE WHEN l.destino='LOOP_CENTRO' THEN l.valor ELSE 0 END),0) AS participacaoCentavos,",
+   "COALESCE(SUM(CASE WHEN l.destino='BONUS' THEN l.valor ELSE 0 END),0) AS bonusCentavos",
+   'FROM loop_teste_fluxo_titulares v LEFT JOIN loop_teste_fluxo_lancamentos l ON l.geracao=v.geracao AND l.posicao=v.posicao',
+   'WHERE v.geracao=? AND v.chave=? GROUP BY v.posicao ORDER BY v.posicao'
+  ].join(' ')).all(geracao,chaveTitular);
+  return {origem:'LIVRO_CONFERENCIA_ISOLADO',financeiroReal:false,sacavel:false,
+   posicoes,participacaoCentavos:posicoes.reduce((n,p)=>n+p.participacaoCentavos,0),
+   bonusCentavos:posicoes.reduce((n,p)=>n+p.bonusCentavos,0)};
  }
  _prepararFluxo(row,sim,total=100){
   if(row.catraca_ativa===1)falha('BANCADA_CATRACA_ATIVA');
@@ -582,4 +626,4 @@ class BancadaModulosLoopSQLite{
    });
  }
 }
-module.exports={BancadaModulosLoopSQLite};
+module.exports={BancadaModulosLoopSQLite,chaveTitularConferencia};

@@ -168,6 +168,9 @@ function renderizarAdminComercialAprovado(){
   '<input id="adminTestePosicaoCatraca" type="number" min="1" step="1" '+
   'aria-label="Número da posição da catraca">'+
   '<button id="adminTestePromoverCatracaFila" type="button">Promover para A</button></div>'+
+  '<div class="linha"><label for="adminTesteNickTitular">Nick exato da conta para conferir a posição acima</label>'+
+  '<input id="adminTesteNickTitular" maxlength="12" autocomplete="off">'+
+  '<button id="adminTesteVincularTitular" type="button">Vincular posição à conferência do titular</button></div>'+
   '<div class="linha">'+
   '<button type="button" id="adminTesteAbrirPorteira">Abrir porteira da fila</button>'+
   '<button type="button" id="adminTesteFecharPorteira">Fechar porteira da fila</button>'+

@@ -206,6 +206,7 @@
   }
  }
  function mostrarLogin(t){
+  $('finConferenciaTitular')?.remove();
   // Limpar referencias a link da conta anterior, antes de novo login.
   geracaoPermissaoLinks++;origemLinks=null;
   for(const [campo,botao] of [['linkLoja','copiarLinkLoja'],
@@ -1744,6 +1745,7 @@
   }catch{/* Sem fonte confirmada, manter a operação comercial. */}
  }
  function abrirPainelOperador(){
+  $('finConferenciaTitular')?.remove();
   const versao=++versaoEntradaOperador;
   cenarioDisponivel=false;visualTesteModulo=null;
   modoOperadorAtual=true;csrf=null;
@@ -1808,6 +1810,7 @@
   void atualizarAtalhoOperadorReal();
  }
  function painelConta(s){
+  $('finConferenciaTitular')?.remove();
   limparAgendaOperador();
   posicionarCampoFotoPerfil(false);
   modoOperadorAtual=false;
@@ -2506,7 +2509,35 @@
   $('finEscolherPosicoes').setAttribute('aria-pressed',String(origem==='POSICOES'));
   $('finSaqueResposta').textContent='';
  }
+ let conferenciaFinanceiraConsultando=false;
+ async function carregarConferenciaTitular(){
+  if(modoOperadorAtual||!csrf||$('painelConta')?.hidden!==false||
+     $('conteudoFinanceiro')?.hidden!==false||conferenciaFinanceiraConsultando)return;
+  conferenciaFinanceiraConsultando=true;
+  const versao=versaoEntradaOperador,token=csrf;
+  const atual=()=>!modoOperadorAtual&&csrf===token&&versaoEntradaOperador===versao&&$('painelConta')?.hidden===false;
+  try{
+   const r=await fetch('/api/financeiro/conferencia',{credentials:'same-origin',cache:'no-store'});
+   if(!r.ok)throw Error('CONFERENCIA_INDISPONIVEL');
+   const d=await r.json();
+   if(!atual())return;
+   if(d.origem!=='LIVRO_CONFERENCIA_ISOLADO'||d.financeiroReal!==false||d.sacavel!==false||
+      !Array.isArray(d.posicoes)||d.posicoes.length>10||
+      ![d.bonusCentavos,d.participacaoCentavos].every(n=>Number.isSafeInteger(n)&&n>=0)||
+      d.posicoes.some(p=>!Number.isSafeInteger(p.numero)||p.numero<1||
+       ![p.bonusCentavos,p.participacaoCentavos].every(n=>Number.isSafeInteger(n)&&n>=0)))
+    throw Error('CONFERENCIA_RESPOSTA_INVALIDA');
+   if(!d.posicoes.length){$('finConferenciaTitular')?.remove();return;}
+   let p=$('finConferenciaTitular');
+   if(!p){p=document.createElement('p');p.id='finConferenciaTitular';p.setAttribute('role','status');$('estadoFinanceiro').after(p);}
+   p.textContent='CONFERÊNCIA · valores fictícios, não sacáveis. Bônus: '+formatarDinheiroReal(d.bonusCentavos)+
+    ' · Distribuição: '+formatarDinheiroReal(d.participacaoCentavos)+' · '+
+    d.posicoes.map(x=>'Posição #'+x.numero+': '+formatarDinheiroReal(x.participacaoCentavos+x.bonusCentavos)).join(' | ');
+  }catch{if(atual())$('finConferenciaTitular')?.remove();}
+  finally{conferenciaFinanceiraConsultando=false;}
+ }
  async function carregarFinanceiroReal(){
+  void carregarConferenciaTitular();
   for(const id of ['finIndicadosValidos','finSaldoBonus','finSaldoSelecionado',
    'finSaldoPosicoes','finBonusSaque','finPosicoesSaque'])
    $(id).textContent='—';
@@ -2745,6 +2776,7 @@
   window.setInterval(()=>{
    if(document.hidden)return;
    if(modoOperadorAtual&&$('conteudoFinanceiro')?.hidden===false)void carregarFinanceiroFluxoTeste();
+   if(!modoOperadorAtual&&$('conteudoFinanceiro')?.hidden===false)void carregarConferenciaTitular();
    if($('conteudoTabuleiro')?.hidden===false){
     void carregarMotor();
    }else if(modoOperadorAtual&&$('painelConta')?.hidden===false){
