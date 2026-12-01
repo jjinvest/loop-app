@@ -1496,7 +1496,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "a3d8decd3870c3a00d65bfbd79aaa59ea2b97617"
+      "sha": "df65e2ba635fd239eb0394e008f5241720fdf062"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -6388,6 +6388,13 @@
       "antes": "8f770b8842d8885814d8df056496fb97efbebece",
       "depois": "41f34dae7e26f672a7778288ea22caccb965399d",
       "objetivo": "Ordem de 30/11/2026: vínculo explícito de posição do lote a uma conta autenticada por identificador opaco, consulta individual dos lançamentos fictícios não sacáveis, sem atribuição automática, sem escrita no livro financeiro real, sem START ou reset. Controle na Central existente e aviso separado no Financeiro do Cliente."
+    },
+    {
+      "data": "2026-11-30",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "a3d8decd3870c3a00d65bfbd79aaa59ea2b97617",
+      "depois": "df65e2ba635fd239eb0394e008f5241720fdf062",
+      "objetivo": "Conferência privada carregada pela entrada da aba, sem acoplar a função de saque e preservando sua prova isolada."
     }
   ]
 }

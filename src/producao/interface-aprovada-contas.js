@@ -2537,7 +2537,6 @@
   finally{conferenciaFinanceiraConsultando=false;}
  }
  async function carregarFinanceiroReal(){
-  void carregarConferenciaTitular();
   for(const id of ['finIndicadosValidos','finSaldoBonus','finSaldoSelecionado',
    'finSaldoPosicoes','finBonusSaque','finPosicoesSaque'])
    $(id).textContent='—';
@@ -4028,7 +4027,7 @@
     if(tab.id==='abaMeusPedidos')void carregarPedidos();
     if(tab.id==='abaFinanceiro'){
      if(ensaioFinanceiroAtivo)void carregarFinanceiroEnsaio();
-     else void carregarFinanceiroReal();
+     else {void carregarFinanceiroReal();void carregarConferenciaTitular();}
     }
    }
    const lateral=$('loop03SidebarIntegrado');
