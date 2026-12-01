@@ -1,3 +1,5 @@
+> **MARCO APROVADO — 01/12/2026, 09h03 (Brasília):** proprietário confirmou START, preenchimento da Distribuição e contadores funcionando. [Registro de aceite e referência de recuperação](./MARCO_APROVADO_START_LOOP_01DEZ2026.md). Preservar revisão publicada `2757bd3a972a976c672eb3a67cd311029d3150cf`; próximos ajustes pontuais. Aceite de ensaio, não autorização financeira real.
+
 > **ORDEM VIGENTE — 01/12/2026 — START, STOP e relógio do LOOP:** [CONTINUIDADE_VIGENTE_START_STOP_RELOGIO_01DEZ2026.md](./CONTINUIDADE_VIGENTE_START_STOP_RELOGIO_01DEZ2026.md). START e salvar programação válida representam o mesmo pedido de início; o proprietário não aceita START seguido de abertura manual obrigatória da porteira. STOP afeta a distribuição, não a fila ou a AKITEMM. Registro de decisão e pendências, não prova de implementação. Prevalece sobre instruções anteriores conflitantes de controle operacional; não autoriza movimentação financeira real.
 
 > Continuidade 28/11: [relógio e lote de mil — bloco 1](RELOGIO_LOTE_MIL_BLOCO_1_28NOV2026.md). START e limpeza de dados permanecem com o proprietário; Financeiro por titular é o próximo bloco.
