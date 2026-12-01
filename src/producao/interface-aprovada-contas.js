@@ -2768,7 +2768,12 @@
   visorCatraca.iniciar();
   // Somente a vista do teste recebe atualização mais rápida.
   window.setInterval(()=>{
-   if(document.hidden||!modoOperadorAtual)return;
+   if(document.hidden)return;
+   if(espelhoClienteAtivo()){
+    void carregarEspelhoCliente();
+    return;
+   }
+   if(!modoOperadorAtual)return;
    if(visualTesteModulo==='CATRACA'){
     if($('conteudoTabuleiro')?.hidden===false)void carregarTabuleiroTesteOperador();
     else if($('conteudoPosicoes')?.hidden===false&&!placarFluxoConsultando){
@@ -3753,8 +3758,70 @@
    $('estadoTabuleiroIntegrado').hidden=false;
   }
  }
+
+ let consultandoEspelhoCliente=false;
+
+ function espelhoClienteAtivo(){
+  return !modoOperadorAtual&&
+   new URLSearchParams(location.search).get('conferencia')==='1'&&
+   $('conteudoTabuleiro')?.hidden===false;
+ }
+
+ async function carregarEspelhoCliente(){
+  if(consultandoEspelhoCliente)return;
+  consultandoEspelhoCliente=true;
+  try{
+   const r=await fetch('/api/loop/conferencia/distribuicao',{
+    credentials:'same-origin',cache:'no-store'
+   });
+   if(!r.ok)throw Error('ESPELHO_INDISPONIVEL');
+   const d=await r.json();
+   if(!espelhoClienteAtivo())return;
+
+   if(d.fonte!=='CONFERENCIA_ISOLADA_COMPARTILHADA'||
+      d.somenteLeitura!==true||d.financeiroReal!==false||
+      d.sacavel!==false||!Array.isArray(d.filaA)||
+      !Array.isArray(d.filaB)||d.vagas?.length!==6)
+    throw Error('FONTE_INVALIDA');
+
+   ++sequenciaLeituraFilas;
+   const visual=window.LoopTabuleiroVisual.criar({elemento:$});
+
+   for(const fila of ['A','B']){
+    carregarPaginaFila[fila]=null;
+    $('motorFila'+fila+'Detalhes').replaceChildren();
+    visual.preencherFila('motorFila'+fila,d['fila'+fila],fila,{
+     exibirNomesTeste:true,reservarLugares:9
+    });
+   }
+
+   mostrarTotaisFilasRodape(d.filaA.length,d.filaB.length,true);
+   visual.preencherVaga('tabuleiroMotorCentro',d.centro,true);
+
+   d.vagas.forEach((p,i)=>
+    visual.preencherVaga('tabuleiroMotorVaga'+(i+1),p));
+
+   visual.preencherLuzes(d.eventos);
+   visorCatraca.registrarAgenda(d.agenda);
+   visorCatraca.observar(d.giros,d.eventos,{
+    fonte:'CONFERENCIA_CLIENTE'
+   });
+
+   const aviso=$('estadoTabuleiroIntegrado');
+   aviso.textContent='CONFERÊNCIA — dados fictícios, somente leitura';
+   aviso.hidden=false;
+
+  }catch{
+   if(espelhoClienteAtivo()){
+    $('estadoTabuleiroIntegrado').textContent=
+     'Conferência temporariamente indisponível.';
+    $('estadoTabuleiroIntegrado').hidden=false;
+   }
+  }finally{consultandoEspelhoCliente=false;}
+ }
  async function carregarMotor(){
   if(modoOperadorAtual)return carregarTabuleiroOperador();
+  if(espelhoClienteAtivo())return carregarEspelhoCliente();
   try{
    const r=await fetch('/api/loop/estado',{
     credentials:'same-origin',cache:'no-store'
