@@ -310,7 +310,7 @@ class OperacaoCatracaAdminSQLite{
    'VALUES(?,?,?)'
   ].join(' ')).run(acao,JSON.stringify(detalhes),ts);
  }
- consultar(){
+ consultar({incluirMotor=false}={}){
   const p=this._politica(),tempo=horarioLocal(this.agora);
   const meta=this._meta();
   const diaTurno=p.inicio>=p.fim&&tempo.hora<p.fim?
@@ -371,6 +371,7 @@ class OperacaoCatracaAdminSQLite{
    fuso:FUSO,horarioPermitido:dentro,
    limiteNaoAtingido:permitido,
    metaNaoAtingida:metaAplicavel&&meta.centrosDia>girosDia,
+   ...(incluirMotor?{estadoMotor:motor}:{}),
    contadores:motor.contadores,
    eventosNoCiclo:motor.tabuleiro.eventosNoCiclo,
    ciclosConcluidos:motor.tabuleiro.ciclosConcluidos,

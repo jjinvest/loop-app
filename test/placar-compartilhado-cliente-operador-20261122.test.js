@@ -52,8 +52,7 @@ function cenario(){
    chamadas.push(url);
    const retorno={
     '/api/loop/estado':cliente,
-    '/api/admin/loop/estado':motor,
-    '/api/admin/loop/controle':controle
+    '/api/admin/loop/estado?comControle=1':{...motor,controle}
    }[url];
    return {ok:!!retorno,json:async()=>retorno};
   },
@@ -80,7 +79,7 @@ test('cliente e operador recebem a mesma agenda pelo fluxo autorizado',async()=>
  assert.equal(x.elementos.loop03TotalIntegrado.textContent,'2');
  assert.equal(x.elementos.loop03NumeroIntegrado.textContent,'3 / 6');
  assert.deepEqual(x.chamadas,[
-  '/api/loop/estado','/api/admin/loop/estado','/api/admin/loop/controle'
+  '/api/loop/estado','/api/admin/loop/estado?comControle=1'
  ]);
  assert.ok(x.visores.some(v=>v[0]==='eventos'&&v[1]===2&&v[2]===3));
  assert.equal(x.agenda.girosReaisHora,2);
@@ -111,6 +110,7 @@ test('fonte divergente nao sobrescreve placar, e os perfis atualizam no temporiz
  await x.contexto.atualizarOperador();
  assert.equal(x.elementos.loop03Giros24Integrado.textContent,'—');
  assert.equal(x.visores.length,0);
+ assert.deepEqual(x.chamadas,['/api/admin/loop/estado?comControle=1']);
  const inicioTemporizador=codigo.indexOf('window.setInterval(()=>{');
  const fimTemporizador=codigo.indexOf('},15000);',inicioTemporizador);
  assert.ok(inicioTemporizador>=0&&fimTemporizador>inicioTemporizador);

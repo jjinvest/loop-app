@@ -1485,7 +1485,7 @@
   const moduloLeitura=visualTesteModulo;
   const posicoesEmTeste=id==='abaPosicoes'&&moduloLeitura!==null;
   const rotas={
-   abaPosicoes:['/api/admin/loop/estado','adminResumoPosicoes'],
+   abaPosicoes:['/api/admin/loop/estado?comControle=1','adminResumoPosicoes'],
    abaFinanceiro:['/api/admin/loop/controle','adminResumoFinanceiro'],
    abaMeusPedidos:['/api/admin/loop/cadeia-comercial','adminResumoPedidos']
   };
@@ -1529,11 +1529,8 @@
     }else{
      // Os LEDs do relógio não são giros do motor. A leitura do mesmo
      // controle compartilhado alimenta os eventos/centros VISUAIS.
-     const respostaRelogio=await fetch('/api/admin/loop/controle',{
-      credentials:'same-origin',cache:'no-store'
-     });
-     if(!respostaRelogio.ok)throw Error('RELOGIO_ADMIN_INDISPONIVEL');
-     const c=await respostaRelogio.json();
+     const c=d.controle;
+     if(!c)throw Error('RELOGIO_ADMIN_INDISPONIVEL');
      const a=c.agenda;
      if(a?.origem!=='CATRACA_REAL_MESMO_SQLITE'||
         a.somenteLeitura!==true||a.luzesDoRelogioCompartilhado!==true||
@@ -2664,14 +2661,13 @@
      $('painelConta')?.hidden!==false)return;
   placarOperadorConsultando=true;
   try{
-   const [respostaMotor,respostaControle]=await Promise.all([
-    fetch('/api/admin/loop/estado',{credentials:'same-origin',cache:'no-store'}),
-    fetch('/api/admin/loop/controle',{credentials:'same-origin',cache:'no-store'})
-   ]);
-   if(!respostaMotor.ok||!respostaControle.ok)return;
-   const [d,controle]=await Promise.all([
-    respostaMotor.json(),respostaControle.json()
-   ]);
+   const respostaMotor=await fetch('/api/admin/loop/estado?comControle=1',{
+    credentials:'same-origin',cache:'no-store'
+   });
+   if(!respostaMotor.ok)return;
+   const d=await respostaMotor.json();
+   const controle=d.controle;
+   if(!controle)throw Error('CONTROLE_INDISPONIVEL');
    if(!modoOperadorAtual||visualTesteModulo!==null||$('painelConta')?.hidden!==false)return;
    const agenda=controle.agenda;
    if(d.fonte!=='IDENTIDADE_E_MOTOR_MESMO_SQLITE'||
@@ -3618,15 +3614,14 @@
   try{
    // Reutiliza as rotas existentes da mesma sessao administrativa e motor real.
    // Nunca consulta posicoes, saldo, CPF ou sessao de um cliente.
-   const [respostaMotor,respostaControle]=await Promise.all([
-    fetch('/api/admin/loop/estado',{credentials:'same-origin',cache:'no-store'}),
-    fetch('/api/admin/loop/controle',{credentials:'same-origin',cache:'no-store'})
-   ]);
-   if(!respostaMotor.ok||!respostaControle.ok)
+   const respostaMotor=await fetch('/api/admin/loop/estado?comControle=1',{
+    credentials:'same-origin',cache:'no-store'
+   });
+   if(!respostaMotor.ok)
     throw Error('TABULEIRO_ADMIN_INDISPONIVEL');
-   const [d,controle]=await Promise.all([
-    respostaMotor.json(),respostaControle.json()
-   ]);
+   const d=await respostaMotor.json();
+   const controle=d.controle;
+   if(!controle)throw Error('CONTROLE_INDISPONIVEL');
    if(!modoOperadorAtual||visualTesteModulo!==null)return;
    if(d.fonte!=='IDENTIDADE_E_MOTOR_MESMO_SQLITE'||
       d.financeiroReal!==false||
