@@ -1,0 +1,27 @@
+# CHANGELOG — LOOP 3.0 / AKITEMM
+
+Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
+
+## [Em desenvolvimento] — 2026-12-01
+
+### Organização
+- Criadas as branches `desenvolvimento` e `preservacao/antes-consolidacao-20261201` a partir de `ba05bd9`.
+- Inventário inicial das 183 branches originais: 155 vinculadas a PRs integrados, 7 ancestrais, 20 divergentes e 1 oficial. [Inventário](docs/INVENTARIO_CONSOLIDACAO_BRANCHES_20261201.md).
+- Implantado este registro central. Nenhuma alteração funcional, exclusão ou migração de produção nesta etapa.
+- Validação: leitura GitHub e comparação de históricos; testes funcionais ainda não executados.
+
+### Histórico recente recuperado (não é novo trabalho)
+- Espelhamento Operador e Cliente — [PR #173](https://github.com/jjinvest/loop-app/pull/173), merge `ba05bd9cc68ffbfe53e64a9ac471dbd64b626be1`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Identidade visual da posição da fila na Distribuição — [PR #172](https://github.com/jjinvest/loop-app/pull/172), merge `581f3015c971e03e11ea2dc3f6b2b01fa74f0935`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Registrar marco aprovado e referência de recuperação — [PR #171](https://github.com/jjinvest/loop-app/pull/171), merge `1d4e4ea42847dcb94aa521afa9316cca4a42a596`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- START geral e relógio no lote fictício, STOP preserva fila — [PR #170](https://github.com/jjinvest/loop-app/pull/170), merge `2757bd3a972a976c672eb3a67cd311029d3150cf`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Documentar decisão vigente: START, STOP, relógio e fila viva — [PR #169](https://github.com/jjinvest/loop-app/pull/169), merge `63c15f5157e6b2405ad9de7f0c769e1f38e8b7de`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Salvar programação arma o relógio de conferência — [PR #168](https://github.com/jjinvest/loop-app/pull/168), merge `a962bcf585485d7cd5799ca9918f01bb5a63fb59`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Escritório normal exibe lote de conferência persistido — [PR #167](https://github.com/jjinvest/loop-app/pull/167), merge `da3349c42fe64f60da8a09c322248409999ee9b0`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Créditos fictícios individuais no escritório do titular — [PR #166](https://github.com/jjinvest/loop-app/pull/166), merge `f685ef5ff3a1516eb2b4a3753f3ec24cfe99c5d9`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- PDF individual: caixa, fila e contadores na conferência — [PR #165](https://github.com/jjinvest/loop-app/pull/165), merge `c9b623f1594ac475f824df97597f14bf01c71bd0`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Separar START do relógio e porteira na conferência — [PR #164](https://github.com/jjinvest/loop-app/pull/164), merge `d718ac1ede0edb9905c678698a88143693beabe6`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Correcao da catraca e relogio — [PR #163](https://github.com/jjinvest/loop-app/pull/163), merge `f3d53c4a8cc4e81134716b5028d1b7fea3c15b52`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+
+## Política obrigatória
+Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR/commit, testes efetivamente realizados, pendências, aprovação e publicação quando aplicável. Usar desenvolvimento como integração; main recebe versão aprovada. Não duplicar especificações: referenciar documentação canônica. Preservar histórico e telas aprovadas. Não confundir publicação técnica com autorização financeira ou comercial.
