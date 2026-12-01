@@ -151,7 +151,7 @@ test('tabuleiro circular respeita azul verde dourada e 6 eventos',()=>{
  visual.preencherVaga('tabuleiroMotorVaga1',{
   numero:12,minha:true,estadoAdesao:'PENDENTE'
  });
- assert.equal(el.tabuleiroMotorVaga1.textContent,'#12');
+ assert.equal(el.tabuleiroMotorVaga1.textContent,'#0000012');
  assert.equal(el.tabuleiroMotorVaga1.classList.contains('posicao-azul'),true);
  assert.equal(el.tabuleiroMotorVaga1.classList.contains('loop03-iluminada'),true);
  visual.preencherVaga('tabuleiroMotorVaga2',{
@@ -215,3 +215,32 @@ test('fila do lote de mil não oculta posições após o centésimo lugar',()=>{
  assert.equal(el.motorFilaB.children.at(-1).children[0].textContent,'900');
  assert.equal(el.motorFilaB.children.at(-1).children[1].children[0].textContent,'#0001000');
 });
+
+ test('posição conserva cor, número, identificação e indicações ao sair da fila',()=>{
+ const {visual,el}=fake();
+ const p={numero:103,origemFila:'A',nome:'Pessoa 103',nomeVisualTeste:true,indicacoesVinculadas:5};
+ visual.preencherFila('motorFilaA',[p],'A',{exibirNomesTeste:true});
+ const bola=el.motorFilaA.children[0].children[1];
+ assert.equal(bola.children[0].textContent,'#0000103');
+ assert.equal(bola.children[1].textContent,'Pessoa 103');
+ for(const vaga of [6,5,1]){
+  const id='tabuleiroMotorVaga'+vaga;
+  visual.preencherVaga(id,p);
+  assert.equal(el[id].textContent,bola.children[0].textContent);
+  assert.equal(el[id].esfera.nick.textContent,bola.children[1].textContent);
+  assert.match(el[id].esfera.style.background,/#f4b827/);
+  assert.equal(el[id].children.at(-1).attributes['aria-label'],'5 indicações');
+ }
+ visual.preencherVaga('tabuleiroMotorVaga6',{numero:104,origemFila:'B',nickVisual:'Teste'});
+ assert.match(el.tabuleiroMotorVaga6.esfera.style.background,/#d6dde7/);
+ visual.preencherVaga('tabuleiroMotorVaga5',{numero:105,origemFila:'B',pendente:true,nome:'Não autorizado'});
+ assert.match(el.tabuleiroMotorVaga5.esfera.style.background,/#1e58b0/);
+ assert.equal(el.tabuleiroMotorVaga5.esfera.nick.textContent,'');
+ visual.preencherVaga('tabuleiroMotorVaga5',{numero:105,dourada:true,nome:'Empresa',nomeVisualTeste:true});
+ assert.equal(el.tabuleiroMotorVaga5.textContent,'#0000105');
+ assert.equal(el.tabuleiroMotorVaga5.esfera.nick.textContent,'');
+ assert.match(el.tabuleiroMotorVaga5.esfera.style.background,/#ebc35d/);
+ visual.preencherVaga('tabuleiroMotorVaga5',null);
+ assert.equal(el.tabuleiroMotorVaga5.esfera.nick.textContent,'');
+ assert.match(el.tabuleiroMotorVaga5.esfera.style.background,/#f6f8fa/);
+ });

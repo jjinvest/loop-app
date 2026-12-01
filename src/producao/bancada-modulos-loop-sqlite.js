@@ -359,6 +359,16 @@ class BancadaModulosLoopSQLite{
     nickVisual:p.nome,empresa:p.empresa===true,dourada:p.empresa===true,
     pendente:p.statusAdesao==='PENDENTE',indicacoesVinculadas:p.indicacoesVinculadas||0
    });
+   // Somente projeção de leitura: a posição carrega os dados que já
+   // existiam na fila; não altera o snapshot, a catraca ou a contabilidade.
+   const visualVaga=p=>p?{
+    numero:p.id,nickVisual:/^[A-Za-z]{1,12}$/.test(p.nome)?p.nome:null,
+    nome:p.nome,nomeVisualTeste:true,dourada:p.empresa===true,
+    origemFila:p.origemFila||p.fila,
+    pendente:p.statusAdesao==='PENDENTE',
+    aceiteEnsaio:p.statusAdesao==='ACEITE_ENSAIO',
+    indicacoesVinculadas:p.indicacoesVinculadas||0
+   }:null;
    const financeiro=modulo==='CATRACA'?this._fluxo(row.geracao):null;
    let indicadoresComerciais=null;
    if(financeiro){
@@ -379,15 +389,9 @@ class BancadaModulosLoopSQLite{
     filaA:sim.filas.filaA.map(visualFila),
     filaB:sim.filas.filaB.map(visualFila),
     tabuleiro:{centro:sim.tabuleiro.centro?.nome||null,
-     centroPosicao:sim.tabuleiro.centro?{
-      numero:sim.tabuleiro.centro.id,
-      nickVisual:/^[A-Za-z]{1,12}$/.test(sim.tabuleiro.centro.nome)?
-       sim.tabuleiro.centro.nome:null,
-      nome:sim.tabuleiro.centro.nome,dourada:sim.tabuleiro.centro.empresa===true}:null,
+     centroPosicao:visualVaga(sim.tabuleiro.centro),
      vagas:sim.tabuleiro.vagas.map(p=>p?.nome||null),
-     vagasPosicoes:sim.tabuleiro.vagas.map(p=>p?{
-      numero:p.id,nickVisual:/^[A-Za-z]{1,12}$/.test(p.nome)?p.nome:null,
-      nome:p.nome,dourada:p.empresa===true}:null),
+     vagasPosicoes:sim.tabuleiro.vagas.map(visualVaga),
      eventosNoCiclo:sim.tabuleiro.vendasDoCiclo.length,
      centrosConcluidos:sim.tabuleiro.ciclosConcluidos.length,
      giros:sim.giros},
