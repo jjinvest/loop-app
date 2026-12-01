@@ -51,7 +51,10 @@ test('OPERADOR abre tabuleiro existente com leitura propria e sem contas nem gir
  assert.match(js,/prepararPaineisOperador\(\)/);
  assert.match(js,/fetch\('\/api\/admin\/contas\/cadastro\?nick='/);
  assert.match(js,/if\(modoOperadorAtual\)return carregarTabuleiroOperador\(\)/);
- assert.match(js,/fetch\('\/api\/admin\/loop\/estado'/);
+ assert.match(js,/fetch\('\/api\/admin\/loop\/estado\?comControle=1'/);
+ assert.match(js,/const controle=d\.controle;/);
+ assert.match(backend,/catraca\.consultar\(\{incluirMotor:true\}\)/);
+ assert.match(backend,/req\.query\.comControle==='1'/);
  assert.match(js,/fetch\('\/api\/admin\/loop\/controle'/);
  assert.match(js,/controle\.autorizacaoFinanceiraDosGiros!==false/);
  assert.match(js,/!Array\.isArray\(d\.minhasPosicoes\)\|\|d\.minhasPosicoes\.length!==0/);
