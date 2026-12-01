@@ -28,3 +28,7 @@ Na aba Posições do Operador, Atualizar posições pertence ao quadro FILAS e G
 ## Ordem vigente — 01/12/2026: START, STOP e relógio
 
 Leitura obrigatória: [continuidade START/STOP e relógio](docs/CONTINUIDADE_VIGENTE_START_STOP_RELOGIO_01DEZ2026.md). A decisão mais recente substitui as regras anteriores de dois comandos obrigatórios para iniciar a distribuição. START e programação válida são dois acessos ao mesmo estado de início no ensaio; STOP afeta somente a distribuição. A AKITEMM e a fila permanecem vivas. Não confundir especificação registrada com função implementada; manter controles financeiros e dados fictícios segregados.
+
+## Marco aprovado de 01/12/2026
+
+Antes de novos ajustes na Distribuição, ler [registro de aceite e preservação](docs/MARCO_APROVADO_START_LOOP_01DEZ2026.md). O código publicado aprovado pelo proprietário foi preservado na branch `preservacao/loop-3-0-start-aprovado-20261201`. Não reescrever essa referência. Não confundir preservação de código com backup de dados.
