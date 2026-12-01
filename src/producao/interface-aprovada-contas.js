@@ -3521,7 +3521,9 @@
   }
   painel.hidden=false;
   $('adminFluxoAoVivoEstado').textContent=x.catracaAtiva?
-   (f.execucao?.motivo==='DISTRIBUICAO_PAUSADA'?'PAUSADA · programação do operador':
+   (f.execucao?.motivo==='AGUARDANDO_PORTEIRA'?'RELÓGIO ATIVO · PORTEIRA FECHADA':
+    f.execucao?.motivo==='AGUARDANDO_CENTRO'?'RELÓGIO ATIVO · AGUARDANDO CENTRO':
+    f.execucao?.motivo==='DISTRIBUICAO_PAUSADA'?'PAUSADA · programação do operador':
     f.execucao?.motivo==='FORA_DO_HORARIO'?'AGUARDANDO HORÁRIO':
     f.execucao?.motivo==='FORA_DA_DATA'?'AGUARDANDO DATA':
     f.intervaloSegundos===null?'EM EXECUÇÃO · fluxo de vendas':

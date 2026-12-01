@@ -132,15 +132,19 @@ class BancadaModulosLoopSQLite{
   const row=this._linha('CATRACA'),agenda=this.consultarAgenda();
   const cadencia=this.db.prepare('SELECT * FROM loop_teste_fluxo_execucao WHERE geracao=?').get(geracao);
   const agora=this.agora(),hoje=agoraLocal(agora).dia;
-  const ciclos=JSON.parse(row.snapshot).tabuleiro.ciclosConcluidos;
+  const tabuleiro=JSON.parse(row.snapshot).tabuleiro;
+  const ciclos=tabuleiro.ciclosConcluidos;
   const tempos=ciclos.map(c=>Date.parse(c.concluidoEm||c.registradoEm||''));
   const inicioDia=Date.parse(hoje+'T00:00:00-03:00');
   const contagem=this.db.prepare("SELECT SUM(CASE WHEN registrado_em>=? THEN 1 ELSE 0 END) hoje,SUM(CASE WHEN registrado_em>? THEN 1 ELSE 0 END) ultimas24h FROM loop_teste_fluxo_lancamentos WHERE geracao=? AND destino!='BONUS' AND registrado_em<=?").get(inicioDia,agora-86400000,geracao,agora);
   const contadores={eventosHistorico:eventos,eventosHoje:contagem.hoje||0,eventos24h:contagem.ultimas24h||0,
    ciclosHoje:tempos.filter(em=>em>=inicioDia&&em<=agora).length,ciclosHistorico:ciclos.length};
-  const execucao=avaliarExecucaoDistribuicao({agenda,agoraMs:agora,girosHoje:contadores.ciclosHoje,
+  let execucao=avaliarExecucaoDistribuicao({agenda,agoraMs:agora,girosHoje:contadores.ciclosHoje,
    ativa:row.catraca_ativa===1,ultimoEventoEm:cadencia?.ultimo_evento??null,
    marcoExecucaoEm:cadencia?.marco??this.agora()});
+  // Relógio armado não transforma a previsão em evento quando o centro está vazio.
+  if(row.catraca_ativa===1&&!tabuleiro.centro&&agenda.modo!=='PAUSADA')
+   execucao={...execucao,podeExecutar:false,motivo:row.porteira_aberta===1?'AGUARDANDO_CENTRO':'AGUARDANDO_PORTEIRA'};
   return {financeiroReal:false,origem:'RECEBIMENTOS_FICTICIOS_SQLITE',execucao,contadores,
    // Este lote persistido contém exclusivamente vendas de PDFs.
    // Cursos e físicos não fazem parte deste cenário; não inferir vendas reais.
@@ -360,15 +364,28 @@ class BancadaModulosLoopSQLite{
     if(acao==='CATRACA_INICIAR'){
      if(agenda?.modo==='PAUSADA')falha('BANCADA_RELOGIO_PAUSADO');
      if(fluxo.saldoCentavos<25000)falha('FLUXO_CAIXA_INSUFICIENTE');
-     row.porteira_aberta=1;
-     sim.tabuleiro.proximoDaFila=opcoes=>sim.filas.proximoDaFila(opcoes);
-     if(!sim.tabuleiro.centro)sim.prepararTabuleiro();
-     if(!sim.tabuleiro.centro)falha('BANCADA_CATRACA_SEM_CENTRO');
+     // START arma o relógio. Somente o comando explícito da porteira
+     // permite que posições da fila ocupem a distribuição.
+     if(row.porteira_aberta===1&&!sim.tabuleiro.centro&&!sim.tabuleiro.iniciado)
+      sim.prepararTabuleiro();
      row.catraca_ativa=1;
      this._marcarProgramacaoFluxo(row,agenda,true);
-     return {acao,catracaAtiva:true,porteiraAberta:true,financeiro:fluxo};
+     return {acao,catracaAtiva:true,porteiraAberta:row.porteira_aberta===1,
+      aguardandoCentro:!sim.tabuleiro.centro};
     }
     if(acao==='CATRACA_PAUSAR'){row.catraca_ativa=0;return {acao,catracaAtiva:false};}
+    if(acao==='CATRACA_ABRIR_PORTEIRA'){
+     row.porteira_aberta=1;
+     if(row.catraca_ativa===1&&!sim.tabuleiro.centro&&!sim.tabuleiro.iniciado){
+      sim.prepararTabuleiro();
+      if(sim.tabuleiro.centro)this._marcarProgramacaoFluxo(row,agenda,true);
+     }
+     return {acao,porteiraAberta:true,catracaAtiva:row.catraca_ativa===1};
+    }
+    if(acao==='CATRACA_FECHAR_PORTEIRA'){
+     row.porteira_aberta=0;
+     return {acao,porteiraAberta:false,catracaAtiva:row.catraca_ativa===1};
+    }
     if(acao!=='CATRACA_REINICIAR'||row.catraca_ativa===1)falha('FLUXO_COMANDO_NAO_PERMITIDO');
    }
    if(acao==='FILA_DEMONSTRAR_TAISA'){
@@ -450,11 +467,11 @@ class BancadaModulosLoopSQLite{
    if(acao==='CATRACA_INICIAR'){
     if(!sim.tabuleiro.centro)falha('BANCADA_CATRACA_SEM_CENTRO');
     if(agenda?.modo==='PAUSADA')falha('BANCADA_RELOGIO_PAUSADO');
-    row.catraca_ativa=1;row.porteira_aberta=0;
+    row.catraca_ativa=1;
     const prog=this._progresso(agenda,this.agora());
     row.cursor_dia=prog?.dia||null;
     row.cursor_luz=prog?.luz||0;
-    return {acao,catracaAtiva:true,porteiraAberta:false,
+    return {acao,catracaAtiva:true,porteiraAberta:row.porteira_aberta===1,
      janelaInicial:row.cursor_luz};
    }
    if(acao==='CATRACA_PAUSAR'){
@@ -501,6 +518,9 @@ class BancadaModulosLoopSQLite{
   if(fluxo){
    return this._transacao('CATRACA','fluxo:'+row.geracao+':'+(fluxo.eventos+1),
     {acao:'CATRACA_EVENTO_FINANCEIRO',evento:fluxo.eventos+1},({row:atual,sim})=>{
+     if(atual.catraca_ativa!==1||!sim.tabuleiro.centro)
+      return {processado:false,motivo:atual.catraca_ativa!==1?'CATRACA_PARADA':
+       atual.porteira_aberta===1?'AGUARDANDO_CENTRO':'AGUARDANDO_PORTEIRA',persistirOperacao:false};
      const decisao=this._avaliarFluxo(atual,sim,agenda,agora);
      if(!decisao.podeExecutar)return {processado:false,motivo:decisao.motivo,persistirOperacao:false};
      const resultado=this._pulsoFluxo(atual,sim);
