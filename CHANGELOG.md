@@ -30,3 +30,6 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Recuperados 18 guias temáticos de 26/11 a partir de `b353a02`, preservados como acervo histórico, sem substituir regras vigentes.
 - Criada entrada central `docs/README.md`; README e AGENTS atualizados com política desenvolvimento → aprovação → main → Railway.
 - Escopo documental; nenhuma mudança em código funcional ou bancos. Testes funcionais ainda pendentes.
+
+### Validação da nova branch
+- Adicionado CI exclusivo de desenvolvimento e PR para main, Node 24 conforme package.json, npm ci e npm test, sem credenciais de produção ou deploy. Resultado deve ser conferido no GitHub Actions antes da promoção.
