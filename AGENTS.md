@@ -24,3 +24,7 @@ Regra reafirmada pelo proprietário em 20/11/2026. A obrigação vale para todas
 Não inserir nas telas avisos sobre dinheiro fictício, ausência de dinheiro real, simulação financeira, ausência de movimentação real ou textos equivalentes. Usar status objetivos da operação (pendente, confirmado, indisponível, aguardando START) e erros concretos. A ordem vale para Escritório, Operador, Central, loja e estados transitórios. Preservar internamente a procedência dos registros, flags, auditorias e travas; não apagar histórico técnico nem alterar saldos, permissões ou mecanismos financeiros. Não apresentar registro de uma fonte como sendo de outra.
 
 Na aba Posições do Operador, Atualizar posições pertence ao quadro FILAS e Gerenciar na Central fica ao final da aba. Reutilizar os mesmos controles e rotas.
+
+## Ordem vigente — 01/12/2026: START, STOP e relógio
+
+Leitura obrigatória: [continuidade START/STOP e relógio](docs/CONTINUIDADE_VIGENTE_START_STOP_RELOGIO_01DEZ2026.md). A decisão mais recente substitui as regras anteriores de dois comandos obrigatórios para iniciar a distribuição. START e programação válida são dois acessos ao mesmo estado de início no ensaio; STOP afeta somente a distribuição. A AKITEMM e a fila permanecem vivas. Não confundir especificação registrada com função implementada; manter controles financeiros e dados fictícios segregados.
