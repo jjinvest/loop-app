@@ -203,6 +203,8 @@
      Math.max(0,Math.ceil((fluxo.proximoEmMs-(fluxo.agoraServidorMs+Date.now()-leituraVisorCatracaEm))/1000)):null;
     visor.textContent=segundos===null?'--:--':String(Math.floor(segundos/60)).padStart(2,'0')+':'+String(segundos%60).padStart(2,'0');
     titulo.textContent=fluxo.encerrado?'CAIXA ENCERRADO':(!fluxo.ativa||fluxo.motivo==='DISTRIBUICAO_PAUSADA')?'CATRACA PAUSADA':
+     fluxo.motivo==='AGUARDANDO_PORTEIRA'?'PREVISÃO · PORTEIRA FECHADA':
+     fluxo.motivo==='AGUARDANDO_CENTRO'?'PREVISÃO · AGUARDANDO CENTRO':
      fluxo.motivo==='FORA_DO_HORARIO'?'FORA DO TURNO':
      fluxo.modo==='LIVRE'?'FLUXO DE VENDAS':'PRÓXIMA LUZ · EVENTO';
     estado.textContent=legendaPublica(fluxo.eventos,fluxo.contadores?.eventosHoje,
@@ -213,7 +215,9 @@
     if(ciclosHoje&&Number.isSafeInteger(fluxo.contadores?.ciclosHoje))
      ciclosHoje.textContent=String(fluxo.contadores.ciclosHoje);
     const contador=$('motorContadorEventos');
-    if(contador)contador.textContent=fluxo.ativa?'CATRACA EM ANDAMENTO':'CATRACA PAUSADA';
+    if(contador)contador.textContent=!fluxo.ativa?'CATRACA PAUSADA':
+     fluxo.motivo==='AGUARDANDO_PORTEIRA'?'AGUARDANDO PORTEIRA':
+     fluxo.motivo==='AGUARDANDO_CENTRO'?'AGUARDANDO CENTRO':'CATRACA EM ANDAMENTO';
     return;
    }
    if(agenda?.luzesDoRelogioCompartilhado===true||

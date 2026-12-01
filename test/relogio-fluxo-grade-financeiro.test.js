@@ -32,6 +32,7 @@ test('a programação 02h–02h30 de 15 centros governa 90 lançamentos, reiníc
  assert.equal(x.financeiro.eventos,0);
  assert.equal(x.catracaAtiva,false);
  assert.equal(bancada.processarRelogio().processado,false,'salvar não executa START');
+ bancada.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-start-isolado-prova'});
  bancada.comandar({idOperacao:'start-isolado-prova',acao:'CATRACA_INICIAR'});
  const centro=bancada.consultar().catraca.tabuleiro.centroPosicao;
  assert.ok(centro);
@@ -116,6 +117,7 @@ test('08–10: relógio, seis luzes e giro leem os mesmos eventos; pausa não pr
  exibir();assert.equal(elementos.relogioTabuleiroIntegrado.textContent,'--:--');
  agora+=80000;assert.equal(lote.processarRelogio().processado,false);
  assert.equal(exibir().financeiro.eventos,0);
+ lote.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-start-apenas-base-isolada'});
  lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-apenas-base-isolada'});
  const primeiro=exibir().tabuleiro.centroPosicao;
  assert.ok(primeiro);assert.equal(elementos.relogioTabuleiroIntegrado.textContent,'01:20');
@@ -156,6 +158,7 @@ test('livro da Distribuição roteia roxos, pretos e seis eventos da dourada, co
  const lote=new BancadaModulosLoopSQLite({banco:db,agora:()=>agora,
   consultarAgenda:()=>({modo:'MANUAL',janelaInicio:'09:00',janelaFim:'18:00',metaCentrosDia:0})});
  lote.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparar-cofres-prova'});
+ lote.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-start-cofres-isolado'});
  lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-cofres-isolado'});
  const destinos=['LOOP_CENTRO','LOOP_ESQUERDA','LOOP_CENTRO','LOOP_DIREITA','LOOP_CENTRO','LOOP_ESQUERDA'];
  let eventosDourados=0;
@@ -189,6 +192,7 @@ test('Automático ignora programação agendada anterior e Parada impede START e
  assert.equal(lote.consultar().catraca.catracaAtiva,false);
  assert.equal(lote.consultar().catraca.financeiro.eventos,0);
  agenda.modo='MANUAL';
+ lote.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-start-automatico-isolado'});
  lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-automatico-isolado'});
  let f=lote.consultar().catraca.financeiro;
  assert.equal(f.execucao.modo,'LIVRE');
@@ -211,6 +215,7 @@ test('Agendada de uma pessoa em 09–18 produz seis lançamentos de R$250 e pres
   metaCentrosDia:1,metaDataAlvo:'2026-11-28'};
  const lote=new BancadaModulosLoopSQLite({banco:db,agora:()=>agora,consultarAgenda:()=>agenda});
  lote.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparo-um-centro-dia'});
+ lote.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-start-um-centro-isolado'});
  lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-um-centro-isolado'});
  assert.equal(lote.consultar().catraca.financeiro.intervaloSegundos,5400);
  for(let i=1;i<=6;i++){

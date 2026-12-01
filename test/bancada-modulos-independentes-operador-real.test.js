@@ -256,6 +256,7 @@ test('100 PDFs: posições classificadas, caixa separado, START explícito e 100
  assert.deepEqual(c.teste.consultar().fila,anterior);
  assert.equal(c.teste.processarRelogio().processado,false);
  const ts=Date.parse('2026-11-23T12:00:00Z');
+ c.acao('CATRACA_ABRIR_PORTEIRA');
  c.acao('CATRACA_INICIAR');
  assert.equal(c.teste.consultar().catraca.tabuleiro.vagas.filter(Boolean).length,6);
  for(let i=1;i<=100;i++){
@@ -415,6 +416,7 @@ test('mil recebimentos percorrem o mesmo livro em execução isolada, com conser
  const c=contexto();t.after(()=>c.db.close());
  c.agenda.metaCentrosDia=0;
  c.acao('CATRACA_PREPARAR_1000');
+ c.acao('CATRACA_ABRIR_PORTEIRA');
  c.acao('CATRACA_INICIAR'); // Somente nesta instância em memória, nunca no serviço.
  const ts=Date.parse('2026-11-23T12:00:00Z');
  for(let i=1;i<=1000;i++){
@@ -440,6 +442,7 @@ test('START governa só Distribuição: livre por vendas 09–18, pausa, program
  c.mudarTempo(Date.parse('2026-11-26T08:59:00-03:00'));
  c.acao('CATRACA_PREPARAR_100');
  const fila=c.teste.consultar().fila;
+ c.acao('CATRACA_ABRIR_PORTEIRA');
  c.acao('CATRACA_INICIAR');
  assert.equal(c.teste.processarRelogio().motivo,'FORA_DO_HORARIO');
  c.mudarTempo(Date.parse('2026-11-26T09:00:00-03:00'));
@@ -486,6 +489,7 @@ test('bônus confirmado é devido antes do START e só é pago com reserva, uma 
  assert.equal(c.acao('CATRACA_CONCILIAR_BONUS').creditados,0);
  assert.equal(c.teste.consultar().catraca.catracaAtiva,false);
  // START é chamado exclusivamente nesta base em memória.
+ c.acao('CATRACA_ABRIR_PORTEIRA');
  c.acao('CATRACA_INICIAR');
  for(let i=1;i<=4;i++){
   c.mudarTempo(Date.parse('2026-11-23T12:00:00Z')+i*10000);
@@ -537,4 +541,38 @@ test('cartão representa bônus devido sem confundir pendente com total pago',t=
  assert.equal(alvo.children[7].children[1].textContent,'0');
  assert.equal(alvo.children[8].children[1].textContent,'0');
  assert.equal(alvo.children[2].children[1].textContent,'250000');
+});
+
+test('lote: START não abre a porteira, relógio sem centro não registra evento e fila só entra por comando explícito',t=>{
+ const c=contexto('AUTOMATICA');t.after(()=>c.db.close());
+ c.agenda.metaCentrosDia=15;c.agenda.janelaFim='10:00';
+ const ts=Date.parse('2026-11-23T12:00:00Z');
+ c.acao('CATRACA_PREPARAR_100');
+ const antes=c.teste.consultar().catraca;
+ const start=c.acao('CATRACA_INICIAR');
+ assert.equal(start.catracaAtiva,true);assert.equal(start.porteiraAberta,false);
+ c.mudarTempo(ts+40000);
+ assert.equal(c.teste.processarRelogio().motivo,'AGUARDANDO_PORTEIRA');
+ let x=c.teste.consultar().catraca;
+ assert.equal(x.catracaAtiva,true);assert.equal(x.tabuleiro.centro,null);
+ assert.equal(x.financeiro.execucao.motivo,'AGUARDANDO_PORTEIRA');
+ assert.equal(x.financeiro.eventos,0);assert.equal(x.financeiro.saldoCentavos,antes.financeiro.saldoCentavos);
+ assert.deepEqual(x.filaA,antes.filaA);assert.deepEqual(x.filaB,antes.filaB);
+ c.mudarTempo(ts+50000);
+ c.acao('CATRACA_ABRIR_PORTEIRA');
+ x=c.teste.consultar().catraca;
+ assert.ok(x.tabuleiro.centro);assert.equal(x.filaA.length+x.filaB.length,93);
+ assert.equal(c.teste.processarRelogio().processado,false,'sem recuperar o marco anterior');
+ c.acao('CATRACA_FECHAR_PORTEIRA');
+ const fechado=c.teste.consultar().catraca;
+ for(let i=0;i<6;i++){
+  c.mudarTempo(ts+80000+i*40000);
+  assert.equal(c.teste.processarRelogio().processado,true);
+  assert.equal(c.teste.processarRelogio().processado,false);
+ }
+ x=c.teste.consultar().catraca;
+ assert.equal(x.porteiraAberta,false);assert.equal(x.financeiro.eventos,6);
+ assert.equal(x.tabuleiro.giros,1);assert.equal(x.financeiro.contadores.ciclosHoje,1);
+ assert.equal(x.tabuleiro.vagas[5],null);
+ assert.deepEqual(x.filaA,fechado.filaA);assert.deepEqual(x.filaB,fechado.filaB);
 });
