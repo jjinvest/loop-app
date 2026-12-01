@@ -1542,7 +1542,7 @@ test('conferência HTTP: só operador vincula e só titular autenticado lê seus
 });
 
 
-test('salvar programação de conferência arma relógio sem START, preserva porteira e permite STOP',async t=>{
+test('salvar programação de conferência e START usam comando geral, STOP preserva fila',async t=>{
  const x=await fixture(t);
  const {BancadaModulosLoopSQLite}=require('../src/producao/bancada-modulos-loop-sqlite');
  const {OperacaoCatracaAdminSQLite}=require('../src/producao/operacao-catraca-admin-sqlite');
@@ -1575,16 +1575,34 @@ test('salvar programação de conferência arma relógio sem START, preserva por
  assert.equal(normal.conferencia,undefined);assert.equal(bancada.consultar().catraca.catracaAtiva,false);
  const armado=await salvar('AUTOMATICA');
  assert.equal(armado.conferencia.confirmada,true);assert.equal(armado.conferencia.catracaAtiva,true);
- assert.equal(armado.conferencia.porteiraAberta,false);
+ assert.equal(armado.conferencia.porteiraAberta,true);
  assert.equal(bancada.consultar().catraca.financeiro.eventos,0);
+ assert.ok(bancada.consultar().catraca.tabuleiro.centro);
  assert.equal(bancada.processarRelogio().processado,false);
- bancada.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-agenda-http'});
- assert.equal(bancada.consultar().catraca.catracaAtiva,true);
+ agora+=60000;assert.equal(bancada.processarRelogio().processado,true);
+ const comando=async(acao,idOperacao)=>{
+  const r=await fetch(base+'/api/admin/loop/testes-modulos',{method:'POST',headers,
+   body:JSON.stringify({acao,idOperacao})});
+  assert.equal(r.status,200);return r.json();
+ };
+ const stop=await comando('CATRACA_STOP_LOOP','stop-geral-http');
+ assert.equal(stop.catracaAtiva,false);assert.equal(stop.porteiraAberta,false);
+ const antes=bancada.consultar().catraca;
+ bancada.comandar({acao:'CATRACA_PDF_PAGO',idOperacao:'pdf-durante-stop-http',nome:'Pessoa Ficticia'});
+ const depois=bancada.consultar().catraca;
+ assert.equal(depois.filaA.length+depois.filaB.length,antes.filaA.length+antes.filaB.length+1);
+ assert.equal(depois.financeiro.eventos,antes.financeiro.eventos);
+ agora+=60000;assert.equal(bancada.processarRelogio().processado,false);
+ const start=await comando('CATRACA_START_LOOP','start-geral-http');
+ assert.equal(start.catracaAtiva,true);assert.equal(start.porteiraAberta,true);
+ assert.equal(bancada.consultar().catraca.financeiro.eventos,1);
+ const replay=await comando('CATRACA_START_LOOP','start-geral-http');
+ assert.equal(replay.repetida,true);
  agora+=60000;assert.equal(bancada.processarRelogio().processado,true);
  const parado=await salvar('PAUSADA');
  assert.equal(parado.conferencia.confirmada,true);assert.equal(parado.conferencia.catracaAtiva,false);
- assert.equal(parado.conferencia.porteiraAberta,true);
+ assert.equal(parado.conferencia.porteiraAberta,false);
  agora+=60000;assert.equal(bancada.processarRelogio().processado,false);
- assert.equal(bancada.consultar().catraca.financeiro.eventos,1);
+ assert.equal(bancada.consultar().catraca.financeiro.eventos,2);
  assert.equal(x.motor.consultar().catraca.giros,0);
 });

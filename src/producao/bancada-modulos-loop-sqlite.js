@@ -417,8 +417,29 @@ class BancadaModulosLoopSQLite{
    if(acao==='CATRACA_PREPARAR_1000')return this._prepararFluxo(row,sim,1000);
    if(acao==='CATRACA_CONCILIAR_BONUS')return this._creditarBonusConfirmados(row);
    const fluxo=modulo==='CATRACA'?this._fluxo(row.geracao):null;
-   if(acao==='CATRACA_PDF_PAGO'&&!fluxo)falha('FLUXO_LOTE_NAO_PREPARADO');
+   if(['CATRACA_PDF_PAGO','CATRACA_START_LOOP','CATRACA_STOP_LOOP'].includes(acao)&&!fluxo)
+    falha('FLUXO_LOTE_NAO_PREPARADO');
    if(fluxo){
+    // Comandos gerais do lote fictício: uma transação, um estado.
+    // Os comandos de diagnóstico independentes permanecem disponíveis.
+    if(acao==='CATRACA_START_LOOP'){
+     if(agenda?.modo==='PAUSADA')falha('BANCADA_RELOGIO_PAUSADO');
+     if(agenda?.modo==='AUTOMATICA'&&agenda.metaCentrosDia<1)
+      falha('BANCADA_META_NAO_PROGRAMADA');
+     if(fluxo.saldoCentavos<25000)falha('FLUXO_CAIXA_INSUFICIENTE');
+     row.porteira_aberta=1;
+     row.catraca_ativa=1;
+     if(!sim.tabuleiro.centro&&!sim.tabuleiro.iniciado)
+      sim.prepararTabuleiro();
+     this._marcarProgramacaoFluxo(row,agenda,true);
+     return {acao,financeiroReal:false,catracaAtiva:true,porteiraAberta:true,
+      aguardandoCentro:!sim.tabuleiro.centro};
+    }
+    if(acao==='CATRACA_STOP_LOOP'){
+     row.catraca_ativa=0;
+     row.porteira_aberta=0;
+     return {acao,financeiroReal:false,catracaAtiva:false,porteiraAberta:false};
+    }
     if(acao==='CATRACA_PDF_PAGO'){
      if(typeof nome!=='string'||nome.trim().length<2||nome.length>70)
       falha('BANCADA_NOME_INVALIDO');

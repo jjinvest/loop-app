@@ -693,14 +693,13 @@ function montarGatewayAdminComercial(app,{
     catraca.executarGiro({origem:'OPERADOR'});
    const proximos=resultado.girou&&integradorComercialEnsaio?
     integradorComercialEnsaio.sincronizar():null;
-   // Salvar a agenda de conferência arma o relógio isolado.
-   // A porteira mantém seu estado; nenhum giro ou pagamento real.
+   // Agenda válida e botão START pedem o mesmo comando geral da
+   // conferência. STOP pausa apenas a distribuição; nenhuma operação real.
    let conferencia=null;
    if(b.conferencia===true&&b.acao==='CONFIGURAR'){
     try{
-     const acao=resultado.modo==='AUTOMATICA'&&resultado.metaCentrosDia>0?
-      'CATRACA_INICIAR':resultado.modo==='PAUSADA'||resultado.modo==='AUTOMATICA'?
-       'CATRACA_PAUSAR':null;
+     const acao=resultado.modo==='PAUSADA'||(resultado.modo==='AUTOMATICA'&&resultado.metaCentrosDia<1)?
+      'CATRACA_STOP_LOOP':'CATRACA_START_LOOP';
      if(acao)bancadaOperacional.comandar({acao,idOperacao:'agenda-conferencia-'+resultado.revisao});
      const c=bancadaOperacional.consultar().catraca;
      conferencia={confirmada:true,financeiroReal:false,
