@@ -920,7 +920,7 @@
     },
     {
       "path": "src/domain/politica-execucao-distribuicao-loop.js",
-      "sha": "a98a407ac7c7868645701e600680d73989ab64bb"
+      "sha": "0a5e79b9bebb95156a00c2328e23df015514a248"
     },
     {
       "path": "src/domain/ponte-compras-convites-demo-sqlite.js",
@@ -1500,7 +1500,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "398ff0754c5cb02a0ff48e1c3060e16a30707000"
+      "sha": "0884144672010000c70e057c97525ca958c6af36"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -1508,7 +1508,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-loop.js",
-      "sha": "e3c1aa52aa48af3dbd4af1025a6a5559f880c9cf"
+      "sha": "98ff82dbe806e06a3ea56ff360c58c2a1efcf698"
     },
     {
       "path": "src/producao/jornada-comercial-unificada-ensaio-sqlite.js",
@@ -2469,6 +2469,10 @@
     {
       "path": "test/configuracao-relogio-tabuleiro-demo.test.js",
       "sha": "1a58d03fd25347b7c14a2f9f0ea67c6f7539ee61"
+    },
+    {
+      "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
+      "sha": "4ac094a97dc58dabff4eb422c258a5ed66f0faf1"
     },
     {
       "path": "test/conta-unica-login-concorrente-regressao.test.js",
@@ -6511,6 +6515,34 @@
       "antes": "1e058e6f9821f29c5b72efe21737e5e8ffdb420b",
       "depois": "4cdc7f9015f24209d57b1ae3b55dc0146c0b8314",
       "objetivo": "Espelhamento de leitura da conferencia isolada."
+    },
+    {
+      "data": "2026-12-02",
+      "path": "src/producao/interface-aprovada-loop.js",
+      "antes": "e3c1aa52aa48af3dbd4af1025a6a5559f880c9cf",
+      "depois": "98ff82dbe806e06a3ea56ff360c58c2a1efcf698",
+      "objetivo": "Consolidacao autorizada em desenvolvimento: transicao de sessao e limite de indice do relogio; validacao pendente, sem alterar banco ou ancora externa."
+    },
+    {
+      "data": "2026-12-02",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "398ff0754c5cb02a0ff48e1c3060e16a30707000",
+      "depois": "0884144672010000c70e057c97525ca958c6af36",
+      "objetivo": "Consolidacao autorizada em desenvolvimento: transicao de sessao e limite de indice do relogio; validacao pendente, sem alterar banco ou ancora externa."
+    },
+    {
+      "data": "2026-12-02",
+      "path": "src/domain/politica-execucao-distribuicao-loop.js",
+      "antes": "a98a407ac7c7868645701e600680d73989ab64bb",
+      "depois": "0a5e79b9bebb95156a00c2328e23df015514a248",
+      "objetivo": "Consolidacao autorizada em desenvolvimento: transicao de sessao e limite de indice do relogio; validacao pendente, sem alterar banco ou ancora externa."
+    },
+    {
+      "data": "2026-12-02",
+      "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
+      "antes": null,
+      "depois": "4ac094a97dc58dabff4eb422c258a5ed66f0faf1",
+      "objetivo": "Consolidacao autorizada em desenvolvimento: transicao de sessao e limite de indice do relogio; validacao pendente, sem alterar banco ou ancora externa."
     }
   ]
 }

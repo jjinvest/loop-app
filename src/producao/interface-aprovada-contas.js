@@ -4682,5 +4682,7 @@
    mostrarLogin('cadastro');
    void carregarDocumentos();
   }else mostrarLogin('login');
+ }).finally(()=>{
+  document.body.removeAttribute('data-loop-sessao');
  });
 })();

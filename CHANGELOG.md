@@ -41,3 +41,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 ## 2026-12-02 — Continuidade documental
 - Recuperados 6 documentos históricos de catálogo, integridade e navegação. Entrada central atualizada, sem substituir decisões vigentes. Inventários de infraestrutura e exportações não importados automaticamente.
 - CI anterior do HEAD d381622 aprovado: https://github.com/jjinvest/loop-app/actions/runs/46745536326. Novo HEAD deverá ser validado.
+
+## 2026-12-02 — Consolidação funcional
+- Recuperada ocultação temporária da entrada durante consulta de sessão (296d1f0), sem mudar autenticação.
+- Limitado índice do relógio às luzes planejadas (c8e933e), preservando modos e bloqueios atuais.
+- Adicionadas duas regressões e atualizados hashes candidatos. CI pendente; nenhuma promoção ou alteração de banco.
