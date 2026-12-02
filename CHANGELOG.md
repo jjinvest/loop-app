@@ -37,3 +37,7 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 ### Evidência de testes e preparação da limpeza
 - 1.803 testes passaram, zero falhas e zero ignorados no commit 6d204d7 ([CI](https://github.com/jjinvest/loop-app/actions/runs/46741571403)). Trava mantida; inventário candidato atualizado sem promover âncora externa.
 - Criada [lista única de limpeza](docs/limpeza-branches/README.md): 159 candidatas e 26 reservadas. Exclusão ainda não autorizada pela validação final; não houve alteração de refs antigas, main, Railway ou bancos.
+
+## 2026-12-02 — Continuidade documental
+- Recuperados 6 documentos históricos de catálogo, integridade e navegação. Entrada central atualizada, sem substituir decisões vigentes. Inventários de infraestrutura e exportações não importados automaticamente.
+- CI anterior do HEAD d381622 aprovado: https://github.com/jjinvest/loop-app/actions/runs/46745536326. Novo HEAD deverá ser validado.

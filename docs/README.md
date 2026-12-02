@@ -30,3 +30,13 @@ Os guias abaixo são históricos, não ordens novas. Decisões posteriores e fon
 - [16_BACKUP_RECUPERACAO.md](conhecimento-loop-30/16_BACKUP_RECUPERACAO.md)
 - [17_AUTOMACOES_MONITORAMENTO.md](conhecimento-loop-30/17_AUTOMACOES_MONITORAMENTO.md)
 - [18_TRANSFERENCIA_OUTRA_IA.md](conhecimento-loop-30/18_TRANSFERENCIA_OUTRA_IA.md)
+
+## Catálogo e auditorias históricos
+- [CATALOGO_DOCUMENTOS.md](conhecimento-loop-30/CATALOGO_DOCUMENTOS.md)
+- [ESTADO_E_CONTRADICOES.md](conhecimento-loop-30/ESTADO_E_CONTRADICOES.md)
+- [README.md](conhecimento-loop-30/README.md)
+- [RELATORIO_INTEGRIDADE.md](conhecimento-loop-30/RELATORIO_INTEGRIDADE.md)
+- [VALIDACAO_CONTINUIDADE.md](conhecimento-loop-30/VALIDACAO_CONTINUIDADE.md)
+- [README.md](conhecimento-loop-30/historico/README.md)
+- [Limpeza de branches](limpeza-branches/README.md).
+- Acervo técnico e inventários restantes: consultar a referência histórica `b353a024acfbc2be159ffcb79dff27e164bdeaf7`; não copiar inventários de infraestrutura ou exportações privadas sem revisão.
