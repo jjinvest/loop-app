@@ -2181,30 +2181,34 @@ async function main(){
   await page.reload({waitUntil:'networkidle'});
   await page.locator('#conteudoLojaLoop').waitFor({state:'visible'});
   await page.locator('#akitemmBusca').fill('Produto físico para avaliação de teste');
-  await page.locator('.produto-loja-loop').first().click({position:{x:32,y:28}});
-  await page.locator('#akitemmDetalhesConteudo').getByText(/Entrega fictícia recebida em teste/).waitFor();
-  assert.equal(await page.locator('#akitemmDetalhesConteudo .akitemm-midia-depoimento img').count(),3);
-  await page.waitForFunction(()=>[...document.querySelectorAll(
-   '#akitemmDetalhesConteudo .akitemm-midia-depoimento img'
-  )].every(img=>img.complete&&img.naturalWidth>0));
-  assert.equal(await page.locator('#akitemmDetalhesConteudo .akitemm-detalhe-miniaturas').count(),0,
-   'Sem fotos cadastradas, não inventar imagens');
+  await page.locator('.produto-loja-loop').filter({hasText:'Produto físico para avaliação de teste'})
+   .getByRole('button',{name:'Ver detalhes'}).click();
+  const detalhes=page.locator('#akitemmProdutoInlineConteudo');
+  const depoimento=detalhes.getByText(/Entrega fictícia recebida em teste/);
+  await depoimento.waitFor();
+  const imagens=detalhes.locator('.akitemm-midia-depoimento img');
+  assert.equal(await imagens.count(),3);
   await page.setViewportSize({width:390,height:812});
+  for(const img of await imagens.all()){
+   await img.scrollIntoViewIfNeeded();
+   assert.ok(await img.evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
+  }
+  assert.equal(await detalhes.locator('.akitemm-detalhe-miniaturas').count(),0,
+   'A galeria do produto continua vazia quando só há fotos da avaliação');
   await page.screenshot({
    path:path.join(pasta,'AKITEMM_PRODUTO_AVALIACAO_APROVADA_CELULAR_REAL_DE_TESTE.png'),fullPage:true
   });
-  const rolagemDetalhe=await page.locator('#akitemmModalDetalhes').evaluate(el=>{
-   const sobra=el.scrollHeight-el.clientHeight;
-   el.scrollTop=el.scrollHeight;
-   return {sobra,topo:el.scrollTop};
-  });
-  assert.ok(rolagemDetalhe.sobra>0&&rolagemDetalhe.topo>0,
-   'Janela do produto deve rolar para mostrar avaliações e fotos');
+  await depoimento.scrollIntoViewIfNeeded();
+  assert.equal(await depoimento.evaluate(el=>{
+   const {top,bottom}=el.getBoundingClientRect();
+   return window.scrollY>0&&bottom>0&&top<window.innerHeight;
+  }),true,'A avaliação pode ser alcançada pela rolagem da página');
   await page.screenshot({
-   path:path.join(pasta,'AKITEMM_DEPOIMENTO_APROVADO_JANELA_ROLADA_CELULAR_REAL.png'),
+   path:path.join(pasta,'AKITEMM_DEPOIMENTO_APROVADO_PAGINA_ROLADA_CELULAR_REAL.png'),
    fullPage:false
   });
-  await page.locator('#akitemmModalDetalhes .akitemm-modal-fechar').click();
+  await page.locator('#akitemmVoltarProdutos').click();
+  assert.equal(await detalhes.isVisible(),false);
 
 
   // TESTE GERAL DE CLIENTE: exatamente os dois produtos de referência,
