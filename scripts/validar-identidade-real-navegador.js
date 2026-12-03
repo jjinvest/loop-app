@@ -133,7 +133,7 @@ async function validarFinanceiroIndividual(){
   privacidade:{versao:'PRIV-FIN-ENSAIO',texto:TEXTO},enviarEmail:async()=>true
  });
  const abrirConferencia=()=>new BancadaModulosLoopSQLite({
-  banco:new DatabaseSync(path.join(pasta,'conferencia.sqlite')),consultarAgenda:()=>null
+  banco:new DatabaseSync(path.join(pasta,'conferencia.sqlite')),consultarAgenda:()=>({modo:'MANUAL',janelaInicio:'09:00',janelaFim:'18:00',metaCentrosDia:0})
  });
  let contas,bancada,server,browser;
  try{
@@ -161,6 +161,7 @@ async function validarFinanceiroIndividual(){
     chaveTitular:chaveTitularConferencia(segredo.chaveCodigo,titulares[i])});
    lancar.run(geracao,'credito-historico-'+i,c.destino,c.bonus+c.participacao,c.posicao,Date.now());
   }
+  lancar.run(geracao,'reserva-historica','LOOP_DIREITA',25000,p1,Date.now());
   contas.banco.close();contas=null;
   bancada.db.close();bancada=null;
   contas=abrirContas();bancada=abrirConferencia();
