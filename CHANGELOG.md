@@ -118,3 +118,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Teste autenticado isolado cobre produto sem classificação, seleção VERDE pelo operador, gravação e histórico no SQLite, bloqueio até capa e preço, publicação e quantidade persistida. Checkout, compra e financeiro continuam desativados.
 - Passaram 32 testes direcionados de classificação, API, cadastro/edição, publicação e estoque, mais 24 de vitrine responsiva, posições, grade de 400 produtos e integridade. A jornada Chromium desktop/celular não pôde iniciar no Termux porque Playwright e navegador não estão instalados; contratos responsivos passaram. A prova de recuperação por backup da suíte de classificação continua sujeita à restrição conhecida de hard links do Termux.
 - O CI Linux completo aprovou esta revisão em https://github.com/jjinvest/loop-app/actions/runs/47162453026.
+
+### Distribuição pública e espelhamento LOOP — 03/12/2026
+- Adicionada a tela pública somente de leitura `/distribuicao`, usando o mesmo renderer do tabuleiro, encaixes, bolas e cores da visão autenticada. A projeção fornece apenas números, nicks públicos, origem/estado visual e totais das filas; não fornece identificadores de titular, dados pessoais ou dados financeiros.
+- A rota pública e o endpoint GET foram autorizados explicitamente no gateway. Atualização do quadro a cada 2,5 segundos; motor e movimentação não foram modificados.
+- Cobertura de integração valida o gateway, a tela visitante e o formato sanitizado da API.

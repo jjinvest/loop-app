@@ -16,6 +16,7 @@ const ARQUIVOS=Object.freeze({
  '/identidade/assets/botoes-real.css':'./acabamento-botoes-real.css',
  '/identidade/assets/catraca-visor.js':'../shared/visor-catraca.js',
  '/identidade/assets/tabuleiro-visual.js':'../shared/tabuleiro-visual-loop.js',
+ '/identidade/assets/distribuicao-visitante.js':'./distribuicao-visitante-loop.js',
  '/identidade/assets/cliente.js':'./interface-aprovada-contas.js',
  '/identidade/assets/loja.css':'../laboratorio/loja-cliente-demo.css',
  '/identidade/assets/loja.js':'./interface-aprovada-loja.js',
@@ -205,7 +206,7 @@ function renderizarLojaAprovada(){
   '<link rel="stylesheet" href="/identidade/assets/harmonia-toque-real.css">'+
   recursoRecorteFoto()+
   '<script src="/identidade/assets/acabamento-loop.js" defer></script>'+
-  '<script src="/identidade/assets/operador-fotos.js" defer></script>'+ 
+  '<script src="/identidade/assets/operador-fotos.js" defer></script>'+
   '<link rel="stylesheet" href="/identidade/assets/banners-editor-real.css">'+
   '<script src="/identidade/assets/loja-banners.js?rev='+
   createHash('sha256').update(fs.readFileSync(path.join(__dirname,
@@ -223,11 +224,30 @@ function renderizarLojaAprovada(){
  html=html.replaceAll('Use apenas informações fictícias nesta prévia. O endereço de ensaio fica cifrado no seu cadastro e será vinculado ao pré-pedido físico. O frete e a expedição real ainda não estão disponíveis.','');
  return html;
 }
+function renderizarDistribuicaoVisitante(){
+ const vagas=Array.from({length:6},(_,i)=>'<div class="espaco-tabuleiro-demo tabuleiro-vaga-'+(i+1)+'" aria-label="Vaga '+(i+1)+'">'+
+  '<span class="titulo-espaco-tabuleiro-demo">'+(i+1)+'</span><div class="bola-tabuleiro-interior">'+
+  '<strong class="selo-posicao-demo" id="tabuleiroMotorVaga'+(i+1)+'">—</strong>'+
+  '<span class="nick-posicao-tabuleiro" aria-label="Nick da posição '+(i+1)+'"></span></div></div>').join('');
+ return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'+
+  '<meta name="viewport" content="width=device-width, initial-scale=1">'+
+  '<title>Distribuição LOOP</title><link rel="stylesheet" href="/identidade/assets/cliente-integrado.css">'+
+  '<link rel="stylesheet" href="/identidade/assets/harmonia-toque-real.css">'+
+  '<script src="/identidade/assets/tabuleiro-visual.js" defer></script>'+
+  '<script src="/identidade/assets/distribuicao-visitante.js" defer></script></head><body>'+
+  '<main class="cliente-integrado"><section class="painel" id="conteudoTabuleiro" aria-labelledby="tituloDistribuicaoVisitante">'+
+  '<h1 id="tituloDistribuicaoVisitante">Distribuição LOOP</h1><p id="estadoDistribuicaoVisitante" role="status">Consultando distribuição…</p>'+
+  '<div class="loop03-mapa-grade" id="tabuleiroMotorIntegrado"><section class="bloco-fila-participante" aria-label="Fila A"><h2>FILA A</h2><p id="totalFilaVisitanteA">—</p></section>'+
+  '<section class="loop03-roda" aria-label="Roda do motor LOOP"><div class="painel-tabuleiro-imersivo"><div class="mapa-tabuleiro-posicoes-demo" aria-label="Centro e seis vagas">'+vagas+
+  '<div class="espaco-tabuleiro-demo tabuleiro-centro" aria-label="Centro"><span class="titulo-espaco-tabuleiro-demo">CENTRO</span><div class="bola-tabuleiro-interior"><strong class="selo-posicao-demo" id="tabuleiroMotorCentro">—</strong><span class="nick-posicao-tabuleiro" aria-label="Nick do centro"></span></div></div></div></div></section>'+
+  '<section class="bloco-fila-participante" aria-label="Fila B"><h2>FILA B</h2><p id="totalFilaVisitanteB">—</p></section></div></section></main></body></html>';
+}
 function montarInterfaceAprovada(app,{protegerLoja}={}){
  if(typeof protegerLoja!=='function')
   throw Error('PROTECAO_LOJA_OBRIGATORIA');
  const html=renderizarInterfaceAprovada();
  const htmlLoja=renderizarLojaAprovada();
+ const htmlDistribuicaoVisitante=renderizarDistribuicaoVisitante();
  app.get(['/escritorio','/minha-conta'],(_req,res)=>
   res.set('Cache-Control','private, no-store').type('html').send(html));
  for(const [rota,arquivo] of Object.entries(ARQUIVOS)){
@@ -242,6 +262,8 @@ function montarInterfaceAprovada(app,{protegerLoja}={}){
  // protegidos pelos endpoints que exigem suas sessoes reais.
  app.get('/loja',(_req,res)=>
   res.set('Cache-Control','private, no-store').type('html').send(htmlLoja));
+ app.get('/distribuicao',(_req,res)=>
+  res.set('Cache-Control','private, no-store').type('html').send(htmlDistribuicaoVisitante));
 }
 module.exports={renderizarInterfaceAprovada,renderizarLojaAprovada,
- montarInterfaceAprovada};
+ renderizarDistribuicaoVisitante,montarInterfaceAprovada};

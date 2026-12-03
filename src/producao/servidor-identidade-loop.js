@@ -781,6 +781,28 @@ function criarAppIdentidadeLoop({contas,origemHttps,
    return res.set('Cache-Control','private, no-store').json(distribuicao);
   }catch{return res.sendStatus(503);}
  });
+ app.get('/api/loop/distribuicao-publica',(_req,res)=>{
+  if(!motorLoop)return res.status(503).json({erro:'DISTRIBUICAO_INDISPONIVEL'});
+  try{
+   const estado=motorLoop.consultar();
+   const bola=p=>p?{
+    numero:p.numero,
+    nickVisual:typeof p.nickVisual==='string'&&/^[A-Za-z]{1,12}$/.test(p.nickVisual)?p.nickVisual:'',
+    dourada:p.dourada===true,pendente:p.pendente===true,
+    aceiteEnsaio:p.aceiteEnsaio===true,
+    origemFila:p.origemFila==='A'||p.origemFila==='B'?p.origemFila:null
+   }:null;
+   const resultado={vagas:estado.tabuleiro.vagas.map(bola),centro:bola(estado.tabuleiro.centro),
+    filaA:estado.filaA,filaB:estado.filaB};
+   if(resultado.vagas.length!==6||!resultado.vagas.every(p=>p===null||
+      Number.isSafeInteger(p.numero)&&p.numero>0&&typeof p.nickVisual==='string')||
+      !Number.isSafeInteger(resultado.filaA)||!Number.isSafeInteger(resultado.filaB))
+    throw Error('PROJECAO_PUBLICA_INVALIDA');
+   return res.set('Cache-Control','public, max-age=1, stale-while-revalidate=2')
+    .json(resultado);
+  }catch{return res.status(503).json({erro:'DISTRIBUICAO_INDISPONIVEL'});}
+ });
+
  app.get('/api/loop/estado',protegido,(req,res)=>{
   if(!motorLoop)return res.status(503).json({
    erro:'MOTOR_INTERNO_INDISPONIVEL',financeiroReal:false
