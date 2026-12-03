@@ -440,7 +440,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "0535e3c50047e0a3c459bfd3eb78b0f28a5f6ba9"
+      "sha": "1743b5d6aa06718675940937903c0d1b1e971a2c"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -7069,6 +7069,13 @@
       "antes": "f6dce9d69bf23025a8cdc91d0ef93716e3e55894",
       "depois": "0535e3c50047e0a3c459bfd3eb78b0f28a5f6ba9",
       "objetivo": "Aceitar as referências reais do lote de ensaio extraído em modo somente leitura."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/validar-identidade-real-navegador.js",
+      "antes": "0535e3c50047e0a3c459bfd3eb78b0f28a5f6ba9",
+      "depois": "1743b5d6aa06718675940937903c0d1b1e971a2c",
+      "objetivo": "Gerar nicks válidos e exclusivos para as 100 contas descartáveis do lote."
     }
   ]
 }
