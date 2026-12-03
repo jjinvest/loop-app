@@ -440,7 +440,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "ecce4396f27eaf20c95fc648181a4db72232fc46"
+      "sha": "6a094029bf9abf39be254849c7ac201d2dee8622"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -7034,6 +7034,13 @@
       "antes": "16ce7249c60e15f7601cf4a2101c6e5e54ed75a5",
       "depois": "ecce4396f27eaf20c95fc648181a4db72232fc46",
       "objetivo": "Conferir exibição em reais a partir de centavos e o código explícito da trava de saque."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/validar-identidade-real-navegador.js",
+      "antes": "ecce4396f27eaf20c95fc648181a4db72232fc46",
+      "depois": "6a094029bf9abf39be254849c7ac201d2dee8622",
+      "objetivo": "Limitar esperas e identificar cada sessão na prova Chromium descartável."
     }
   ]
 }

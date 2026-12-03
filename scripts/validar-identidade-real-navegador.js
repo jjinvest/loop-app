@@ -187,6 +187,8 @@ async function validarFinanceiroIndividual(){
    const contexto=await browser.newContext({ignoreHTTPSErrors:true,
     viewport:{width:i===1?390:1280,height:844},isMobile:i===1,hasTouch:i===1});
    const pagina=await contexto.newPage();
+   pagina.setDefaultTimeout(12000);
+   console.log('PROVA_FINANCEIRO_CONTA_'+(i+1));
    const rota=base+'/api/financeiro/conferencia';
    assert.equal((await contexto.request.get(rota)).status(),401);
    await pagina.goto(base+'/escritorio');
@@ -225,7 +227,10 @@ async function validarFinanceiroIndividual(){
   console.log('FINANCEIRO_INDIVIDUAL_CHROMIUM_OK titulares=3 com_credito=2 sem_credito=1 sqlite_reaberto=1 saque_bloqueado=1');
  }finally{
   await browser?.close();
-  if(server?.listening)await new Promise(resolve=>server.close(resolve));
+  if(server?.listening){
+   server.closeAllConnections();
+   await new Promise(resolve=>server.close(resolve));
+  }
   contas?.banco.close();bancada?.db.close();
   fs.rmSync(pasta,{recursive:true,force:true});
  }
