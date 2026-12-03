@@ -1,0 +1,82 @@
+# CHANGELOG — LOOP 3.0 / AKITEMM
+
+Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
+
+## [Em desenvolvimento] — 2026-12-01
+
+### Organização
+- Criadas as branches `desenvolvimento` e `preservacao/antes-consolidacao-20261201` a partir de `ba05bd9`.
+- Inventário inicial das 183 branches originais: 155 vinculadas a PRs integrados, 7 ancestrais, 20 divergentes e 1 oficial. [Inventário](docs/INVENTARIO_CONSOLIDACAO_BRANCHES_20261201.md).
+- Implantado este registro central. Nenhuma alteração funcional, exclusão ou migração de produção nesta etapa.
+- Validação: leitura GitHub e comparação de históricos; testes funcionais ainda não executados.
+
+### Histórico recente recuperado (não é novo trabalho)
+- Espelhamento Operador e Cliente — [PR #173](https://github.com/jjinvest/loop-app/pull/173), merge `ba05bd9cc68ffbfe53e64a9ac471dbd64b626be1`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Identidade visual da posição da fila na Distribuição — [PR #172](https://github.com/jjinvest/loop-app/pull/172), merge `581f3015c971e03e11ea2dc3f6b2b01fa74f0935`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Registrar marco aprovado e referência de recuperação — [PR #171](https://github.com/jjinvest/loop-app/pull/171), merge `1d4e4ea42847dcb94aa521afa9316cca4a42a596`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- START geral e relógio no lote fictício, STOP preserva fila — [PR #170](https://github.com/jjinvest/loop-app/pull/170), merge `2757bd3a972a976c672eb3a67cd311029d3150cf`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Documentar decisão vigente: START, STOP, relógio e fila viva — [PR #169](https://github.com/jjinvest/loop-app/pull/169), merge `63c15f5157e6b2405ad9de7f0c769e1f38e8b7de`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Salvar programação arma o relógio de conferência — [PR #168](https://github.com/jjinvest/loop-app/pull/168), merge `a962bcf585485d7cd5799ca9918f01bb5a63fb59`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Escritório normal exibe lote de conferência persistido — [PR #167](https://github.com/jjinvest/loop-app/pull/167), merge `da3349c42fe64f60da8a09c322248409999ee9b0`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Créditos fictícios individuais no escritório do titular — [PR #166](https://github.com/jjinvest/loop-app/pull/166), merge `f685ef5ff3a1516eb2b4a3753f3ec24cfe99c5d9`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- PDF individual: caixa, fila e contadores na conferência — [PR #165](https://github.com/jjinvest/loop-app/pull/165), merge `c9b623f1594ac475f824df97597f14bf01c71bd0`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Separar START do relógio e porteira na conferência — [PR #164](https://github.com/jjinvest/loop-app/pull/164), merge `d718ac1ede0edb9905c678698a88143693beabe6`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+- Correcao da catraca e relogio — [PR #163](https://github.com/jjinvest/loop-app/pull/163), merge `f3d53c4a8cc4e81134716b5028d1b7fea3c15b52`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
+
+## Política obrigatória
+Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR/commit, testes efetivamente realizados, pendências, aprovação e publicação quando aplicável. Usar desenvolvimento como integração; main recebe versão aprovada. Não duplicar especificações: referenciar documentação canônica. Preservar histórico e telas aprovadas. Não confundir publicação técnica com autorização financeira ou comercial.
+
+### Consolidação documental
+- Recuperados 18 guias temáticos de 26/11 a partir de `b353a02`, preservados como acervo histórico, sem substituir regras vigentes.
+- Criada entrada central `docs/README.md`; README e AGENTS atualizados com política desenvolvimento → aprovação → main → Railway.
+- Escopo documental; nenhuma mudança em código funcional ou bancos. Testes funcionais ainda pendentes.
+
+### Validação da nova branch
+- Adicionado CI exclusivo de desenvolvimento e PR para main, Node 24 conforme package.json, npm ci e npm test, sem credenciais de produção ou deploy. Resultado deve ser conferido no GitHub Actions antes da promoção.
+
+### Evidência de testes e preparação da limpeza
+- 1.803 testes passaram, zero falhas e zero ignorados no commit 6d204d7 ([CI](https://github.com/jjinvest/loop-app/actions/runs/46741571403)). Trava mantida; inventário candidato atualizado sem promover âncora externa.
+- Criada [lista única de limpeza](docs/limpeza-branches/README.md): 159 candidatas e 26 reservadas. Exclusão ainda não autorizada pela validação final; não houve alteração de refs antigas, main, Railway ou bancos.
+
+## 2026-12-02 — Continuidade documental
+- Recuperados 6 documentos históricos de catálogo, integridade e navegação. Entrada central atualizada, sem substituir decisões vigentes. Inventários de infraestrutura e exportações não importados automaticamente.
+- CI anterior do HEAD d381622 aprovado: https://github.com/jjinvest/loop-app/actions/runs/46745536326. Novo HEAD deverá ser validado.
+
+## 2026-12-02 — Consolidação funcional
+- Recuperada ocultação temporária da entrada durante consulta de sessão (296d1f0), sem mudar autenticação.
+- Limitado índice do relógio às luzes planejadas (c8e933e), preservando modos e bloqueios atuais.
+- Adicionadas duas regressões e atualizados hashes candidatos. CI pendente; nenhuma promoção ou alteração de banco.
+
+## 2026-12-03 — Consolidação e auditoria de preservação
+
+- Recuperada de `0f9910b` a configuração auditada de cores da vitrine sem exigir chave de pedidos. A validação da cópia verifica o histórico da classificação, e a habilitação de pedidos continua separada. Checkout e regras financeiras reais permanecem bloqueados.
+- Atualizada a leitura vigente para trabalhar em desenvolvimento e aguardar aprovação explícita antes de promover para main e publicar no Railway. Incluída a [conferência das 26 reservadas](docs/limpeza-branches/REVISAO_RESERVADAS_20261203.md) com os 20 históricos divergentes, a conferência das 159 candidatas, o stash e os passos da futura promoção.
+- Node 24 no Termux: 52 testes direcionados passaram em três execuções, sem falhas. Cobertura de classificação, trava de base, sessão, relógio, caixa, espelhamento, banners e reinício do motor. A suíte geral no Termux encontrou restrição de hard links (`EACCES`) em restaurações. Validação integral do novo HEAD pelo CI Linux.
+- Pendentes: equivalência funcional das divergências indicadas na conferência, verificação do Railway produtivo e aprovação para promoção e limpeza.
+- Preparação da promoção: alinhado o rótulo de uma etapa manual Sandbox ao de main, mantendo gatilhos, comandos e segredos configurados. Nenhum workflow Sandbox foi disparado.
+- Recuperada de `31729696` a proteção contra respostas atrasadas do Financeiro. O saldo e o histórico agora verificam se a sessão e o painel ainda correspondem à consulta. A regressão cobre troca de sessão e reabertura do histórico. Passaram 25 testes direcionados, incluindo o contrato visual e o saldo por posição.
+- O CI Linux do commit `91e37ced` aprovou 1.806 testes ([execução](https://github.com/jjinvest/loop-app/actions/runs/47025599148)). A execução geral no Termux registrou 1.783 aprovações e 23 falhas de restauração relacionadas à restrição de hard links. Passaram outros 39 testes direcionados de contagem, cofres, filas e programação persistida.
+- Confirmados em consulta somente leitura o SHA e a branch do último deploy bem-sucedido de loop-identidade-real no Railway. A simulação de promoção concluiu sem conflitos após alinhar o rótulo Sandbox. Aprovação, verificação dos demais serviços e publicação seguem pendentes.
+
+## 2026-12-03 — Retomada das divergências funcionais
+
+- Recuperada de `baa7f7c` a preservação da cadência ao repetir START. Regressão cobre os dois comandos de início, a virada do dia e o fechamento do mesmo ciclo.
+- Protegidas as consultas de cofres, douradas e distribuição contra resultados de outra sessão administrativa ou de visita anterior ao cenário. A interface mantém o contrato visual.
+- Recuperada de `de9c618` a exigência de capa ao publicar um novo PDF. Os testes passam pela API e pela ponte e verificam que o checkout continua fechado.
+- Recuperadas as evidências históricas do relógio de 27/11 e documentados os dados disponíveis sobre o volume Railway. A consulta não encontrou backups nativos nem agendamentos. A restauração produtiva continua por comprovar.
+- Passaram 45 testes direcionados de proteção da base, sessão, catálogo, cofres, espelhamento, relógio, banners e contrato visual, além da regressão de START e virada do dia.
+- Recuperada de `8ce9cfcd` a prova dos contadores do lote de 100 PDFs no contrato atual. Conferidas também as âncoras de produção via metadados somente leitura do Railway e os quatro caminhos públicos sem autenticação. O manifesto candidato possui hash diferente do publicado, como esperado antes da promoção.
+- O CI de 85209b7 apontou uma prova textual da chamada antiga de saldo das douradas. A asserção passou a exigir a mesma projeção compartilhada com verificação de sessão entre a consulta e a atualização. O log do deploy ativo também confirmou a prova histórica de backup de mídia offsite na inicialização de 01/12.
+- Identificado por metadados do Railway o serviço que recebe o domínio oficial. O Dockerfile e os scripts da imagem de entrada coincidem com o candidato. A revisão da identidade e as âncoras publicadas permanecem apontadas para a branch anterior.
+
+### Catálogo público e recuperação independente
+- PDFs próprios publicados com capa e arquivo privado aparecem na vitrine e no filtro Cursos, usando os componentes aprovados e sem liberar checkout, entrega ou posição.
+- O backup de mídia inclui manifesto para custódia externa. O recuperador verifica o envelope assinado antes de fazer GET, confere tamanho e SHA-256 e restaura o catálogo em diretório temporário. A prova usou dados de teste e o arquivo original fora do caminho.
+- Passaram 33 testes direcionados de mídia, catálogo, autenticação pelo gateway, fotos, banners, filas e espelhamento. Mantidas as variantes visuais e comerciais que divergem das regras vigentes.
+- O catálogo de PDFs é informativo. O tipo PDF permanece fora do carrinho e frete físicos, com validação da API autenticada e o mesmo componente de detalhe da vitrine.
+
+### Fechamento da janela móvel e da prova de mídia
+- Recuperado das conexões compartilhadas o número de ciclos concluídos nas últimas 24 h. A contagem usa a data persistida de conclusão do centro e mantém separados dia civil e histórico. A regressão cobre o limite exato da janela.
+- A prova independente de mídia valida e informa vídeos ativos e suas versões. O executor recusa manifesto e chave pública resolvidos em volume ativo.
+- A suíte direcionada confirmou cinco provas de mídia, duas regressões de cadência e contagem e uma prova de isolamento do manifesto.
+- Promoção autorizada: preservados no candidato os dois workflows manuais Sandbox exclusivos de main. Os arquivos entram na trava antes do merge para que a árvore integrada mantenha a integridade validada.

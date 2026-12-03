@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "política": "Toda alteração de HTML/CSS exige pedido visual explícito, escopo isolado e revisão do proprietário; é proibido atualizar hashes para esconder mudanças.",
+  "autorizaçãoAtual": "24/11/2026: padrão definitivo autorizado pelo proprietário: ID com hashtag e no mínimo sete dígitos (#0000001 a #1000000), números altos e estreitos, nick exatamente como cadastrado, ordinal branco e bonequinho amarelo com quantidade de indicações do lado de fora. Referência Taísa: cinco indicações apenas no visor isolado do operador, sem alterar dados reais. Preservar dimensões, cores e demais componentes. 24/11/2026: acabamento aprovado: ouro metálico escuro e aro dourado forte para empresa, amarelo luminoso e aro amarelo com contorno prateado para fila A, branco e aro prateado para fila B. Exclusivamente CSS das esferas; não confundir fila A com propriedade da empresa, não alterar regras financeiras, dimensões, IDs ou nick. 24/11/2026: bonequinho externo amarelo de corpo inteiro, preenchido, sem corte, com número de indicações amarelo ao lado; cinco na referência Taísa exclusivamente de demonstração. Sem mudar contagens reais. 24/11/2026: proprietário autorizou exclusivamente referência visual temporária menor de Taísa dentro de uma vaga livre da Distribuição LOOP do operador, sem mudar as molduras ou outras esferas, regras, dados e finanças. Padrão da Fila B permanece intacto. 24/11/2026: proprietário autorizou exclusivamente trocar os aros das bolas amarela A e branca B por roxo, mantendo seus interiores, aro dourado da empresa e demais elementos; referência interna de Taísa na Distribuição ampliada de 60% a 70%, deslocada abaixo do número da vaga, sem efeito no motor. 24/11/2026: complemento solicitado: aro roxo de 3px para destacar das douradas, sem alterar dimensões externas. 24/11/2026: autorização do proprietário para centro roxo metálico e entrada 6 verde metálica, mantendo douradas, aros e tamanhos aprovados. Celebração visual nos eventos novos 1, 3 e 5 do titular não dourado, sem alterar regras financeiras, relógio, giro ou contagens.",
+  "arquivos": [
+    {
+      "path": "src/candidato/checkout-candidato-ui.html",
+      "sha": "20bebda731b2387b11ee97b0d8de26a43584c73b"
+    },
+    {
+      "path": "src/candidato/escritorio-admin-candidato-ui.css",
+      "sha": "3b28135c2c6a3f923b0e671d23ed8435f3e3d1eb"
+    },
+    {
+      "path": "src/candidato/escritorio-admin-candidato-ui.html",
+      "sha": "772b4b328cc1b163323a389a419f888a149dd481"
+    },
+    {
+      "path": "src/candidato/escritorio-cliente-integrado.css",
+      "sha": "6eae2c4adebe0a786fc808466e20ed9438c599f4"
+    },
+    {
+      "path": "src/laboratorio/admin-loop03.css",
+      "sha": "b3e5eb008f95b9f6796f78f21cec3c79e8557ec7"
+    },
+    {
+      "path": "src/laboratorio/admin-loop03.html",
+      "sha": "38b961ce2354e4469b19fe7537a0298ffa9a6ed0"
+    },
+    {
+      "path": "src/laboratorio/cadastro-participantes-demo.css",
+      "sha": "544bef196fd1a429f983d7e44ee78e77875b25a1"
+    },
+    {
+      "path": "src/laboratorio/cadastro-participantes-demo.html",
+      "sha": "b40c900ef96bd0708bb53b56b4fca3873db8af85"
+    },
+    {
+      "path": "src/laboratorio/checkout-staging-ui.css",
+      "sha": "3b8e3303d314488ef98e18d36eb2b4f0968766b8"
+    },
+    {
+      "path": "src/laboratorio/checkout-staging-ui.html",
+      "sha": "aa9c3d037f25b9abf5aac0feaa3f5c3bbaad0da0"
+    },
+    {
+      "path": "src/laboratorio/circuit-break-v6-demo.html",
+      "sha": "f046f12b63e8b8ded604ece9ddc8c892969e61d8"
+    },
+    {
+      "path": "src/laboratorio/convite-cliente-demo.html",
+      "sha": "adce97d47edd6a81a894534bb48b48e76581f924"
+    },
+    {
+      "path": "src/laboratorio/escritorio-demo.css",
+      "sha": "ae2bfdc5d078f28f45de03cb59f6ff2068c85230"
+    },
+    {
+      "path": "src/laboratorio/escritorio-demo.html",
+      "sha": "14fa18525a700a860fb7b3f1c4fe4bbbbffe3966"
+    },
+    {
+      "path": "src/laboratorio/financeiro-admin-demo.css",
+      "sha": "d066ff833b510df06e58b860c9cd7a3e540cacc2"
+    },
+    {
+      "path": "src/laboratorio/financeiro-admin-demo.html",
+      "sha": "644b6914d6c7d5bc553c3faafa66de63817e86a6"
+    },
+    {
+      "path": "src/laboratorio/loja-cliente-demo.css",
+      "sha": "44753cf86d7d61f6a23bbada6aab3bd039a155c4"
+    },
+    {
+      "path": "src/laboratorio/loja-cliente-demo.html",
+      "sha": "2ff5869aa2e90181f14533f7e7b6bdb41276474c"
+    },
+    {
+      "path": "src/laboratorio/loop-03-shell.css",
+      "sha": "abe92535aee5f46dfaa0c0821473a1a06203c5ec"
+    },
+    {
+      "path": "src/laboratorio/loop-30-cosmos.css",
+      "sha": "c727cb6fb1541672493adca0dba972cd16fc15b1"
+    },
+    {
+      "path": "src/laboratorio/painel-catalogo.css",
+      "sha": "956a6fed511953a137bc1ee3cad385de05b6935d"
+    },
+    {
+      "path": "src/laboratorio/painel-catalogo.html",
+      "sha": "a005bf9b8fcfd1269ea460a6028f3f48c584e8f4"
+    },
+    {
+      "path": "src/laboratorio/participante-demo.css",
+      "sha": "8a7f62c4865155a7641bce7623d6276250137178"
+    },
+    {
+      "path": "src/laboratorio/participante-demo.html",
+      "sha": "3999bd755b52fb96bbdd0e287e1d1fd9cc5e4387"
+    }
+  ],
+  "históricoAutorizações": [
+    "15/11/2026: proprietário autorizou expressamente os dois ajustes na loja AKITEMM (marca LOOP maior e sem seta, perfil com foto e dados da mesma conta, sino com recados próprios, botão Ofertas dourado, categorias funcionais e remoção dos avisos redundantes de prévia); sininho LOOP recebe apenas recados LOOP. Na terceira missão, exigiu abas funcionais no mesmo Escritório do Administrador, com separação de operações, e criação da aba Mensagens e banners para recados, rascunhos e publicações por canal, sem embelezamento ou duplicação de interface. Caminho de chatbot reservado e rodapé informativo preservado para posterior conclusão. Mudanças visuais limitadas aos seis arquivos aprovados e autorizados nesta data.",
+    "15/11/2026: proprietário exigiu que o novo fluxo de cursos PDF esteja representado no escritório do administrador da AKITEMM. Alteração restrita à seção de Produtos do HTML administrativo: lista de cursos PDF por página do catálogo, botão Gerenciar curso e PDF, instruções de armazenamento real e download por comprador autorizado. Preserva os controles existentes para fotos, vídeos, mercadorias físicas, motor, financeiro e todas as demais telas. JS administrativo passa a mostrar versão, tamanho e origem persistente do PDF.",
+    "15/11/2026: usuário solicitou explicitamente preparar o caminho de venda e entrega de cursos PDF: seção Meus Cursos adicionada exclusivamente dentro da loja AKITEMM original, com status e link de download protegido após confirmação de pagamento. O original persiste no servidor. Interface visual previamente aprovada, sem mudanças em cores, molduras, pagamento, tabuleiro, financeiro ou escritório.",
+    "14/11/2026: pedido explicito do proprietário para corrigir o teste de navegacao, abrir os dados nome/nick/email no rodape Minha conta, sincronizar a foto com o topo e mostrar CPF apenas se posicao confirmada; HTML e CSS da interface unica atualizados sem alterar outras telas.",
+    "14/11/2026: autorização explícita do proprietário para refinar EXCLUSIVAMENTE os ícones do menu lateral compartilhado: casa dourada, tabuleiro dourado levemente maior, grade de posições dourada, equipe dourada, financeiro verde, loja AKITEMM roxa, carrinho dourado, links dourados, conta dourada. IDs, links, abas, motor, textos e navegação preservados. As edições anteriores aprovadas no HTML/CSS compartilhados também permanecem (CPF no cadastro, controles, filas, links e rodapé).",
+    "15/11/2026: proprietário autorizou exclusivamente retirar a inscrição 'Minha conta' sob a foto no rodapé do menu e apresentar o nick autenticado com a localização da posição selecionada: Fila A, Fila B ou ícone de coroa quando no Tabuleiro. Número da posição, indicações e detalhes permanecem no placar superior. Foto, botão de dados, menu e demais ajustes visuais aprovados foram preservados.",
+    "15/11/2026: autorização expressa para três mudanças pontuais: palavra CENTRO dourada sobre a esfera verde metálica intacta; acabamento metálico mais bonito apenas no '3.0' do banner LOOP; na Solicitação de saque, segundo botão mostra 'Saldo total da posição atual' associado exclusivamente ao valor da posição selecionada no quadro superior, enquanto o indicador agregado 'Saldo total das posições' permanece. Navegação, foto, menu, motor, cores das posições e regras financeiras/saques não são alterados.",
+    "15/11/2026: ajuste expressamente autorizado APENAS no texto '3.0' do banner superior LOOP: tamanho discretamente maior, acabamento prata frio metálico sem reflexos dourados. A palavra LOOP permanece dourada, o CENTRO mantém fundo verde e texto dourado, o financeiro e todos os outros elementos/fluxos continuam exatamente aprovados.",
+    "15/11/2026: última correção solicitada explicitamente apenas no texto '3.0' do banner: prata frio com sombra dourada herdada neutralizada, fonte 0.8em proporcional e sem ampliação do banner nem modificação do LOOP dourado. Todo o restante da interface, motor, finanças, centro verde e abas aprovado permanece imutável.",
+    "15/11/2026: proprietário rejeitou aparência da marca 'LOOP 3.0' localizada NO TOPO DO MENU LATERAL e autorizou somente seu refinamento visual: LOOP dourado metalizado, 3.0 prata, proporções equilibradas e filete ornamental discreto. Banner principal não alterado; demais menus, cores de ícones, foto e nick, motor, tabuleiro e financeiro inalterados.",
+    "15/11/2026: proprietário pediu quatro banners no Escritório Virtual em vez de dois e capacidade de subir ele mesmo fotos manualmente pela interface administrativa para testar o caminho completo. Preservados os dois banners originais, completados dois slots extras, quatro pontos de navegação e fotos opcionais por slot, com envio/substituição/remoção restritos ao operador, armazenamento SQLite e visualização autenticada no cliente. Nenhuma alteração no motor, nas filas, no financeiro, no cabeçalho aprovado ou nas permissões. O CSS do painel administrativo foi ajustado apenas para os quatro seletores de arquivo e consta neste contrato. Novo formulário de quatro fotos também registrado no HTML administrativo, sem modificar as seções anteriores.",
+    "15/11/2026: com o Escritório Virtual conferido visualmente e aprovado, proprietário retomou o acabamento da Que Tem/AKITEMM: alinhar botões dourados. Escopo estrito: src/laboratorio/loja-cliente-demo.css, layout responsivo dos dois comandos de cartões e ações de pacotes; nova proteção estática test/akitemm-alinhamento-botoes-dourados.test.js. Resta validação visual efetiva PC/celular e homologação antes de publicação. A trava visual foi renovada somente para o blob CSS modificado.",
+    "15/11/2026: usuário aprovou explicitamente o modelo 4x2 do PC e 2x2 do celular. Ajustes visuais limitados à loja AKITEMM: legenda em grade 2 colunas (cinza/verde; dourado/roxo), nomenclatura de cores e paginação 8/4 por viewport. A proteção de alterações HTML/CSS conserva os 22 demais arquivos aprovados sem modificação.",
+    "15/11/2026: novo pedido expresso: NÃO criar produtos; deixar os oito QUADRINHOS prontos com ordem ROXO/DOURADO/VERDE/CINZA e CINZA/VERDE/DOURADO/ROXO no PC, quatro primeiros no celular, e assegurar mutabilidade por operador. Espaços exibidos vazios com bordas por cor, sem operações de compra; opções de cor dos oito slots persistem em banco auditável e podem ser reeditadas. Renova apenas os hashes dos 3 arquivos visuais envolvidos nesta alteração.",
+    "15/11/2026: suporte técnico iniciado para estoque próprio e características de produtos (tênis, fotos, preços, marca/tamanho/cor/material), com alteração restrita ao formulário do administrador, validação do catálogo, edição auditada e testes. Corrigida fixture de teste que usava nick com 10 caracteres apesar da validação vigente de 9. Site ainda não homologado para venda ou cadastro comercial definitivo; não remover avisos honestos.",
+    "15/11/2026: renova apenas o hash de src/candidato/escritorio-admin-candidato-ui.html para corrigir os rótulos de laboratório da seção de produto para catálogo comercial próprio, solicitado explicitamente. Reforçado mecanismo de foto antes da publicação e monitoramento privado de conexões dos dois serviços Railway. Produto real nunca entra em checkout de ensaio.",
+    "16/11/2026: pedido explícito em fotos e mensagens para refinar botões usando Ofertas como referência, corrigir sobreposição de Minha conta, remover Ver todos e capacidade da vitrine, alinhar sino e restaurar círculos LOOP no topo da AKITEMM. Hash renovado exclusivamente para src/laboratorio/loja-cliente-demo.css, após revisão do escopo.",
+    "16/11/2026: proprietário solicitou explicitamente uniformizar LOOP 3.0 prateado da tela aprovada na loja e no cadastro/login. Autorização restrita aos dois CSS respectivos, sem mudar fluxo de autenticação.",
+    "17/11/2026: pedido explícito para manter Todos amarelo aceso e Ofertas dourado em todos os estados, destacando seleção só pela borda. Diferença visual auditada: commit 51f04214 acrescentou exclusivamente regras de #akitemmFiltroTodos e #akitemmFiltroOfertas ao final de src/laboratorio/loja-cliente-demo.css. Os outros 23 arquivos protegidos preservados; hash do único CSS alterado atualizado por autorização expressa, mantendo a trava visual. Navegação operador corrigida exclusivamente no JS do admin e no gateway, não no HTML aprovado.",
+    "17/11/2026, 19h54 UTC: proprietário enviou duas fotos, pediu expressamente para igualar a cor do título LOOP 3.0 do topo da primeira tela ao dourado LOOP e prata 3.0 da segunda tela, depois confirmou 'Faz'. Alterados somente span da marca no header e regras CSS estritamente escopadas ao cabeçalho não logado. Os demais 22 arquivos e funcionalidades permanecem protegidos.",
+    "20/11/2026: proprietário autorizou em capturas de tela do cadastro REAL: remover as duas mensagens redundantes 'Convite de @' e 'Você foi indicado por @' sem alterar o vínculo nem o campo 'Indicado por'; manter no formulário apenas o rótulo 'Ler Termos de Uso e Privacidade' e 'Li e aceito a Política de Privacidade e os Termos de Uso apresentados acima.'; realçar a explicação 'Preencha seus dados...' e o quadrinho de aceite; fixar SOMENTE o '3.0' da marca de entrada em prata e o LOOP em dourado. Aplicar à mesma interface do domínio e dos convites em PC e celular. Não alterar tabuleiro, loja, menus, fotos, contratos integrais nem regras financeiras.",
+    "20/11/2026: proprietário solicitou restaurar a área Minha Equipe já aprovada (cartões grandes numerados, Taísa e demais indicados reais, status de ativação, telefone, data/hora, menu de três pontinhos, grade 1–10 abaixo) e corrigir o upload da foto do OPERADOR pelo toque no círculo no celular, sem alterar o layout aprovado das demais telas, sem criar contas falsas e sem qualificar, vincular ou pagar indicação pendente. Ajuste CSS limitado à Minha Equipe; foto usa o seletor nativo, a mesma moldura e a mesma sessão administrativa autenticada. Ações pendentes não executam mutações fictícias.",
+    "21/11/2026: proprietário solicitou melhorar exclusivamente a aba Meus Pedidos do Escritório LOOP real, tornando o histórico mais funcional para o cliente. Autorização restrita à seção #conteudoMeusPedidos no HTML aprovado: cabeçalho com Atualizar, resumo de histórico, paginação compacta, atalhos para AKITEMM e Minhas Posições, remoção de títulos de seções vazias, preservando os IDs internos. JS e CSS de acabamento têm escopo isolado. Não há alteração nos demais 23 arquivos visuais protegidos, na conta, no motor, no cadastro, no pagamento, nos pedidos armazenados, na titularidade ou na interface de outras abas.",
+    "21/11/2026: autorização do proprietário para restaurar exclusivamente, em Minha Equipe, o clique e salvamento da escolha de destino 1..10 pelo indicador. O menu de três pontos, cartões, textos, luzes, telefones, molduras e layout previamente aprovados permanecem intactos. No CSS visual, apenas a classe do número escolhido é destacada. A escolha é persistida, imutável e não ativa indicação financeira, motor, catraca nem pagamento.",
+    "21/11/2026: pedido expresso do proprietário com quatro capturas de tela para restaurar a foto única do titular entre LOOP e AKITEMM, aprimorar exclusivamente o painel Minha Conta (resumo legível, seleção e confirmação de foto), remover a descrição redundante da grafia do nick e organizar a verificação de e-mail com temporizador verdadeiro e reenvio seguro. Mudança HTML limitada a src/candidato/checkout-candidato-ui.html; CSS de acabamento somente na instância real. Preservar os outros 23 arquivos visuais, logins, catraca, tabuleiro, loja e dados financeiros.",
+    "22/11/2026: pedido explícito do proprietário, com duas fotos, para corrigir exclusivamente o cabeçalho da loja AKITEMM: LOOP e símbolo dourados, versão 3.0 prateada, como a identidade aprovada do Escritório. No mesmo atendimento, restabelecer os quatro banners originais do Escritório do cliente, que estavam reduzidos visualmente a dois devido à filtragem, mantendo os extras publicados e o editor somente no operador. Alteração visual restrita ao arquivo src/laboratorio/loja-cliente-demo.css; os outros 23 HTML/CSS continuam sem modificações. Preservar os banners originais e dados, e todos os demais painéis, tabuleiro, catraca e financeiro.",
+    "Esclarecimento do proprietário em 22/11/2026 às 21:03–21:05: o operador mantém quatro espaços base e + para adicionar ilimitados; o cliente deve exibir SOMENTE os banners com fotos completas publicadas, mesmo que sejam apenas dois. Não forçar quatro vazios para o cliente. Acrescentar lixeira com confirmação para descartar exclusivamente espaços extras (5 em diante), sem apagar os quatro espaços base, fotos alheias ou modificar a loja. Preservar o acabamento da marca LOOP dourado/3.0 prateado e todos os demais elementos aprovados.",
+    "Complemento visual autorizado 22/11/2026: o cabeçalho realmente entregue da AKITEMM utiliza a marca 'loop-marca-unificada' e exibe 3.0 como elemento span, diferente do HTML estático com em. Aplicar prata no 3.0 em ambos os formatos e manter LOOP dourado. Nenhum outro arquivo visual aprovado deve mudar.",
+    "22/11/2026: o proprietário autorizou expressamente, por foto da AKITEMM, apenas organizar os controles 'Todos', busca e 'Ofertas' ao longo de toda a largura disponível; colocar os quatro filtros CINZA, VERDE, DOURADO e ROXO lado a lado, nesta ordem, na linha inferior no computador, com adaptação responsiva em duas colunas no celular e busca em linha própria nos dispositivos pequenos. Alteração limitada a src/laboratorio/loja-cliente-demo.css, sem modificar o HTML, regras, ações, cores, catálogo, compras, banners ou os 23 demais arquivos visuais protegidos. Validação do navegador 320–1440 px e testes de contrato incluídos.",
+    "22/11/2026: complemento da mesma autorização de filtros AKITEMM: padronizar exclusivamente a altura dos três controles Todos/Busca/Ofertas em 44px após a validação de navegador identificar diferença vertical; manter todos os rótulos, cores e cliques.",
+    "23/11/2026: o proprietário autorizou apenas quatro ajustes na aba Tabuleiro do LOOP, sem mudar regras: título visível totalmente em maiúsculas 'PARTICIPAÇÃO DE LUCRO / LOOP 3.0'; ampliar em computador e celular a altura dos quadros das filas A e B para acomodar dez ou mais posições, com rolagem; eliminar dentro da catraca a mensagem numérica redundante 'eventos confirmados', '0 de 6' e '6 de 6'; manter a frase existente 'A catraca completa um ciclo...' e substituí-la apenas quanto ao estado do relógio por 'RELÓGIO DE PARTICIPAÇÃO DE LUCRO — FORA DO TURNO OU PAUSADO' (ou 'EM ANDAMENTO'/'MODO LIVRE' conforme status), sem exibir rótulos de teste. Mudança visual limitada a src/candidato/checkout-candidato-ui.html e src/candidato/escritorio-cliente-integrado.css. Os outros 22 arquivos visuais permanecem protegidos.",
+    "22/11/2026: proprietário autorizou diretamente por fotografia corrigir a faixa amarela e sobreposições da vitrine AKITEMM, mantendo filtros, marcas, controles e operações. Mudança visual restrita a src/laboratorio/loja-cliente-demo.css; componentes de suporte em src/candidato/vitrine-horizontal.css e JS do operador, com regressão PC/celular.",
+    "23/11/2026: autorizado deslocar exclusivamente o banner da AKITEMM para a primeira linha panorâmica, com 100% da largura da grade; vitrine, carrinho, fotos e zoom permanecem no padrão.",
+    "24/11/2026: proprietário autorizou expressamente a separação da esfera branca ordinal e esfera de estado, com 10 linhas no celular, 20 no PC e rolagem até 100 lugares. CSS limitado às filas do tabuleiro.",
+    "24/11/2026: proprietário aprovou expressamente a esfera grande com ID e nick internos, dourada somente com ID, ordinal branco separado, bonequinho amarelo externo e abertura de detalhes por perfil. Alteração restrita às filas do Tabuleiro.",
+    "24/11/2026: proprietário autorizou identificadores de posição nas esferas da fila com # e nove dígitos, sem abreviar, para comportar 100 milhões; preserva a geometria das esferas, ordinal, nick e cores. Ajuste CSS exclusivamente tipográfico no número interno.",
+    "24/11/2026: padrão definitivo autorizado pelo proprietário: ID com hashtag e no mínimo sete dígitos (#0000001 a #1000000), números altos e estreitos, nick exatamente como cadastrado, ordinal branco e bonequinho amarelo com quantidade de indicações do lado de fora. Referência Taísa: cinco indicações apenas no visor isolado do operador, sem alterar dados reais. Preservar dimensões, cores e demais componentes.",
+    "24/11/2026: acabamento aprovado: ouro metálico escuro e aro dourado forte para empresa, amarelo luminoso e aro amarelo com contorno prateado para fila A, branco e aro prateado para fila B. Exclusivamente CSS das esferas; não confundir fila A com propriedade da empresa, não alterar regras financeiras, dimensões, IDs ou nick.",
+    "24/11/2026: bonequinho externo amarelo de corpo inteiro, preenchido, sem corte, com número de indicações amarelo ao lado; cinco na referência Taísa exclusivamente de demonstração. Sem mudar contagens reais.",
+    "24/11/2026: proprietário autorizou exclusivamente referência visual temporária menor de Taísa dentro de uma vaga livre da Distribuição LOOP do operador, sem mudar as molduras ou outras esferas, regras, dados e finanças. Padrão da Fila B permanece intacto.",
+    "24/11/2026: proprietário autorizou exclusivamente trocar os aros das bolas amarela A e branca B por roxo, mantendo seus interiores, aro dourado da empresa e demais elementos; referência interna de Taísa na Distribuição ampliada de 60% a 70%, deslocada abaixo do número da vaga, sem efeito no motor.",
+    "24/11/2026: complemento solicitado: aro roxo de 3px para destacar das douradas, sem alterar dimensões externas.",
+    "24/11/2026: autorização do proprietário para centro roxo metálico e entrada 6 verde metálica, mantendo douradas, aros e tamanhos aprovados. Celebração visual nos eventos novos 1, 3 e 5 do titular não dourado, sem alterar regras financeiras, relógio, giro ou contagens.",
+    "26/11/2026: proprietário autorizou reduzir de 20 para 10 lugares visíveis antes da rolagem interna nas filas A/B do computador, igual ao celular; preservar bolas, números, ordem, demais elementos e funcionamento."
+  ]
+}

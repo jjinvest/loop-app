@@ -1,0 +1,625 @@
+.akitemm-loja #catalogoLojaLoop.ak-vitrine-horizontal{display:flex!important;flex-direction:column;align-items:stretch;gap:13px;width:100%;min-width:0}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal{display:flex!important;flex-flow:row nowrap;gap:13px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9a76d #15242e;padding:2px 2px 10px;box-sizing:border-box}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop{display:flex;flex:0 0 calc(25% - 9.75px);flex-direction:column;min-width:0;height:100%;box-sizing:border-box;scroll-snap-align:start}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop>.akitemm-dados-produto{display:flex;flex:1 1 auto;flex-direction:column;min-width:0}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop .akitemm-acoes-produto{margin-top:auto}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio{--ak-slot-cor:#8996a7;border:2px solid var(--ak-slot-cor)!important;background:linear-gradient(160deg,#172430,#0e1822 75%)!important;box-shadow:inset 0 0 18px #0005,0 0 7px color-mix(in srgb,var(--ak-slot-cor),transparent 65%)!important;cursor:default;user-select:none}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-roxo{--ak-slot-cor:#bd88f6}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-dourado{--ak-slot-cor:#e4bd6b}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-verde{--ak-slot-cor:#65cfa0}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-cinza{--ak-slot-cor:#a0a9b2}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio .akitemm-imagem-produto{border-bottom:1px solid var(--ak-slot-cor);background:linear-gradient(130deg,#1e2d39,#111a23)}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio .akitemm-slot-icone{display:grid;place-items:center;width:47px;height:47px;border:1px dashed var(--ak-slot-cor);border-radius:50%;color:var(--ak-slot-cor);font-size:28px;font-weight:350;opacity:.8}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio .akitemm-dados-produto{align-items:center;justify-content:center;gap:10px;color:#e0e7ec;text-align:center}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio .akitemm-dados-produto strong{color:var(--ak-slot-cor);font-size:12px}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio .akitemm-dados-produto small{color:#aebbc7;font-size:11px;line-height:1.45}
+.akitemm-loja #akitemmAbasProdutos{display:flex;flex-wrap:nowrap;gap:4px;width:max-content;max-width:100%;overflow-x:auto;box-sizing:border-box;padding:5px 2px 10px;margin:8px 0 12px;scrollbar-width:thin}
+.akitemm-loja #akitemmAbasProdutos[hidden]{display:none!important}
+.akitemm-loja #akitemmAbasProdutos button{flex:0 0 34px;min-width:34px;min-height:38px;padding:4px;border:1px solid #76654e;border-radius:8px;background:linear-gradient(#243440,#131e28);color:#f1e2c8;font-weight:800;cursor:pointer}
+.akitemm-loja #akitemmAbasProdutos button[aria-current="page"]{background:linear-gradient(#ffe0a1,#e8af4a);border-color:#d7a249;color:#11161b;box-shadow:0 0 0 2px #c7a4647a}
+.akitemm-loja #akitemmAbasProdutos button:focus-visible{outline:2px solid #ffe4a2;outline-offset:2px}
+@media(max-width:800px){.akitemm-loja #catalogoLojaLoop.ak-vitrine-horizontal{gap:8px}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal{gap:8px}
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop{flex-basis:calc(50% - 4px)}
+}
+
+/* Editor único do operador: não modifica os cartões e molduras da vitrine. */
+dialog.akitemm-modal.akitemm-operador-editor{box-sizing:border-box;width:min(94vw,590px);max-width:590px;max-height:min(90dvh,920px);overflow-y:auto;padding:22px clamp(15px,4vw,28px);border:1px solid #ae8c52;border-radius:22px;background:#14222c;color:#f3f1eb;box-shadow:0 22px 80px #000b}
+dialog.akitemm-modal.akitemm-operador-editor::backdrop{background:#000a}
+dialog.akitemm-operador-editor>h2{font-size:clamp(21px,5vw,29px);line-height:1.2;margin:30px 38px 14px 0;color:#eec477}
+dialog.akitemm-operador-editor .akitemm-modal-fechar{position:absolute;top:12px;right:14px;min-width:40px;min-height:40px;padding:0;border:1px solid #7a7f85;border-radius:50%;background:#26333c;color:white;font-size:25px}
+dialog.akitemm-operador-editor .akitemm-editor-corpo{display:flex;flex-direction:column;gap:15px;min-width:0}
+dialog.akitemm-operador-editor .akitemm-editor-corpo p{margin:0;line-height:1.5}
+dialog.akitemm-operador-editor .akitemm-editor-corpo form{display:flex;flex-direction:column;gap:14px;min-width:0}
+dialog.akitemm-operador-editor .akitemm-editor-corpo label{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:600;color:#f3eadb;font-size:15px}
+dialog.akitemm-operador-editor .akitemm-editor-corpo input:not([type=file]):not([type=range]),dialog.akitemm-operador-editor .akitemm-editor-corpo textarea,dialog.akitemm-operador-editor .akitemm-editor-corpo select{display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:46px;margin:0;padding:10px 12px;border:1px solid #74828d;border-radius:10px;background:#26343e;color:#fff;font:inherit}
+dialog.akitemm-operador-editor .akitemm-editor-corpo textarea{min-height:92px;resize:vertical}
+dialog.akitemm-operador-editor .akitemm-editor-corpo input:focus-visible,dialog.akitemm-operador-editor .akitemm-editor-corpo textarea:focus-visible,dialog.akitemm-operador-editor .akitemm-editor-corpo button:focus-visible{outline:2px solid #f2c66d;outline-offset:2px}
+dialog.akitemm-operador-editor .akitemm-editor-corpo button{min-height:46px;border-radius:11px;padding:9px 14px;border:1px solid #79c9a7;background:#a1efcd;color:#09271c;font-weight:700;font-size:15px}
+dialog.akitemm-operador-editor .akitemm-editor-corpo button:disabled{opacity:.55}
+dialog.akitemm-operador-editor .akitemm-editor-corpo .akitemm-editor-secundario{background:transparent;color:#f2dfbc;border-color:#958364}
+dialog.akitemm-operador-editor .akitemm-editor-corpo details{padding:10px 12px;border:1px solid #667480;border-radius:11px}
+dialog.akitemm-operador-editor .akitemm-editor-corpo summary{cursor:pointer;color:#e9c684}
+dialog.akitemm-operador-editor .akitemm-foto-acoes{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+dialog.akitemm-operador-editor .akitemm-editor-corpo input[type=file]{position:absolute;inline-size:1px;block-size:1px;opacity:0}
+dialog.akitemm-operador-editor .akitemm-escolher-foto{display:inline-flex;align-items:center;justify-content:center;min-height:47px;padding:8px 15px;border:1px solid #bfa16c;border-radius:11px;background:#2c3941;color:#f6dc9f;cursor:pointer}
+dialog.akitemm-operador-editor .akitemm-foto-previa{display:block;box-sizing:border-box;width:min(100%,300px);aspect-ratio:1;max-width:100%;border:2px solid #af975f;border-radius:13px;background:#293a46;object-fit:cover}
+dialog.akitemm-operador-editor .akitemm-foto-ajustes{display:grid;grid-template-columns:1fr;gap:9px}
+dialog.akitemm-operador-editor .akitemm-foto-ajustes label{font-size:13px}
+dialog.akitemm-operador-editor .akitemm-editor-corpo input[type=range]{width:100%;accent-color:#eac26f}
+dialog.akitemm-operador-editor .akitemm-editor-status{margin-top:16px;font-size:14px;color:#f6dc9f;line-height:1.45}
+@media(max-width:540px){dialog.akitemm-modal.akitemm-operador-editor{padding:14px 16px}dialog.akitemm-operador-editor>h2{margin-top:36px}}
+
+/* Posição e alça visíveis SOMENTE na sessão de operador, sem alterar o cliente. */
+.akitemm-loja #catalogoLojaLoop .akitemm-ordenavel{position:relative;cursor:grab}
+.akitemm-loja #catalogoLojaLoop .akitemm-ordenavel::before{
+ content:attr(data-akitemm-ordem);position:absolute;z-index:3;left:5px;top:5px;
+ display:grid;place-items:center;min-width:23px;height:23px;padding:0 3px;
+ border-radius:7px;background:#0b171dde;color:#f0cc89;
+ font-size:12px;font-weight:800;pointer-events:none;
+ box-shadow:0 1px 5px #0009
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-ordenavel>.akitemm-alca-arrastar{
+ position:absolute;z-index:5;top:5px;right:5px;display:grid;place-items:center;
+ width:38px;height:38px;min-height:38px;padding:0;border:1px solid #cda668;
+ border-radius:10px;background:#14242ce8;color:#f8d995;font-size:28px;
+ line-height:1;cursor:grab;user-select:none;-webkit-user-select:none;
+ touch-action:none;-webkit-touch-callout:none;
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-ordenavel>.akitemm-alca-arrastar:focus-visible{
+ outline:2px solid #f6dfb7;outline-offset:2px
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-arrastando{opacity:.37}
+.akitemm-loja #catalogoLojaLoop .akitemm-arrasto-alvo{
+ outline:3px solid #f3d17b;outline-offset:1px;box-shadow:0 0 22px #e8b65e55
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-arrasto-alvo[data-akitemm-lado=antes]{
+ border-left:5px solid #fff0b9!important
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-arrasto-alvo[data-akitemm-lado=depois]{
+ border-right:5px solid #fff0b9!important
+}
+.akitemm-arrasto-fantasma{
+ box-sizing:border-box;position:fixed;z-index:2147483000;pointer-events:none;
+ display:flex;gap:8px;align-items:center;width:min(220px,60vw);min-height:57px;
+ padding:8px;border:2px solid #e6c07e;border-radius:13px;
+ background:#162830f0;color:#fff0ca;font-size:14px;font-weight:700;
+ box-shadow:0 12px 30px #000a;touch-action:none
+}
+.akitemm-arrasto-fantasma img{width:43px;height:43px;border-radius:8px;object-fit:cover}
+.akitemm-arrasto-aviso{
+ position:fixed;bottom:65px;left:50%;transform:translateX(-50%);
+ z-index:2147483000;max-width:min(90vw,390px);box-sizing:border-box;
+ border:1px solid #bba16d;border-radius:12px;padding:10px 14px;
+ background:#192a34f5;color:#ffe5b7;font-size:14px;line-height:1.35;
+ box-shadow:0 9px 26px #000a;pointer-events:none
+}
+/* Painel de anúncio manual no padrão simples de marketplace. */
+.akitemm-operador-editor .akitemm-editor-precos{
+ display:grid;grid-template-columns:1fr;gap:11px;
+ min-width:0;margin:0;padding:13px;
+ border:1px solid #7c898a;border-radius:13px
+}
+.akitemm-operador-editor .akitemm-editor-precos legend{
+ font-weight:700;color:#eec477;padding:0 6px
+}
+.akitemm-operador-editor .akitemm-editor-precos p{
+ font-size:12px;color:#dddbcf;line-height:1.4
+}
+.akitemm-dados-produto .akitemm-preco-anuncio{
+ display:flex;flex-direction:column;gap:2px;align-items:flex-start;
+ min-height:0;margin:6px 0 8px;line-height:1.25
+}
+.akitemm-dados-produto .akitemm-preco-anuncio del{
+ color:#a1a9ad;font-size:12px
+}
+.akitemm-dados-produto .akitemm-preco-anuncio strong{
+ color:#f3d38b;font-size:clamp(16px,3.8vw,20px);font-weight:800
+}
+.akitemm-dados-produto .akitemm-preco-anuncio small{
+ color:#d0c9b7;font-size:11px
+}
+/* Produto selecionado: amplia apenas o painel existente, nao a grade. */
+.akitemm-loja #akitemmAreaProdutos[data-modo=detalhe] #catalogoLojaLoop{
+ display:none!important
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-conteudo{
+ display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);
+ align-items:start;gap:clamp(12px,3vw,24px);margin-top:12px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-galeria{
+ min-width:0;display:flex;flex-direction:column;gap:10px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-foto-principal{
+ display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;
+ background:#202e37;border:1px solid #736951;border-radius:13px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-miniaturas{
+ display:flex;flex-wrap:wrap;gap:7px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-miniaturas button{
+ width:66px;height:66px;padding:2px;border:1px solid #b99e68;
+ border-radius:9px;background:#1d2b34;cursor:pointer
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-miniaturas img{
+ display:block;width:100%;height:100%;object-fit:cover;border-radius:6px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-preco{
+ display:flex;flex-direction:column;gap:2px;margin-bottom:14px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-preco del{
+ color:#aab1b7;font-size:14px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-preco strong{
+ color:#f6d79c;font-size:clamp(19px,4vw,27px)
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-dados{
+ display:flex;flex-direction:column;gap:10px;min-width:0
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-dados p{margin:0}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-avaliacoes{
+ border-top:1px solid #89764e;margin-top:20px;padding-top:15px
+}
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-avaliacoes article{
+ padding:12px 0;border-bottom:1px solid #5b6270
+}
+@media(max-width:800px){
+ .akitemm-loja .akitemm-produto-inline .akitemm-detalhe-conteudo{
+  grid-template-columns:minmax(0,1fr)
+ }
+}
+/* Aviso apenas no cálculo de frete: não diferencia produtos na vitrine. */
+.akitemm-loja #akitemmStatusEntrega.akitemm-alerta-regiao{
+ display:block;margin:4px 0 0;padding:11px 13px;
+ border:1px solid #cf8e59;border-left:4px solid #dd9b67;
+ border-radius:10px;background:rgba(110,49,30,.28);
+ color:#fff1e3;font-size:12px;font-weight:600;
+ line-height:1.5;box-shadow:0 2px 10px #0002
+}
+
+
+/* Operador — ajuda contextual acessível, sem alterar vitrine do cliente. */
+.akitemm-loja #akitemmInstrucaoArrastar{
+ margin:8px 0 12px;padding:10px 14px;border:1px solid #b79b65;
+ border-radius:13px;color:#e7d8b5;background:#17252bdc;
+ font-size:13px;line-height:1.5
+}
+dialog.akitemm-operador-editor .akitemm-erros-cadastro[hidden]{display:none!important}
+dialog.akitemm-operador-editor .akitemm-erros-cadastro{
+ display:block;padding:12px 14px;border:2px solid #d99d61;
+ border-radius:12px;background:#392b29;color:#fff1da;
+ line-height:1.45
+}
+dialog.akitemm-operador-editor .akitemm-erros-cadastro ol{
+ padding-left:22px;margin:8px 0 0
+}
+dialog.akitemm-operador-editor .akitemm-erros-cadastro li{margin:6px 0}
+dialog.akitemm-operador-editor .akitemm-editor-corpo .akitemm-atalho-erro{
+ display:inline-block;min-height:37px;width:100%;padding:6px 10px;
+ text-align:left;background:#392b29;color:#ffe6b1;border:1px solid #b78b65
+}
+dialog.akitemm-operador-editor .akitemm-campo-pendente{
+ border:2px solid #e6bd73!important;border-radius:11px;
+ animation:akitemm-pendencia-pulso 1.8s ease-in-out infinite;
+ padding:8px!important;background:#3a2b2c!important;
+}
+dialog.akitemm-operador-editor [aria-invalid=true]{
+ outline:3px solid #e6bd73!important;outline-offset:1px!important;
+ border-color:#e6bd73!important
+}
+dialog.akitemm-operador-editor .akitemm-campo-erro{
+ color:#ffcc91;font-size:13px;font-weight:750;line-height:1.45
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-ordenavel>.akitemm-alca-arrastar{
+ width:44px;height:44px;min-height:44px;font-size:30px
+}
+
+
+/* Atendimento próprio da AKITEMM no painel Suporte já aprovado. */
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio{
+ display:grid;gap:12px;min-width:0;margin-top:10px
+}
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio form,
+.akitemm-loja #akitemmSuporte .akitemm-protocolo-atendimento{
+ display:grid;gap:10px;padding:12px;border:1px solid #9b875e;
+ border-radius:14px;background:#192831
+}
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio label{
+ display:grid;gap:5px;color:#efe2c6;font-weight:650
+}
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio select,
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio textarea{
+ width:100%;min-width:0;box-sizing:border-box;border-radius:10px;
+ border:1px solid #8c9da7;padding:10px 12px;
+ background:#23343e;color:#fff;font:inherit
+}
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio textarea{
+ min-height:105px;resize:vertical
+}
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio button{
+ padding:10px;border-radius:12px;border:1px solid #bc955c;
+ background:#26333b;color:#f3dab0;min-height:43px
+}
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-proprio [aria-invalid=true]{
+ outline:3px solid #efb15b;outline-offset:2px
+}
+.akitemm-loja #akitemmSuporte .akitemm-atendimento-status{
+ font-size:14px;color:#f0d18b;line-height:1.5
+}
+.akitemm-loja #akitemmSuporte .akitemm-protocolo-atendimento p{
+ overflow-wrap:anywhere
+}
+
+
+/* Alça de operador também nas molduras vazias, sem mudar a visão do cliente. */
+.akitemm-loja #catalogoLojaLoop .akitemm-slot-vazio.akitemm-ordenavel{
+ cursor:grab;
+ touch-action:pan-y;
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-slot-vazio.akitemm-ordenavel>.akitemm-alca-arrastar{
+ display:grid;z-index:7;min-width:44px;min-height:44px;
+ touch-action:none;cursor:grab;
+ border-color:var(--ak-slot-cor);
+ color:var(--ak-slot-cor);
+ background:#0f2231ed
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-slot-vazio.akitemm-arrasto-alvo{
+ outline:3px solid #f4d68a;
+ outline-offset:1px;
+ box-shadow:0 0 20px #eecf7255
+}
+
+
+/* Confirmação explícita da posição de chegada, sem rascunhos visuais. */
+.akitemm-loja .akitemm-indicador-proxima-posicao{
+ margin:8px 0 12px;padding:10px 12px;border-radius:12px;
+ border:1px solid #c5a86e;background:#1a2932;color:#ffebbe;
+ font-size:14px;line-height:1.45;
+}
+
+
+/* Rascunhos REAIS do operador. Nunca expostos ao cliente. */
+dialog.akitemm-operador-editor .akitemm-card-rascunho{
+ display:grid;gap:9px;padding:12px;margin:10px 0;
+ border:1px solid #ae956a;border-radius:14px;background:#1b2b35;
+ color:#efe5cc;overflow-wrap:anywhere
+}
+dialog.akitemm-operador-editor .akitemm-card-rascunho button{
+ min-height:43px;border-radius:12px;
+ background:#253746;color:#f8deb5;border:1px solid #c39b5a;
+ text-align:center;padding:9px 12px
+}
+dialog.akitemm-operador-editor .akitemm-estado-rascunho{
+ display:block;padding:9px 12px;margin:9px 0;
+ border:1px solid #bfa775;border-radius:12px;
+ background:#192832;color:#f5dfaf;line-height:1.45
+}
+dialog.akitemm-operador-editor .akitemm-editor-corpo
+ button.akitemm-editor-secundario{border-radius:12px}
+
+/* Ajuste responsivo dos conteúdos dentro das abas e molduras aprovadas.
+   Não altera ordem, cores, quantidade de produtos nem tamanho da grade. */
+.akitemm-loja #akitemmAreaProdutos,
+.akitemm-loja #catalogoLojaLoop,
+.akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal,
+.akitemm-loja #catalogoLojaLoop .produto-loja-loop,
+.akitemm-loja #catalogoLojaLoop .akitemm-dados-produto{
+ min-width:0;max-width:100%;box-sizing:border-box;
+}
+.akitemm-loja #catalogoLojaLoop .produto-loja-loop .akitemm-dados-produto>*,
+.akitemm-loja #catalogoLojaLoop .akitemm-acoes-produto>*,
+.akitemm-loja .akitemm-produto-inline .akitemm-detalhe-dados>*{
+ min-width:0;max-width:100%;box-sizing:border-box;
+ overflow-wrap:anywhere;word-break:normal;
+}
+.akitemm-loja #catalogoLojaLoop .akitemm-acoes-produto button,
+.akitemm-loja #catalogoLojaLoop .akitemm-dados-produto button{
+ max-width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+.akitemm-loja #akitemmAbasProdutos{
+ width:100%;min-width:0;max-width:100%;overflow-x:auto;
+}
+dialog.akitemm-modal.akitemm-operador-editor{
+ min-width:0;max-width:calc(100vw - 12px);
+ max-height:calc(100dvh - 16px);
+ overflow-x:hidden;
+}
+dialog.akitemm-operador-editor .akitemm-editor-corpo>*,
+dialog.akitemm-operador-editor .akitemm-editor-corpo form>*,
+dialog.akitemm-operador-editor .akitemm-card-rascunho>*{
+ box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+dialog.akitemm-operador-editor .akitemm-card-rascunho button{
+ box-sizing:border-box;width:100%;max-width:100%;white-space:normal;
+ overflow-wrap:anywhere;
+}
+dialog.akitemm-operador-editor .akitemm-card-rascunho
+ button.akitemm-lixeira-rascunho{
+ color:#ffe0ca;background:#352a2b;border-color:#b88c76;
+}
+@media(max-width:540px){
+ dialog.akitemm-modal.akitemm-operador-editor{
+  width:calc(100vw - 12px);padding:14px 12px;
+ }
+ .akitemm-loja #catalogoLojaLoop .akitemm-dados-produto{
+  padding-inline:min(8px,2vw);
+ }
+}
+
+/* AKITEMM: quatro banners no MESMO quadro original; foto sempre dentro da borda.
+   A interface continua em formato panorâmico no celular e desktop. */
+.akitemm-loja .akitemm-banner.akitemm-banner-operador-clicavel{
+ cursor:pointer;
+}
+.akitemm-loja .akitemm-banner.akitemm-banner-com-foto{
+ height:212px;min-height:212px;max-height:212px;aspect-ratio:2/1;
+}
+.akitemm-loja .akitemm-banner-foto-editavel{
+ position:absolute;inset:0;width:100%;height:100%;
+ object-position:center;max-width:100%;max-height:100%;
+ border-radius:inherit;display:block;
+}
+.akitemm-loja .akitemm-banner-foto-editavel[hidden],
+.akitemm-loja .akitemm-banner-espaco-livre[hidden],
+.akitemm-loja .akitemm-banner-controles-operador[hidden]{
+ display:none!important;
+}
+.akitemm-loja .akitemm-banner-espaco-livre{
+ min-height:212px;display:grid;place-items:center;
+ padding:20px;text-align:center;box-sizing:border-box;
+ font-size:clamp(16px,3.5vw,24px);font-weight:700;
+ color:#edcb90;overflow-wrap:anywhere;
+}
+.akitemm-loja .akitemm-banner-rodizio{
+ z-index:3;left:8px;right:8px;bottom:8px;
+ justify-content:center;max-width:calc(100% - 16px);
+}
+.akitemm-loja .akitemm-banner-ponto{
+ background:#101921d9!important;border:1px solid #a88c60!important;
+ border-radius:999px!important;min-width:26px;min-height:26px;
+ padding:3px 7px!important;color:#f4d6a1!important;font-weight:700;
+}
+.akitemm-loja .akitemm-banner-ponto[aria-current="true"]{
+ background:#e6bd73!important;color:#14202c!important;
+}
+.akitemm-loja .akitemm-banner-controles-operador{
+ display:flex;flex-wrap:wrap;align-items:center;
+ width:100%;max-width:100%;gap:8px;margin:10px 0 16px;
+ box-sizing:border-box;
+}
+.akitemm-loja .akitemm-banner-controles-operador button{
+ flex:1 1 135px;min-width:0;max-width:100%;
+ border:1px solid #a9895f;border-radius:16px;
+ padding:10px 12px;background:#1a2731;color:#f1cf92;
+ font-weight:650;white-space:normal;overflow-wrap:anywhere;
+}
+.akitemm-loja .akitemm-banner-controles-operador button:disabled{
+ opacity:.45;cursor:not-allowed;
+}
+.akitemm-loja .akitemm-banner-controles-operador #akitemmBannerStatus{
+ flex:1 1 100%;min-width:0;overflow-wrap:anywhere;
+ color:#e8c78b;margin:0;line-height:1.4;
+}
+@media(max-width:560px){
+ .akitemm-loja .akitemm-banner.akitemm-banner-com-foto{
+  height:212px;min-height:212px;max-height:212px;aspect-ratio:2/1;
+ }
+ .akitemm-loja .akitemm-banner-controles-operador{
+  gap:6px;margin:8px 0 12px;
+ }
+ .akitemm-loja .akitemm-banner-controles-operador button{
+  flex-basis:calc(50% - 6px);padding:9px 7px;
+ }
+}
+
+
+/* Produtos em destaque — somente apresentação da grade de cartões.
+   PC: quatro cartões mais largos visualmente, na mesma fileira.
+   Celular: um cartão por linha, ocupando toda a largura útil.
+   Não altera cor, posição, conteúdo, operações nem número de itens. */
+@media (min-width:901px){
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop{
+  flex:0 0 calc(25% - 9.75px);
+  align-self:stretch;
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop
+ .akitemm-imagem-produto{
+  height:clamp(75px,7vw,94px);
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop
+ .akitemm-dados-produto{
+  min-height:80px;
+  padding:8px 10px 10px;
+ }
+}
+@media (max-width:900px){
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch;
+  gap:11px;
+  overflow:visible;
+  scroll-snap-type:none;
+  padding:3px 3px 10px;
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop{
+  display:grid;
+  grid-template-columns:minmax(100px,38%) minmax(0,1fr);
+  flex:0 0 auto;
+  width:100%;
+  min-width:0;
+  height:auto;
+  min-height:134px;
+  align-items:stretch;
+  scroll-snap-align:none;
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop
+ .akitemm-imagem-produto{
+  height:100%!important;
+  min-height:130px;
+  border-bottom:0;
+  border-right:1px solid #3c4952;
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop
+ .akitemm-dados-produto{
+  min-width:0;
+  min-height:130px;
+  gap:5px;
+  padding:11px clamp(9px,3vw,18px);
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio
+ .akitemm-dados-produto{
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.akitemm-slot-vazio
+ .akitemm-imagem-produto{
+  border-bottom:0;
+  border-right:1px solid var(--ak-slot-cor);
+ }
+}
+@media(max-width:370px){
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop{
+  grid-template-columns:minmax(96px,35%) minmax(0,1fr);
+ }
+ .akitemm-loja #catalogoLojaLoop .ak-faixa-horizontal>.produto-loja-loop
+ .akitemm-dados-produto{padding:9px}
+}
+
+
+/* Ferramentas do operador fora dos filtros da vitrine (PC e celular). */
+.akitemm-loja #akitemmFerramentasOperadorVitrine{
+ display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;
+ box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+ margin:5px 0 14px;padding:10px;
+ border:1px solid #53616e;border-radius:14px;
+ background:linear-gradient(135deg,#192d3b,#14222d);
+}
+.akitemm-loja #akitemmFerramentasOperadorVitrine>.akitemm-chip{
+ flex:1 1 160px;min-width:0;max-width:100%;height:auto;min-height:42px;
+ white-space:normal;overflow-wrap:anywhere;text-align:center;
+ padding:9px 12px;line-height:1.3;
+}
+.akitemm-loja #akitemmFerramentasOperadorVitrine>#akitemmInstrucaoArrastar{
+ flex:1 1 100%;box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+ position:static;margin:3px 0 0;padding:9px 12px;
+ border-color:#53616e;background:#11202c;
+ color:#d9e1e8;font-size:12px;line-height:1.45;
+ white-space:normal;overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+ .akitemm-loja #akitemmFerramentasOperadorVitrine{gap:7px;padding:8px}
+ .akitemm-loja #akitemmFerramentasOperadorVitrine>.akitemm-chip{
+  flex-basis:calc(50% - 4px);padding:8px 7px;font-size:12px;
+ }
+}
+
+.akitemm-loja .akitemm-banner .akitemm-banner-rodizio{
+ left:auto!important;right:9px!important;bottom:7px!important;
+ width:auto!important;max-width:calc(100% - 18px)!important;
+ justify-content:flex-end!important;gap:3px!important;z-index:8;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-ponto{
+ min-width:16px!important;min-height:16px!important;
+ width:16px;height:16px;padding:0!important;
+ font-size:9px!important;line-height:14px!important;
+ border-width:1px!important;opacity:.7;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-ponto[aria-current="true"]{opacity:1;}
+
+.akitemm-loja .akitemm-banner.akitemm-banner-com-foto::before{
+ content:'';position:absolute;inset:-18px;z-index:0;
+ background-image:var(--akitemm-banner-fundo);
+ background-position:center;background-size:cover;background-repeat:no-repeat;
+ filter:blur(18px) brightness(.58);pointer-events:none;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-foto-editavel:not([hidden]){
+ object-fit:contain!important;background:transparent!important;z-index:1;
+}
+
+/* Somente as setas do carrossel: retirar os aros, sem mudar as bolinhas. */
+.akitemm-loja .akitemm-banner #akitemmBannerAnterior,
+.akitemm-loja .akitemm-banner #akitemmBannerProximo{
+ border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.akitemm-loja .akitemm-banner #akitemmBannerAnterior:focus-visible,
+.akitemm-loja .akitemm-banner #akitemmBannerProximo:focus-visible{
+ outline:2px solid #e6bd73;outline-offset:2px;
+}
+/* A arte ocupa o maior espaço possível; o fundo lateral fica discreto. */
+.akitemm-loja .akitemm-banner.akitemm-banner-com-foto:has(.akitemm-banner-foto-editavel:not([hidden]))::before{
+ filter:blur(28px) brightness(.38);opacity:.82;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-foto-editavel:not([hidden]){
+ transform-origin:center;
+}
+
+/* Mídia de produto: espaços individuais, capa identificada, sem filtros. */
+dialog.akitemm-operador-editor .akitemm-midia-grupo{
+ border:1px solid #667480;border-radius:14px;padding:12px;min-width:0;
+}
+dialog.akitemm-operador-editor .akitemm-midia-grupo h3{margin:0 0 7px}
+dialog.akitemm-operador-editor .akitemm-midia-grade{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:8px;margin-top:10px;
+}
+dialog.akitemm-operador-editor .akitemm-midia-slot{
+ display:flex;flex-direction:column;gap:6px;min-width:0;padding:7px;
+ border:1px solid #617281;border-radius:12px;background:#152532;position:relative;
+}
+dialog.akitemm-operador-editor .akitemm-midia-slot:first-child{border-color:#d9b775}
+dialog.akitemm-operador-editor .akitemm-midia-slot .akitemm-escolher-foto{
+ min-height:72px;display:grid;place-items:center;text-align:center;cursor:pointer;
+ border:1px dashed #c5ab78;border-radius:10px;padding:8px;color:#f4dfb5;
+}
+dialog.akitemm-operador-editor .akitemm-midia-slot img,
+dialog.akitemm-operador-editor .akitemm-midia-slot canvas{
+ width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:#101923;
+}
+dialog.akitemm-operador-editor .akitemm-midia-slot [hidden]{display:none!important}
+dialog.akitemm-operador-editor .akitemm-midia-slot p{font-size:12px;overflow-wrap:anywhere}
+dialog.akitemm-operador-editor .akitemm-midia-slot button{min-height:36px;font-size:12px;padding:5px;white-space:normal}
+dialog.akitemm-operador-editor .akitemm-midia-slot .akitemm-campo-pendente{border-color:#e6bd73!important}
+
+.akitemm-midia-video{margin-top:12px;padding:12px;border:1px dashed #8b9dac;border-radius:12px;display:grid;gap:8px}
+.akitemm-midia-video video,.akitemm-video-produto{width:100%;max-height:320px;background:#101923;border-radius:10px;object-fit:contain}
+.akitemm-midia-video [hidden]{display:none!important}
+
+/* AKITEMM: arte panorâmica preenche a faixa no computador; celular mantém o encaixe aprovado. */
+@media (min-width:801px){
+ .akitemm-loja .akitemm-banner .akitemm-banner-foto-editavel:not([hidden]){
+  object-fit:fill!important;
+ }
+ .akitemm-loja .akitemm-banner.akitemm-banner-com-foto:has(.akitemm-banner-foto-editavel:not([hidden]))::before{
+  opacity:0;
+ }
+}
+
+/* Seletor nativo: toda a superfície do quadrinho recebe o toque, sem depender de rótulo. */
+dialog.akitemm-operador-editor .akitemm-midia-slot .akitemm-escolher-foto,
+dialog.akitemm-operador-editor .akitemm-midia-video .akitemm-escolher-foto{position:relative;isolation:isolate;touch-action:manipulation}
+dialog.akitemm-operador-editor .akitemm-midia-slot .akitemm-escolher-foto input[type=file],
+dialog.akitemm-operador-editor .akitemm-midia-video .akitemm-escolher-foto input[type=file]{position:absolute;inset:0;inline-size:100%;block-size:100%;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer;pointer-events:auto}
+dialog.akitemm-operador-editor .akitemm-escolher-foto:focus-within{outline:2px solid #e6bd73;outline-offset:2px}
+
+/* O cliente recebe uma vitrine comercial compacta; o operador conserva os cartões de cadastro. */
+@media(max-width:900px){
+ .akitemm-loja #catalogoLojaLoop[data-perfil-vitrine="cliente"] .ak-faixa-horizontal{
+  display:flex!important;flex-direction:row!important;align-items:stretch;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
+ }
+ .akitemm-loja #catalogoLojaLoop[data-perfil-vitrine="cliente"] .ak-faixa-horizontal>.produto-loja-loop{
+  display:flex;flex-direction:column;flex:0 0 calc(50% - 4px);width:auto;min-width:0;min-height:0;height:auto;scroll-snap-align:start;
+ }
+ .akitemm-loja #catalogoLojaLoop[data-perfil-vitrine="cliente"] .ak-faixa-horizontal>.produto-loja-loop .akitemm-imagem-produto{
+  width:100%;height:auto!important;aspect-ratio:1;min-height:0;border-right:0;border-bottom:1px solid #3c4952;
+ }
+ .akitemm-loja #catalogoLojaLoop[data-perfil-vitrine="cliente"] .ak-faixa-horizontal>.produto-loja-loop .akitemm-dados-produto{min-height:0;padding:8px;}
+}
+
+@keyframes akitemm-pendencia-pulso{
+ 0%,100%{box-shadow:0 0 0 1px #e6bd7366}
+ 50%{box-shadow:0 0 0 5px #e6bd7333}
+}
+@media(prefers-reduced-motion:reduce){
+ dialog.akitemm-operador-editor .akitemm-campo-pendente{animation:none}
+}

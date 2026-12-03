@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Escritório do Administrador</title>
+<link rel="stylesheet" href="/staging/assets/cliente.css">
+<link rel="stylesheet" href="/staging/assets/admin.css">
+<script src="/staging/assets/admin.js" defer></script></head><body>
+<header class="cabecalho"><div><span class="marca">ESCRITÓRIO DO ADMINISTRADOR</span></div></header>
+<main><h1><a href="/minha-conta" class="botao-voltar-loop" style="display:inline-block;padding:12px 22px;border:2px solid #d7b46b;border-radius:12px;background:#272d37;color:#f5dc9c;text-decoration:none;font-weight:800" title="Voltar ao escritório LOOP">LOOP / AKITEMM</a></h1>
+<p class="explicacao">Painel operacional conectado ao mesmo banco da loja e do cliente. Missões não criam pagamento, posição, giro nem benefício.</p>
+<section class="painel" id="acesso"><h2>Acesso do operador</h2><form id="formAcesso"><label for="token">Senha do operador</label><input type="password" id="token" required minlength="24" autocomplete="off"><p class="subtexto">A credencial é mantida só nesta aba e nunca salva no navegador.</p><button class="primario">Acessar</button></form></section>
+<section id="administracao" hidden>
+<div class="barra-conta"><span>Operador autenticado · acesso protegido</span><button type="button" id="sair">Encerrar acesso</button></div>
+<nav id="abasServicosAdmin" class="abas-servicos-admin" role="tablist" aria-label="Serviços do administrador"></nav>
+<div id="conteudoServicosAdmin" aria-live="off"></div>
+<section class="painel"><div class="linha"><h2>Visão geral</h2><button type="button" id="atualizar">Atualizar</button></div><div id="indicadores" class="indicadores"></div></section>
+<section class="painel" aria-labelledby="tituloComunicadosAdmin">
+<h2 id="tituloComunicadosAdmin">Mensagens e banners de recados</h2>
+<p class="subtexto">Envie recados para o sininho da AKITEMM ou para o sininho do LOOP. Cada canal é independente. Banner de recado é um destaque de texto, não imagem de produto ou banner de compras.</p>
+<form id="formComunicadoAdmin">
+<div class="duas-colunas">
+<label for="comunicadoCanalAdmin">Destinatários
+<select id="comunicadoCanalAdmin" required><option value="AKITEMM">Loja AKITEMM</option><option value="LOOP">Escritório LOOP</option></select></label>
+<label for="comunicadoFormatoAdmin">Apresentação
+<select id="comunicadoFormatoAdmin" required><option value="RECADO">Recado no sininho</option><option value="BANNER">Banner de aviso</option></select></label>
+</div>
+<label for="comunicadoTituloAdmin">Título do recado</label>
+<input id="comunicadoTituloAdmin" maxlength="120" required placeholder="Ex.: Aviso importante">
+<label for="comunicadoCorpoAdmin">Mensagem</label>
+<textarea id="comunicadoCorpoAdmin" rows="4" maxlength="1500" required></textarea>
+<label for="comunicadoEstadoAdmin">Situação
+<select id="comunicadoEstadoAdmin"><option value="RASCUNHO">Salvar rascunho</option><option value="PUBLICADO">Publicar agora</option><option value="ARQUIVADO">Arquivar</option></select></label>
+<div class="linha"><button type="submit" class="primario" id="comunicadoSalvarAdmin">Salvar mensagem</button><button type="button" id="comunicadoNovoAdmin">Nova mensagem</button><button type="button" id="comunicadosAtualizarAdmin">Atualizar lista</button></div>
+<p id="comunicadoResultadoAdmin" role="status" aria-live="polite"></p>
+</form>
+<div id="listaComunicadosAdmin" aria-live="polite"></div>
+</section>
+<section class="painel" aria-labelledby="tituloBannersEscritorioAdmin">
+<details id="bannersEscritorioPainelAdmin">
+<summary id="tituloBannersEscritorioAdmin"><strong>Banners do Escritório Virtual · subir fotos manualmente (4)</strong></summary>
+<p class="subtexto">Escolha o banner de 1 a 4, selecione sua imagem JPG, PNG ou WebP (até 4 MB) e clique em <strong>Enviar foto</strong>. A imagem será salva no mesmo banco e aparecerá no Escritório Virtual ao atualizar a página. A apresentação original fica preservada quando o banner estiver sem foto.</p>
+<p class="subtexto">São quatro espaços independentes; cada foto pode ser substituída ou removida. O envio não cria posição, saldo ou movimento no motor.</p>
+<div class="linha"><button type="button" id="bannersEscritorioRecarregarAdmin">Conferir fotos salvas</button>
+<a href="/minha-conta" target="_blank" rel="noopener noreferrer">Abrir Escritório Virtual para conferir</a></div>
+<div id="bannersEscritorioSlotsAdmin" class="banners-escritorio-slots-admin" aria-live="polite"></div>
+<p id="bannersEscritorioResultadoAdmin" role="status" aria-live="polite" class="subtexto">Abra esta seção para visualizar os quatro espaços.</p>
+</details>
+</section>
+<section class="painel" aria-labelledby="tituloPesquisaAdmin">
+<h2 id="tituloPesquisaAdmin">Pesquisa administrativa · mesmo SQLite</h2>
+<p class="subtexto">Consulte clientes, pedidos, produtos e missões por nick, nome ou identificador, inclusive sem pedidos. Consulta protegida, sem operações financeiras.</p>
+<form id="formPesquisaAdmin" autocomplete="off">
+<div class="duas-colunas">
+<label for="pesquisaTipoAdmin">Pesquisar em<select id="pesquisaTipoAdmin"><option value="clientes">Clientes</option><option value="pedidos">Pedidos</option><option value="produtos">Produtos</option><option value="missoes">Missões</option></select></label>
+<label for="pesquisaTermoAdmin">Nome ou identificador<input id="pesquisaTermoAdmin" type="search" minlength="2" maxlength="80" required placeholder="Digite pelo menos 2 caracteres"></label>
+</div>
+<div class="linha"><button type="submit" id="pesquisaExecutarAdmin" class="primario">Pesquisar</button><button type="button" id="pesquisaLimparAdmin">Limpar pesquisa</button></div>
+</form>
+<p id="pesquisaEstadoAdmin" class="subtexto" role="status" aria-live="polite">Digite um termo para consultar.</p>
+<div id="pesquisaResultadosAdmin" aria-live="polite"></div>
+<div class="linha"><button type="button" id="pesquisaAnteriorAdmin" disabled>Anterior</button><button type="button" id="pesquisaProximoAdmin" disabled>Próxima página</button></div>
+</section>
+<section class="painel" aria-labelledby="departamentosTitulo">
+<h2 id="departamentosTitulo">Departamentos e controles</h2>
+<p class="subtexto">Cada departamento abre sua operação no mesmo SQLite do cliente, loja e motor. Dados comerciais não habilitados aparecem explicitamente como bloqueados, nunca como saldo fictício.</p>
+<div id="quadroDepartamentos" class="grade-departamentos" aria-label="Departamentos do Escritório"></div>
+<div id="painelDepartamentoOperacional" class="departamento-operacional" hidden>
+<div class="linha"><h3 id="departamentoOperacionalTitulo" tabindex="-1">Departamento</h3>
+<button type="button" id="departamentoOperacionalAtualizar">Atualizar dados</button></div>
+<p id="departamentoOperacionalEstado" role="status" aria-live="polite"></p>
+<div id="departamentoOperacionalMetricas" class="indicadores"></div>
+<div id="departamentoOperacionalAcoes" class="linha" aria-label="Ações do departamento"></div>
+<div id="departamentoOperacionalRegistros" aria-live="polite"></div>
+<div class="linha">
+<button type="button" id="departamentoOperacionalAnterior" disabled>Anterior</button>
+<button type="button" id="departamentoOperacionalProximo" disabled>Próxima página</button>
+</div>
+</div>
+</section>
+<section class="painel" aria-labelledby="tituloProdutosAdmin">
+<div class="linha"><h2 id="tituloProdutosAdmin">Produtos · catálogo AKITEMM</h2>
+<button id="recarregarProdutos" type="button">Atualizar catálogo</button></div>
+<p class="subtexto">Cadastre mercadorias próprias com fotos, características e preço de venda. A publicação na vitrine é real; o checkout permanece indisponível até homologação dos pagamentos.</p>
+<div id="listaProdutosAdmin" aria-live="polite"></div>
+<div class="linha"><button id="produtosAnterior" type="button">Anterior</button>
+<button id="produtosProximo" type="button">Próximos produtos</button></div>
+<section aria-labelledby="tituloCursosPdfAdmin">
+<h3 id="tituloCursosPdfAdmin">Cursos PDF · administração</h3>
+<p class="subtexto">Gerencie aqui os cursos digitais já cadastrados. O PDF original fica armazenado na AKITEMM, com histórico de versões. Cada comprador autorizado poderá baixar uma cópia na área Meus Cursos, após confirmação do pagamento.</p>
+<p id="resumoCursosPdfAdmin" class="subtexto" role="status"></p>
+<div id="listaCursosPdfAdmin" aria-live="polite"></div>
+</section>
+<h3 id="tituloFormularioProduto">Cadastrar produto</h3>
+<form id="formProduto">
+<label for="produtoIdAdmin">Identificador (3 a 80 caracteres: letras minúsculas, números e hífen)</label>
+<input id="produtoIdAdmin" pattern="[a-z0-9-]{3,80}" maxlength="80" required>
+<div class="duas-colunas">
+<div><label for="produtoTipoAdmin">Tipo</label><select id="produtoTipoAdmin"><option value="PDF">Curso PDF</option><option value="FISICO">Produto físico</option></select></div>
+<div><label for="produtoEstadoAdmin">Situação</label><select id="produtoEstadoAdmin"><option value="RASCUNHO">Rascunho</option><option value="PUBLICADO">Publicado na vitrine</option><option value="DEMONSTRACAO">Demonstração</option></select></div>
+</div>
+<label for="produtoNomeAdmin">Nome do produto</label><input id="produtoNomeAdmin" maxlength="150" required>
+<label for="produtoDescricaoAdmin">Descrição do produto</label>
+<textarea id="produtoDescricaoAdmin" maxlength="2000" rows="3" required></textarea>
+<label for="produtoDetalhesAdmin">Características do produto (até 12 linhas, uma informação por linha)</label>
+<textarea id="produtoDetalhesAdmin" maxlength="2160" rows="5" placeholder="Marca: ...&#10;Tamanho: ...&#10;Cor: ...&#10;Material: ..."></textarea>
+<div class="duas-colunas"><label for="produtoEntregaAdmin">Origem do produto físico
+<select id="produtoEntregaAdmin"><option value="ESTOQUE_PROPRIO">Estoque próprio</option><option value="FORNECEDOR_INTEGRADO">Fornecedor parceiro (futuro)</option></select></label></div>
+<label for="produtoPrecoAdmin">Preço de venda (R$)</label>
+<input id="produtoPrecoAdmin" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" required>
+<label for="pdfProdutoArquivoAdmin">Arquivo do curso PDF (até 5 MB, somente PDF válido)
+<input id="pdfProdutoArquivoAdmin" type="file" accept=".pdf,application/pdf"></label>
+<p class="subtexto">O arquivo original fica salvo na AKITEMM, não no aparelho do cliente. Use Enviar ou substituir PDF depois de selecionar um curso. O acesso pago permanece bloqueado até a homologação dos pagamentos.</p>
+<div class="linha"><button id="pdfProdutoEnviarAdmin" type="button" disabled>Enviar ou substituir PDF deste produto</button></div>
+<p id="pdfProdutoEstadoAdmin" class="subtexto" role="status">Nenhum curso PDF selecionado.</p>
+<label for="fotoProdutoArquivoAdmin">Fotos do produto (até 10, JPEG, PNG ou WebP, 3 MB cada)
+<input id="fotoProdutoArquivoAdmin" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+<div class="linha"><button id="fotoProdutoEnviarAdmin" type="button" disabled>Enviar ou substituir foto deste produto</button></div>
+<p id="fotoProdutoEstadoAdmin" class="subtexto" role="status">Escolha um produto antes de enviar a fotografia.</p>
+<label for="videoProdutoArquivoAdmin">Vídeo de apresentação (MP4, até 30 segundos e 20 MB)
+<input id="videoProdutoArquivoAdmin" type="file" accept="video/mp4,.mp4"></label>
+<div class="linha"><button id="videoProdutoEnviarAdmin" type="button" disabled>Enviar ou substituir vídeo deste produto</button></div>
+<p id="videoProdutoEstadoAdmin" class="subtexto" role="status">Escolha um produto antes de enviar o vídeo.</p>
+<div class="linha"><button id="salvarProdutoAdmin" type="submit" class="primario">Salvar produto</button>
+<button id="cancelarEdicaoProduto" type="button">Novo produto</button></div>
+</form>
+<p id="resultadoProdutoAdmin" class="subtexto" role="status"></p>
+<section aria-labelledby="tituloCustosProdutoAdmin">
+<h3 id="tituloCustosProdutoAdmin">Custos internos e margem do produto</h3>
+<p class="subtexto">Somente o administrador vê estes valores. Primeiro salve ou selecione um produto. O sistema lê sua cor configurada: DOURADO reserva R$ 250 por unidade, VERDE é calculado por carrinho e ROXO depende do evento. Valores estimados, sem transferência bancária.</p>
+<p id="custosProdutoSelecionadoAdmin" aria-live="polite">Selecione um produto no catálogo.</p>
+<form id="formCustosProdutoAdmin">
+<input id="custoProdutoIdAdmin" type="hidden">
+<div class="duas-colunas">
+<label for="custoFornecedorAdmin">Custo unitário do fornecedor (R$)
+<input id="custoFornecedorAdmin" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" required></label>
+<label for="custoFreteAdmin">Custo estimado de frete por unidade (R$)
+<input id="custoFreteAdmin" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="0" required></label>
+<label for="custoPspAdmin">Taxa estimada do pagamento por unidade (R$)
+<input id="custoPspAdmin" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="0" required></label>
+<label for="custoTributosAdmin">Provisão tributária estimada por unidade (R$)
+<input id="custoTributosAdmin" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="0" required></label>
+</div>
+<p id="resumoMargemProdutoAdmin" role="status" aria-live="polite">Custo e margem ainda não definidos.</p>
+<div class="linha"><button id="salvarCustoProdutoAdmin" type="submit" disabled>Salvar custos e margem calculada</button></div>
+<p id="statusCustosProdutoAdmin" role="status" aria-live="polite"></p>
+</form>
+</section>
+
+<div class="novidades-editoriais-admin">
+<h3>Novidades · publicações da loja AKITEMM</h3>
+<p class="subtexto">Editar aqui o conteúdo do botão Novidades na própria loja aprovada. Publicações podem ter texto, imagem ou ambos. Vários comunicados e lançamentos podem coexistir. Promoção ou brinde anunciado NÃO modifica preço, checkout nem cria entrega: benefícios reais exigem implementação e aprovação separadas.</p>
+<button id="novidadesAtualizarAdmin" type="button">Atualizar novidades</button>
+<div id="listaNovidadesAdmin" aria-live="polite"></div>
+<form id="formNovidadesAdmin" autocomplete="off">
+<input id="novidadeIdAdmin" type="hidden">
+<label for="novidadeTituloAdmin">Título ou chamada (opcional se houver imagem)</label>
+<input id="novidadeTituloAdmin" maxlength="100" placeholder="Ex.: Nova coleção de cursos">
+<label for="novidadeTextoAdmin">Descrição / promoção / comunicado (opcional se houver imagem)</label>
+<textarea id="novidadeTextoAdmin" maxlength="1500" rows="4" placeholder="Texto livre da novidade"></textarea>
+<div class="duas-colunas">
+<label for="novidadeProdutoAdmin">Produto vinculado (opcional)
+<input id="novidadeProdutoAdmin" pattern="[a-z0-9-]{3,80}" maxlength="80" placeholder="ID existente do catálogo"></label>
+<label for="novidadeOrdemAdmin">Ordem de exibição
+<input id="novidadeOrdemAdmin" type="number" min="0" max="9999" step="1" value="0" required></label>
+</div>
+<label for="novidadeImagemAdmin">Imagem opcional: PNG, JPG ou WebP, até 4 MB
+<input id="novidadeImagemAdmin" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<small id="novidadeImagemStatusAdmin">Prefira imagens com 1.200 pixels ou mais no lado maior e proporção original.</small>
+<label for="novidadeEstadoAdmin">Situação editorial</label>
+<select id="novidadeEstadoAdmin">
+<option value="RASCUNHO">Rascunho (não visível)</option>
+<option value="PUBLICADA">Publicada no botão Novidades</option>
+<option value="ARQUIVADA">Arquivada (não visível)</option>
+</select>
+<div class="linha"><button type="submit" id="novidadeSalvarAdmin" class="primario">Salvar novidade</button>
+<button type="button" id="novidadeNovaAdmin">Criar outra</button>
+<button type="button" id="novidadeRemoverImagemAdmin">Remover imagem atual</button></div>
+</form>
+<p id="novidadeResultadoAdmin" role="status" aria-live="polite" class="subtexto"></p>
+</div>
+<details id="configLojaPainelAdmin" class="config-loja-admin">
+<summary><strong>Vitrine e atendimento · banners, redes e informações AKITEMM</strong></summary>
+<p class="subtexto">Configura o conteúdo que já existe na loja. Não cria descontos, promessas, entregas, pagamentos ou benefícios. Para editar, abra o painel e use os campos. Banners aceitam imagem somente por caminho local autorizado do catálogo; deixar vazio para banner de texto.</p>
+<button type="button" id="configAtualizarAdmin">Atualizar configuração</button>
+<form id="formConfigLojaAdmin" autocomplete="off">
+<h4>Atendimento e informações</h4>
+<label for="configSuporteAdmin">Mensagem de suporte na loja</label>
+<textarea id="configSuporteAdmin" rows="3" maxlength="2500" placeholder="Canal de atendimento e horários definidos pelo operador"></textarea>
+<div class="duas-colunas">
+<div><label for="configContatoAdmin">Fale Conosco</label><textarea id="configContatoAdmin" rows="3" maxlength="2500"></textarea></div>
+<div><label for="configSobreAdmin">Sobre a AKITEMM</label><textarea id="configSobreAdmin" rows="3" maxlength="2500"></textarea></div>
+<div><label for="configPrivacidadeAdmin">Política de privacidade · texto de ensaio</label><textarea id="configPrivacidadeAdmin" rows="3" maxlength="2500"></textarea></div>
+<div><label for="configTrocasAdmin">Trocas e devoluções · texto de ensaio</label><textarea id="configTrocasAdmin" rows="3" maxlength="2500"></textarea></div>
+</div>
+<h4>Redes e atendimento (somente URLs oficiais)</h4>
+<div class="duas-colunas">
+<label for="configInstagramAdmin">Instagram<input id="configInstagramAdmin" type="url" maxlength="250" placeholder="https://instagram.com/..."></label>
+<label for="configYoutubeAdmin">YouTube<input id="configYoutubeAdmin" type="url" maxlength="250" placeholder="https://youtube.com/..."></label>
+<label for="configFacebookAdmin">Facebook<input id="configFacebookAdmin" type="url" maxlength="250" placeholder="https://facebook.com/..."></label>
+<label for="configWhatsappAdmin">WhatsApp<input id="configWhatsappAdmin" type="url" maxlength="250" placeholder="https://wa.me/..."></label>
+</div>
+<h4>Quadrinhos da vitrine · oito espaços editáveis</h4>
+<p class="subtexto">Escolha a cor de cada espaço vazio. Padrão: roxo, dourado, verde e cinza na primeira fileira; cinza, verde, dourado e roxo na segunda. No celular aparecem primeiro quatro. A cor é visual: produtos publicados mantêm a classificação própria e só ocupam espaços da mesma cor.</p>
+<div id="configVitrineSlotsAdmin" class="duas-colunas" aria-label="Cores dos oito espaços da vitrine"></div>
+<h4>Banners da loja · até 8</h4>
+<p class="subtexto">A ordem dos banners abaixo define a ordem no carrossel aprovado. Não invente imagens inexistentes nem aumente fotos pequenas artificialmente.</p>
+<div id="configBannersAdmin" aria-live="polite"></div>
+<button id="configAdicionarBannerAdmin" type="button">Adicionar banner</button>
+<button id="configSalvarAdmin" type="submit" class="primario">Salvar vitrine e atendimento</button>
+</form>
+<p id="configResultadoAdmin" role="status" aria-live="polite" class="subtexto"></p>
+</details>
+<section class="config-roxo-admin" aria-labelledby="tituloOfertasCompostasAdmin">
+<h3 id="tituloOfertasCompostasAdmin">Pacotes com produtos diferentes</h3>
+<p class="subtexto">Monte uma oferta com dois ou mais produtos do catálogo, cada um com a quantidade escolhida. Selecione livremente o quadrado CINZA, VERDE, DOURADO ou ROXO. O pedido mantém preço e fornecedor de cada produto. A regra do pacote prevalece sobre as regras individuais dos seus componentes, sem duplicação.</p>
+<div class="linha"><button id="atualizarOfertasCompostasAdmin" type="button">Atualizar pacotes</button></div>
+<div id="listaOfertasCompostasAdmin" aria-live="polite"></div>
+<form id="formOfertasCompostasAdmin">
+<label>Identificador único do pacote
+<input id="ofertaCompostaId" pattern="[a-z0-9-]{3,80}" maxlength="80" required placeholder="kit-casa"></label>
+<label>Nome para a loja
+<input id="ofertaCompostaNome" maxlength="120" required placeholder="Pacote casa equipada"></label>
+<div class="duas-colunas">
+<label>Quadrado da loja
+<select id="ofertaCompostaCor"><option value="CINZA">Cinza</option><option value="VERDE">Verde</option><option value="DOURADO">Dourado</option><option value="ROXO">Roxo</option></select></label>
+<label>Situação da oferta
+<select id="ofertaCompostaEstado"><option value="RASCUNHO">Rascunho</option><option value="PUBLICADO">Publicado no laboratório</option></select></label>
+</div>
+<label>Produtos e quantidades (uma linha por produto: identificador:quantidade)
+<textarea id="ofertaCompostaItens" rows="5" required placeholder="tenis-modelo-a:2&#10;camiseta-modelo-b:3"></textarea></label>
+<label>Posições previstas por pedido com o pacote completo
+<input id="ofertaCompostaPosicoes" type="number" min="0" max="10" step="1" value="0" required></label>
+<p class="subtexto">Cinza: 0. Verde: até 1 por compra que atinja R$ 250. Dourado: pacote com mínimo R$ 250; roxo: quantidade configurada. O mesmo produto pode participar de vários pacotes publicados. Cada pedido registra qual pacote foi escolhido pelo cliente e sua revisão, evitando regras misturadas. Não existem cobranças, envios ou posições reais nesta prévia.</p>
+<div class="linha"><button class="primario" type="submit">Salvar pacote</button>
+<button id="novaOfertaCompostaAdmin" type="button">Novo pacote</button></div>
+</form>
+<p id="resultadoOfertasCompostasAdmin" role="status" class="subtexto"></p>
+</section>
+<h3 id="tituloSinalizacaoAdmin">Cores dos produtos na vitrine</h3>
+<p class="subtexto">Os quatro quadrados aceitam produtos e quantidades definidos pelo administrador. Cinza = compra comum; verde = produto elegível; dourado = por unidade ou pacote; roxo = oferta configurável, com ou sem evento. São cores da loja, não das filas. Esta prévia não cria direitos financeiros.</p>
+<form id="formSinalizacaoAdmin">
+<label for="sinalizacaoProdutoId">Produto do catálogo</label>
+<input id="sinalizacaoProdutoId" readonly required placeholder="Clique em Cor na loja acima">
+<label for="sinalizacaoClasse">Classificação visual</label>
+<select id="sinalizacaoClasse" required>
+<option value="CINZA">Cinza — Compra comum (sem LOOP)</option>
+<option value="VERDE">Verde — Elegível para compra qualificada (laboratório)</option>
+<option value="DOURADO">Dourado — Produto integral a partir de R$ 250 (laboratório)</option>
+<option value="ROXO">Roxo — Oferta ou evento configurável (laboratório)</option>
+</select>
+<label for="sinalizacaoMinimo">Quantidade mínima deste produto por pedido (qualquer cor)</label>
+<input id="sinalizacaoMinimo" type="number" step="1" min="1" max="50" value="1" required>
+<p class="subtexto">O administrador pode escolher 2, 3, 4, 5 ou outra quantidade válida. Para juntar SKUs diferentes num único pacote será necessária uma oferta composta.</p>
+<div id="regrasDouradoAdmin" class="config-roxo-admin" hidden>
+<label for="sinalizacaoModoDourado">Como o dourado conta posições previstas</label>
+<select id="sinalizacaoModoDourado">
+<option value="POR_UNIDADE">Por unidade qualificada (regra anterior)</option>
+<option value="POR_PEDIDO">Por pedido com quantidade mínima</option>
+</select>
+<label for="sinalizacaoPosicoesDourado" id="sinalizacaoPosicoesDouradoRotulo" hidden>Posições previstas por pedido
+<input id="sinalizacaoPosicoesDourado" type="number" step="1" min="0" max="10" value="1" inputmode="numeric"></label>
+<p id="sinalizacaoRegraDouradoResumo" class="subtexto">Por pedido permite, por exemplo, cinco tênis para uma posição prevista.</p>
+</div>
+<div id="regrasRoxoAdmin" class="config-roxo-admin" hidden>
+<label for="sinalizacaoModoRoxo">Como a oferta roxa prevê posições</label>
+<select id="sinalizacaoModoRoxo">
+<option value="POR_UNIDADE">Por unidade comprada (ex.: 1 carro = 5 posições)</option>
+<option value="POR_PEDIDO">Por pedido com quantidade mínima (ex.: 5 tênis = 1 posição)</option>
+</select>
+<label for="sinalizacaoQuantidadeMinimaRoxo" id="sinalizacaoQuantidadeMinimaRoxoRotulo" hidden>Quantidade mínima do mesmo produto no pedido
+<input id="sinalizacaoQuantidadeMinimaRoxo" type="number" step="1" min="1" max="50" value="5" inputmode="numeric"></label>
+<label for="sinalizacaoPosicoesRoxo" id="sinalizacaoPosicoesRoxoRotulo">Posições por unidade ROXA (zero = evento ainda não configurado)</label>
+<input id="sinalizacaoPosicoesRoxo" type="number" step="1" min="0" max="10" value="0" inputmode="numeric">
+<p class="subtexto" id="sinalizacaoRegraRoxoResumo">Escolha a regra antes de salvar. No modo por pedido, cinco ou mais unidades do mesmo produto geram apenas a quantidade fixada de posições, uma única vez por pedido.</p>
+</div>
+<p class="subtexto">As regras da oferta ficam congeladas em cada pedido. Apenas homologação, sem pagamentos ou posições reais.</p>
+<button type="submit" class="primario">Salvar cor da vitrine</button>
+</form>
+<p id="resultadoSinalizacaoAdmin" class="subtexto" role="status"></p>
+<h3>Simular a qualificação da compra</h3>
+<p class="subtexto">Confere produtos verdes/dourados e referência de R$ 250 no carrinho. Roxo depende da configuração e aprovação específica do evento. Não confirma pagamento ou CPF, nem cria posições.</p>
+<form id="formSimularQualificacao">
+<label for="produtoSimulado">Produto</label>
+<input id="produtoSimulado" readonly required placeholder="Selecione Cor na loja no produto acima">
+<label for="quantidadeSimulada">Quantidade para simulação</label>
+<input id="quantidadeSimulada" type="number" min="1" max="50" value="1" step="1" required>
+<button type="submit">Simular sem executar</button>
+</form>
+<p id="resultadoSimulacao" role="status" class="subtexto" aria-live="polite"></p>
+
+
+</section>
+<section class="painel" aria-labelledby="avaliacoesAdminTitulo">
+<h2 id="avaliacoesAdminTitulo">Avaliações de compradores · fotos e vídeos</h2>
+<p class="subtexto">Um produto físico só pode ser avaliado pelo comprador após pagamento Sandbox conferido e registro de entrega fictícia pelo operador. Nada aqui comprova entrega real. Fotos e vídeos ficam privados até moderação.</p>
+<form id="formMarcarEntregaAvaliacao">
+<label for="prepedidoEntregaAvaliacao">Pedido físico para marcar entrega de ensaio</label>
+<input id="prepedidoEntregaAvaliacao" pattern="hom-[a-f0-9-]{36}" required placeholder="hom-...">
+<button type="submit">Marcar entrega de ensaio</button>
+</form>
+<p id="estadoEntregaAvaliacao" role="status"></p>
+<div class="linha"><button id="recarregarAvaliacoesAdmin" type="button">Atualizar avaliações pendentes</button></div>
+<div id="listaAvaliacoesAdmin" aria-live="polite"></div>
+<p id="estadoAvaliacoesAdmin" role="status"></p>
+</section>
+<section class="painel"><h2>Pedidos no Escritório</h2><div id="pedidos"></div></section>
+<section class="painel" aria-labelledby="tituloPixUnificado">
+<h2 id="tituloPixUnificado">Asaas Sandbox · loja e motor no mesmo banco</h2>
+<p class="subtexto">Exclusivo de homologação. Credenciais Sandbox específicas deste serviço são necessárias; o receptor antigo permanece isolado.</p>
+<button type="button" id="consultarPixUnificado">Conferir ligação do Sandbox</button>
+<p id="estadoPixUnificado" role="status" aria-live="polite">Integração ainda não conferida.</p>
+<form id="formPixUnificado">
+<label for="pixUnificadoPedido">Pré-pedido qualificado</label>
+<input id="pixUnificadoPedido" placeholder="hom-..." pattern="hom-[a-f0-9-]{36}" required>
+<label for="pixUnificadoCliente">Cliente de teste no Asaas Sandbox</label>
+<input id="pixUnificadoCliente" placeholder="cus_..." pattern="cus_[A-Za-z0-9_-]{5,80}" required>
+<label><input type="checkbox" id="pixUnificadoCiencia" required>
+ Operação exclusivamente de teste, sem pagamento comercial.</label>
+<button type="submit" id="pixUnificadoEnviar" disabled>Preparar Pix Sandbox</button>
+</form>
+</section>
+<section class="painel" aria-labelledby="tituloAuditoriaCobertura">
+ <div class="linha"><h2 id="tituloAuditoriaCobertura">Cobertura financeira das compras · ensaio</h2>
+ <button type="button" id="consultarCoberturaAkitemm">Conferir referência e custos</button></div>
+ <p class="subtexto">Confere valores e posições do mesmo pedido. Preço bruto não prova margem, dinheiro liquidado ou capacidade de pagar benefícios. Custos de fornecedor, frete, PSP, tributos e reservas exigem documentação externa.</p>
+ <p id="resumoCoberturaAkitemm" role="status" aria-live="polite">Conferência ainda não executada.</p>
+<div class="linha">
+ <button type="button" id="conferirBackupOffsite">Conferir backup e restauração do SQLite</button>
+</div>
+<p id="estadoBackupOffsite" role="status" aria-live="polite" class="subtexto">
+ Backup externo ainda não verificado nesta prévia.
+</p>
+ <div id="listaCoberturaAkitemm"></div>
+</section>
+<section class="painel" id="painelFluxoFinanceiroAdmin" aria-labelledby="tituloFluxoFinanceiroAdmin">
+<div class="linha"><h2 id="tituloFluxoFinanceiroAdmin">Caixa e luzes do LOOP · mesma base SQLite</h2>
+<button id="atualizarFluxoFinanceiroAdmin" type="button">Atualizar caixa e eventos</button></div>
+<p class="subtexto">Catraca financeira: cada compra confirmada e consumida pelo temporizador acende UMA luz e registra UMA provisão no cofre correspondente, antes do giro físico. As cores roxa/preta mostram a sequência visual, não pagamentos. Depois da sexta luz ocorre o giro das pessoas, sem duplicar valores.</p>
+<div id="fluxoFinanceiroMetricas" class="indicadores"></div>
+<h3>Quatro cofres internos · provisões não sacáveis</h3>
+<div id="fluxoFinanceiroCofres" class="indicadores"></div>
+<h3>Três destinos bancários planejados</h3>
+<p id="fluxoFinanceiroBancos" class="subtexto">Aguardando leitura. As contas bancárias não estão conectadas.</p>
+<div class="linha">
+ <button id="provarAcessoCelcoinSandboxAdmin" type="button" disabled>Testar conexão Celcoin (somente leitura)</button>
+ <p id="statusCelcoinSandboxAdmin" class="subtexto" role="status" aria-live="polite">Celcoin: verificando credenciais de sandbox no servidor.</p>
+</div>
+<h3>Produtos vendidos · custos e fornecedor previstos</h3>
+<p id="fluxoFinanceiroPedidos" class="subtexto">Ainda não há pedido conciliado com caixa.</p>
+<h3>Últimas luzes financeiras registradas</h3>
+<p id="fluxoFinanceiroLuzes" class="subtexto">Nenhuma luz contabilizada nesta base.</p>
+<p class="subtexto">Dia de caixa: conferência a partir das 09:00 (Brasília). Não confundir previsão do fornecedor com pagamento realizado, nem provisão do centro com Pix liberado. Transferências comerciais continuam bloqueadas.</p>
+<p id="fluxoFinanceiroEstado" role="status" aria-live="polite">Aguardando consulta ao mesmo motor.</p>
+</section>
+<section class="painel" aria-labelledby="motorEnsaioTitulo">
+<div class="linha"><h2 id="motorEnsaioTitulo">Motor LOOP 3.0 · mesmo SQLite · ensaio controlado</h2>
+<button type="button" id="motorEnsaioAtualizar">Atualizar motor</button></div>
+<p class="subtexto">Esta é a ligação do motor V6 existente à conta e à loja, não outra simulação visual. Apenas o operador pode lançar um pedido como EVENTO FICTÍCIO de ensaio. Nenhuma cobrança é criada, nenhum Pix é confirmado, nenhum saque ou comissão é liberado.</p>
+<form id="formMotorEnsaioPedido">
+<label for="motorEnsaioPrepedido">Pré-pedido preparado e qualificado no laboratório</label>
+<input id="motorEnsaioPrepedido" pattern="hom-[a-f0-9-]{36}" maxlength="40" placeholder="hom-..." required>
+<label><input id="motorEnsaioCiencia" type="checkbox" required> Tenho ciência de que é apenas um ensaio manual, sem recebimento bancário nem posição comercial.</label>
+<div class="linha"><button type="submit" class="primario">Vincular posição de ENSAIO</button>
+<button type="button" id="motorEnsaioRegistrarEvento">Registrar evento de ENSAIO deste pedido</button></div>
+</form>
+<div class="linha">
+<button type="button" id="motorEnsaioPreparar">Preencher tabuleiro de ensaio</button>
+<button type="button" id="motorEnsaioAbrir">Abrir catraca de ensaio</button>
+<button type="button" id="motorEnsaioPausar">Pausar catraca</button>
+<button type="button" id="motorEnsaioGirar">Executar giro de ensaio (6 eventos)</button>
+</div>
+<fieldset class="douradas-visuais-admin" id="painelCriacaoDouradaAdmin">
+<legend>Bolas douradas da empresa · criar posições</legend>
+<p class="subtexto">Criação unitária no mesmo motor do Escritório. Cada clique confirmado cria <strong>uma bola dourada</strong> no fim da fila B. Não desconta do caixa de reserva, não cria compra, comissão, pagamento nem crédito. Quando a posição da empresa alcançar o centro, os seis eventos válidos serão destinados ao cofre exclusivo das douradas. Esta interface está em homologação.</p>
+<form id="formCriarDouradaAdmin" autocomplete="off">
+<label><input id="criarDouradaCiencia" type="checkbox" required> Confirmo a criação de 1 posição dourada de ensaio, sem qualquer recebimento ou débito financeiro.</label>
+<div class="linha"><button type="submit" id="criarDouradaManualEnsaio" class="primario">Criar 1 bola dourada</button></div>
+<p id="statusCriarDouradaAdmin" role="status" aria-live="polite">Nenhuma criação solicitada.</p>
+</form>
+</fieldset>
+
+<fieldset class="douradas-visuais-admin">
+<legend>Aparência das bolas douradas</legend>
+<p class="subtexto">Todas começam totalmente douradas, sem texto. O ID da posição continua oculto na bola e é usado aqui apenas para selecionar a dourada. Nome e número abaixo são exclusivamente visuais e não afetam as filas, o giro ou o financeiro.</p>
+<div id="douradasAtivasAdmin" aria-live="polite"></div>
+<form id="formVisualDouradaAdmin" autocomplete="off">
+<div class="duas-colunas">
+<label for="douradaIdInternoAdmin">Posição dourada a personalizar (ID interno)
+<input id="douradaIdInternoAdmin" type="number" min="1" step="1" required></label>
+<label for="douradaNumeroVisualAdmin">Número visual opcional
+<input id="douradaNumeroVisualAdmin" inputmode="numeric" maxlength="8" pattern="[0-9]{0,8}" placeholder="Ex.: 007"></label>
+</div>
+<label for="douradaNomeVisualAdmin">Nome visual opcional
+<input id="douradaNomeVisualAdmin" maxlength="24" placeholder="Ex.: Reserva VIP"></label>
+<div class="linha"><button type="submit">Salvar aparência</button>
+<button type="button" id="limparVisualDouradaAdmin">Voltar à dourada sem texto</button></div>
+<p id="statusVisualDouradaAdmin" role="status" aria-live="polite"></p>
+</form>
+</fieldset>
+
+<h3>Agenda da catraca · horário de Brasília</h3>
+<p class="subtexto">A fila é viva: novas compras e indicações continuam mesmo quando o circuito está pausado. A catraca só executa eventos de compras conciliadas e o movimento do tabuleiro. O relógio é um controle opcional: não cria venda, não limita a operação comercial e não faz saques.</p>
+<form id="formAgendaMotor">
+<div class="linha">
+<label for="agendaMotorInicio">Abre às <input id="agendaMotorInicio" type="time" value="09:00" required></label>
+<label for="agendaMotorFim">Fecha às <input id="agendaMotorFim" type="time" value="18:00" required></label>
+<label for="agendaMotorIntervalo">Intervalo livre (minutos)
+<input id="agendaMotorIntervalo" type="number" min="1" step="1" value="10" inputmode="numeric" required>
+<small>Ex.: 5, 10, 15, 60, 120 (2 horas) ou outro valor escolhido.</small></label>
+</div>
+<div class="linha">
+<label for="agendaMotorExcecaoData">Exceção neste dia <input id="agendaMotorExcecaoData" type="date"></label>
+<label for="agendaMotorExcecaoFim">Fechar excepcionalmente às <input id="agendaMotorExcecaoFim" type="time"></label>
+<button type="button" id="agendaMotorHoje21">Aplicar exceção para hoje</button>
+<small>Escolha a hora que quiser, inclusive 00:00 para encerrar à meia-noite.</small>
+</div>
+<div class="linha">
+<label for="agendaMotorMetaQuantidade">Meta de pessoas por turno (opcional)
+<input id="agendaMotorMetaQuantidade" type="number" min="0" step="1" value="0" inputmode="numeric">
+<small>Ex.: 10 pessoas entre 9h e 18h. Zero desliga a meta e mantém a contabilização por intervalo.</small></label>
+<label for="agendaMotorMetaDia">Somente nesta data (opcional)
+<input id="agendaMotorMetaDia" type="date">
+<small>Deixe vazio para repetir a meta nos dias em que a agenda estiver ativa.</small></label>
+</div>
+<p class="subtexto">A meta distribui até a quantidade escolhida ao longo do horário, sem liberar todos os ciclos de uma vez. Cada pessoa exige seis vendas diferentes recebidas e conciliadas no Sandbox. Se não houver vendas suficientes, a meta não é forçada. O STOP continua prevalecendo.</p>
+<label for="agendaMotorModo">Funcionamento da catraca
+<select id="agendaMotorModo">
+<option value="MANUAL">Manual (homologação: aguardando comando)</option>
+<option value="NATURAL">Natural — as vendas válidas empurram a catraca</option>
+<option value="AGENDADA">Controlada por horários e intervalos</option>
+<option value="STOP">STOP — suspender todo movimento da catraca</option>
+</select></label>
+<p class="subtexto">No modo natural não existe limite de horário: as compras recebidas movimentam as filas e a catraca executa ciclos quando houver seis eventos válidos. No modo controlado, as compras e filas continuam, mas a catraca respeita o horário escolhido. STOP não interrompe a loja.</p>
+<button type="submit" class="primario">Salvar agenda da catraca</button>
+</form>
+<p class="subtexto" id="agendaMotorEstado" role="status" aria-live="polite">Agenda: ainda não consultada.</p>
+<form id="formLiberarLoteMotor">
+<label for="motorLoteQuantidade">Liberar até quantas pessoas do centro agora?
+<input id="motorLoteQuantidade" type="number" min="1" step="1" value="5" required inputmode="numeric"></label>
+<button type="submit">Executar lote de ensaio</button>
+<p class="subtexto">Exemplo: 5 pessoas = até 5 ciclos completos, cada um exigindo 6 compras distintas recebidas e conciliadas no Sandbox. Se faltarem compras, não inventa posições nem valores. O STOP impede a liberação.</p>
+</form>
+<p class="subtexto" id="motorLoteResultado" role="status" aria-live="polite"></p>
+
+<p id="motorEnsaioStatus" role="status" aria-live="polite" class="subtexto"></p>
+<div id="motorEnsaioResumo" class="indicadores" aria-label="Estado verdadeiro do motor de ensaio"></div>
+</section>
+<section class="painel" aria-labelledby="previaFilaTitulo">
+<div class="linha"><h2 id="previaFilaTitulo">Prévia da Fila B e posições · sem operação real</h2><button type="button" id="recarregarPreviaFilas">Conferir</button></div>
+<p class="subtexto">Somente posições fictícias com recebimento confirmado por reconsulta independente entram nesta hipótese. A classificação histórica da oferta ainda não foi homologada; nenhum participante entra no motor real.</p>
+<div id="resumoPreviaFilas" aria-live="polite"></div>
+<div id="posicoesPreviaFilas"></div>
+<h3>Histórico de posições fictícias · consulta paginada</h3>
+<p id="resumoHistoricoPosicoes" aria-live="polite"></p>
+<div id="historicoPosicoes"></div>
+<div class="linha"><button type="button" id="historicoPosicoesAtualizar">Atualizar histórico</button><button type="button" id="historicoPosicoesAnterior">Anterior</button><button type="button" id="historicoPosicoesProximo">Próxima</button></div>
+<h3>Pré-adesão fictícia · checkpoint persistente de laboratório</h3>
+<p class="subtexto">Digite o ID de um pré-pedido de teste já conciliado no Asaas Sandbox. O registro exige também CPF e termos de demonstração previamente aceitos pelo titular, além de oferta histórica verde qualificada. Não gera posição ativa, crédito, bônus nem libera catraca.</p>
+<form id="formPreAdesao">
+<label for="preAdesaoId">ID do pré-pedido</label>
+<input id="preAdesaoId" placeholder="hom-..." pattern="hom-[a-f0-9-]{36}" required maxlength="40">
+<div class="linha">
+<button id="conferirPreAdesao" type="button">Conferir requisitos</button>
+<button id="registrarPreAdesao" type="submit" class="primario">Registrar pré-adesão fictícia</button>
+</div>
+</form>
+<p id="preAdesaoStatus" class="subtexto" role="status" aria-live="polite"></p>
+<h3>Controle de ativação · pendências</h3>
+<p class="subtexto">Consulte os controles de identidade, pagamento, capacidade por titular, limite de duas posições no tabuleiro e aprovação operacional antes de qualquer ativação.</p>
+<button id="conferirGateAtivacao" type="button">Conferir requisitos de ativação</button>
+<button id="criarMissaoGateAtivacao" type="button">Abrir missão de regularização</button>
+<p id="resultadoGateAtivacao" role="status" aria-live="polite" class="subtexto"></p>
+</section>
+<section class="painel" aria-labelledby="alertasTitulo">
+<div class="linha"><h2 id="alertasTitulo">Revisões de pagamentos de teste</h2><span id="resumoAlertas" class="subtexto"></span></div>
+<p class="subtexto">Alertas são encontrados a partir dos registros do próprio Asaas Sandbox no SQLite. Abrir missão não confirma pagamento nem concede benefícios.</p>
+<div id="alertasOperacionais"></div>
+<div class="linha"><button id="alertasAnterior" type="button">Anterior</button><button id="alertasProximo" type="button">Próximos pedidos</button></div>
+</section>
+<section class="painel"><h2>Registrar missão / ação manual</h2><p class="subtexto">Ações registradas com histórico. Não inclua CPF, senhas ou dados pessoais nas notas.</p>
+<form id="criarMissao"><div class="duas-colunas"><div><label for="departamento">Departamento</label><select id="departamento"><option>CLIENTES</option><option>PEDIDOS</option><option>PRODUTOS</option><option>ENTREGAS</option><option>INDICACOES</option><option>POSICOES</option><option>FILAS</option><option>TABULEIRO</option><option>COFRES</option><option>SAQUES</option><option>SEGURANCA</option><option>OUTROS</option></select></div>
+<div><label for="prioridade">Prioridade</label><select id="prioridade"><option>NORMAL</option><option>ALTA</option><option>CRITICA</option></select></div></div>
+<label for="titulo">Título</label><input id="titulo" minlength="5" maxlength="100" required>
+<label for="descricao">Instruções / ação</label><textarea id="descricao" minlength="10" maxlength="1200" required rows="3"></textarea>
+<label for="pedido">Pedido vinculado (opcional)</label><select id="pedido"><option value="">Sem pedido</option></select>
+<label for="mensagem">Comunicado ao cliente (opcional, requer pedido)</label><textarea id="mensagem" rows="2" maxlength="320"></textarea>
+<button type="submit" class="primario">Criar missão</button></form></section>
+<section class="painel"><h2>Missões / andamento</h2>
+<div class="duas-colunas">
+<div><label for="filtrarDepartamento">Departamento</label><select id="filtrarDepartamento"><option value="">Todos os departamentos</option><option>CLIENTES</option><option>PEDIDOS</option><option>PRODUTOS</option><option>ENTREGAS</option><option>INDICACOES</option><option>POSICOES</option><option>FILAS</option><option>TABULEIRO</option><option>COFRES</option><option>SAQUES</option><option>SEGURANCA</option><option>OUTROS</option></select></div>
+<div><label for="filtrarSituacao">Situação</label><select id="filtrarSituacao"><option value="">Todas</option><option>ABERTA</option><option>EM_ANDAMENTO</option><option>CONCLUIDA</option><option>CANCELADA</option></select></div>
+</div>
+<p id="resumoMissoes" class="subtexto"></p>
+<div id="listaMissoes"></div>
+<div class="linha"><button id="missoesAnterior" type="button">Anterior</button><button id="missoesProximo" type="button">Próximas missões</button></div>
+</section>
+<section class="painel" aria-labelledby="tituloManutencaoSegura">
+<h2 id="tituloManutencaoSegura">Manutenção e reparação segura</h2>
+<p class="subtexto">Confira a integridade do mesmo SQLite do cliente, loja, posições e catraca. Reparos automáticos ficam limitados à conciliação de laboratório, com confirmação do operador; inconsistências estruturais exigem revisão humana e recuperação controlada.</p>
+<div class="linha"><button type="button" id="manutencaoDiagnosticar" class="primario">Diagnosticar sistema</button><button type="button" id="manutencaoCriarMissao">Registrar reparação para análise</button></div>
+<p id="manutencaoEstado" role="status" aria-live="polite" class="subtexto">Diagnóstico não executado nesta sessão.</p>
+<div id="manutencaoMetricas" class="indicadores"></div>
+<label class="subtexto" for="manutencaoConfirmarSandbox"><input type="checkbox" id="manutencaoConfirmarSandbox"> Confirmo que a conciliação é somente do Asaas Sandbox e não autoriza dinheiro real.</label>
+<button type="button" id="manutencaoRepararSandbox" disabled>Reparar pendências conciliáveis no Sandbox</button>
+<p class="subtexto">Esse botão usa a mesma ação de conciliação já existente abaixo. Não edita valores, apaga pedidos, altera titularidade nem cria créditos manualmente. Para outros reparos, abra uma missão auditável.</p>
+</section>
+<section class="painel"><h2>Operações Sandbox controladas</h2>
+<p class="subtexto">Somente quando habilitadas no servidor. Reconsulta e entrega fictícia não movimentam dinheiro real.</p>
+<form id="reconsultar"><label for="eventoId">Evento Asaas Sandbox</label><input id="eventoId" pattern="[A-Za-z0-9_&-]{5,150}" required><button>Reconsultar pagamento de teste</button></form>
+<div class="linha">
+<button type="button" id="reconciliarPendentesPsp" disabled>
+Conciliar avisos pendentes (lote de até 20)
+</button>
+<p id="resultadoConciliacaoPsp" role="status" aria-live="polite" class="subtexto">
+Disponível somente quando o Asaas Sandbox estiver conectado nesta prévia.
+</p>
+</div>
+<form id="prepararEntrega"><label for="prepedidoId">Pré-pedido de teste</label><input id="prepedidoId" pattern="hom-[a-f0-9-]{36}" required><button>Preparar entrega fictícia</button></form></section>
+</section><p id="estado" role="status" aria-live="polite"></p></main></body></html>

@@ -1,0 +1,401 @@
+/* Formulário de banners REAL, separado por área; sem mudar as telas aprovadas. */
+.cliente-integrado #conteudoResumo .loop03-banners-resumo{position:relative}
+.cliente-integrado .banner-real-mais,
+.akitemm-loja .banner-real-mais{
+ position:absolute;top:12px;right:12px;z-index:12;
+ display:grid;place-items:center;width:43px;height:43px;
+ padding:0;border:2px solid #f3d695;border-radius:50%;
+ color:#fdf2d5;background:linear-gradient(145deg,#684e2b,#1d2634);
+ box-shadow:0 3px 15px #0009;font:800 30px/1 system-ui,sans-serif;
+ cursor:pointer;touch-action:manipulation;
+}
+.cliente-integrado .banner-real-mais[hidden],
+.akitemm-loja .banner-real-mais[hidden]{display:none!important}
+.banner-real-formulario{
+ position:fixed;margin:auto;inset:0;
+ width:min(480px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+ max-height:calc(100dvh - 28px);padding:0;overflow-y:auto;
+ background:linear-gradient(145deg,#192430,#121720);
+ color:#f0e3c7;border:2px solid #c8a15b;border-radius:18px;
+ box-shadow:0 20px 65px #000c;font:inherit;
+}
+.banner-real-formulario::backdrop{background:rgba(2,5,12,.82)}
+.banner-real-formulario .banner-real-caixa{
+ display:flex;flex-direction:column;gap:12px;padding:18px;
+ box-sizing:border-box;min-width:0;
+}
+.banner-real-formulario .banner-real-cabecalho{
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.banner-real-formulario h3{margin:0;color:#f9d992;font-size:1.15rem}
+.banner-real-formulario p{margin:0;line-height:1.45}
+.banner-real-formulario .banner-real-explicacao{color:#c8cfdb;font-size:.86rem}
+.banner-real-formulario .banner-real-fechar{
+ font:600 25px/1 system-ui,sans-serif;background:transparent;color:#e6d4ab;
+ border:1px solid #8d805e;border-radius:50%;width:37px;height:37px;
+ cursor:pointer;flex:none
+}
+.banner-real-formulario .banner-real-arquivo{
+ display:flex;flex-direction:column;gap:9px;min-width:0;font-weight:700
+}
+.banner-real-formulario input[type=file]{
+ max-width:100%;min-width:0;box-sizing:border-box;padding:12px;
+ background:#263442;border:1px solid #8e7855;border-radius:12px;
+ color:#f7e5bf;font:inherit
+}
+.banner-real-formulario .banner-real-previa{
+ display:block;width:100%;height:auto;max-height:225px;aspect-ratio:16/7;
+ object-fit:contain;object-position:center;background:#090f1a;
+ border:1px solid #685837;border-radius:12px
+}
+.banner-real-formulario .banner-real-previa[hidden]{display:none!important}
+.banner-real-formulario .banner-real-acoes{
+ display:flex;flex-wrap:wrap;gap:10px
+}
+.banner-real-formulario .banner-real-acoes button{
+ min-height:44px;flex:1 1 125px;padding:10px;border-radius:11px;
+ background:#293743;color:#f4ddad;border:1px solid #b8995e;
+ font:700 .88rem system-ui,sans-serif;cursor:pointer
+}
+.banner-real-formulario .banner-real-acoes .banner-real-salvar{
+ background:linear-gradient(135deg,#ad7930,#5e3d22);color:#fff8df
+}
+.banner-real-formulario button:disabled{opacity:.48;cursor:not-allowed}
+.banner-real-formulario button:focus-visible,
+.cliente-integrado .banner-real-mais:focus-visible,
+.akitemm-loja .banner-real-mais:focus-visible{
+ outline:3px solid #fff1c8;outline-offset:3px
+}
+@media(max-width:500px){
+ .banner-real-formulario .banner-real-caixa{padding:14px;gap:10px}
+ .cliente-integrado .banner-real-mais,
+ .akitemm-loja .banner-real-mais{top:8px;right:8px;width:38px;height:38px;font-size:27px}
+}
+
+
+/* Banners variáveis: o + é a última moldura, nunca um botão flutuante. */
+#conteudoResumo .loop03-banners-pista>.loop03-banner-adicionar{
+ position:relative;box-sizing:border-box;flex:0 0 100%;width:100%;
+ aspect-ratio:16/8.5;min-height:300px;max-height:490px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:13px;scroll-snap-align:start;border:2px dashed #d8b36f;
+ border-radius:20px;background:linear-gradient(140deg,#111c32,#29183e);
+ color:#ffe0a0;box-shadow:inset 0 0 0 2px #645077;
+ cursor:pointer;font:700 clamp(.95rem,2vw,1.25rem) system-ui,sans-serif;
+}
+#conteudoResumo .loop03-banners-pista>.loop03-banner-adicionar span{
+ display:grid;place-items:center;width:74px;height:74px;border:2px solid #e7c989;
+ border-radius:50%;font-size:3.2rem;line-height:1;
+ background:linear-gradient(130deg,#72512c,#261c35)
+}
+#conteudoResumo .loop03-banners-pista>.loop03-banner-adicionar[hidden]{
+ display:none!important;
+}
+#conteudoResumo .loop03-banner-item[hidden]{display:none!important}
+#conteudoResumo .loop03-banner-item{position:relative}
+#conteudoResumo .loop03-banner-item .loop03-banner-foto-manual:not([hidden]){
+ position:absolute;inset:0;width:100%;height:100%;z-index:4;
+ object-fit:contain;object-position:center;border-radius:inherit;
+ background:#080e1c;
+}
+#conteudoResumo .loop03-banner-item:has(.loop03-banner-foto-manual:not([hidden])) .loop03-banner-anuncio-conteudo{
+ visibility:hidden;
+}
+body.loop03-modo-operador #conteudoResumo .loop03-banner-item:not(.loop03-banner-adicionar){
+ cursor:pointer;
+}
+#conteudoResumo .loop03-banners-pontos{flex-wrap:wrap}
+.akitemm-loja .akitemm-banner .akitemm-banner-foto-editavel:not([hidden]){
+ display:block;position:absolute;inset:0;width:100%;height:100%;
+ object-fit:contain;object-position:center;background:#0b101a;z-index:1;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-foto-editavel[hidden]{display:none!important}
+.akitemm-loja .akitemm-banner .akitemm-banner-espaco-livre{
+ position:absolute;inset:0;z-index:2;display:flex;align-items:center;
+ justify-content:center;min-height:100%;padding:20px;box-sizing:border-box;
+ background:linear-gradient(130deg,#121c2a,#23142f);
+ color:#f8e4bd;text-align:center;font-weight:750;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-espaco-livre[hidden]{display:none!important}
+.akitemm-loja .akitemm-banner .akitemm-banner-adicionar{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ min-height:120px;max-width:100%;width:min(440px,95%);padding:22px;
+ border:2px dashed #e8ba72;border-radius:18px;
+ background:linear-gradient(145deg,#342741,#161f30);
+ color:#ffe1ab;font:800 clamp(1rem,2vw,1.35rem) system-ui,sans-serif;
+ cursor:pointer;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-rodizio{
+ z-index:5;left:0;right:0;bottom:6px;justify-content:center;
+ pointer-events:none;
+}
+.akitemm-loja .akitemm-banner .akitemm-banner-rodizio button{
+ pointer-events:auto;border-radius:50%;min-width:31px;min-height:31px;
+}
+.akitemm-loja .akitemm-banner #akitemmBannerPontos{
+ display:flex;gap:5px;max-width:70%;overflow-x:auto;scrollbar-width:none;
+ align-items:center;pointer-events:auto;
+}
+.akitemm-loja .akitemm-banner #akitemmBannerPontos button{
+ padding:3px 8px;min-width:29px;min-height:29px;
+ color:#ead5ae;background:#25202d;border:1px solid #967853;
+ font-size:.78rem;font-weight:750;
+}
+.akitemm-loja .akitemm-banner #akitemmBannerPontos button[aria-current="true"]{
+ background:#b68b49;color:#12131d;box-shadow:0 0 10px #dfae5b80;
+}
+@media(max-width:600px){
+ #conteudoResumo .loop03-banners-pista>.loop03-banner-adicionar{
+  min-height:0;max-height:none;aspect-ratio:3/4;border-radius:17px;
+ }
+ #conteudoResumo .loop03-banners-pista>.loop03-banner-adicionar span{
+  width:60px;height:60px;font-size:2.6rem;
+ }
+ .akitemm-loja .akitemm-banner .akitemm-banner-espaco-livre{padding:14px}
+ .akitemm-loja .akitemm-banner .akitemm-banner-adicionar{min-height:100px}
+}
+
+
+/* Grades internas independentes: 1 panorâmica, 2 ou 3 fotografias. */
+.banner-real-formulario .banner-real-arquivo select{
+ width:100%;max-width:100%;min-height:45px;padding:10px 12px;
+ color:#f7e5bf;background:#263442;border:1px solid #8e7855;
+ border-radius:12px;font:650 .92rem system-ui,sans-serif;
+}
+.banner-real-formulario .banner-foto-extra[hidden]{display:none!important}
+#conteudoResumo .loop03-banner-item .banner-mosaico,
+.akitemm-loja .akitemm-banner .banner-mosaico{
+ position:absolute;inset:0;box-sizing:border-box;z-index:5;
+ display:grid;grid-template-columns:repeat(var(--banner-quadros),minmax(0,1fr));
+ align-items:stretch;gap:clamp(3px,.65vw,9px);
+ padding:clamp(4px,1vw,11px);width:100%;height:100%;
+ border-radius:inherit;background:#090e1a;overflow:hidden;
+}
+#conteudoResumo .loop03-banner-item .banner-mosaico[hidden],
+.akitemm-loja .akitemm-banner .banner-mosaico[hidden]{display:none!important}
+#conteudoResumo .banner-mosaico-celula,
+.akitemm-loja .akitemm-banner .banner-mosaico-celula{
+ min-width:0;min-height:0;display:flex;align-items:center;
+ justify-content:center;overflow:hidden;position:relative;
+ border:1px solid #b99055;border-radius:clamp(5px,.7vw,11px);
+ background:linear-gradient(140deg,#1c2442,#231c30);
+ color:#f3d9a9;text-align:center;font-weight:750;
+ font-size:clamp(.72rem,1.5vw,1.05rem);padding:0;
+}
+#conteudoResumo .banner-mosaico-celula:has(> img)::before,
+.akitemm-loja .akitemm-banner .banner-mosaico-celula:has(> img)::before{
+ content:'';position:absolute;inset:-12px;z-index:0;
+ background-image:var(--banner-reflexo);
+ background-position:center;background-size:cover;background-repeat:no-repeat;
+ filter:blur(16px) brightness(.55) saturate(.85);opacity:.68;
+ pointer-events:none;
+}
+#conteudoResumo .banner-mosaico-celula img,
+.akitemm-loja .akitemm-banner .banner-mosaico-celula img{
+ position:relative;z-index:1;display:block;width:100%;height:100%;min-width:0;min-height:0;
+ object-fit:contain;object-position:center;background:transparent;
+}
+#conteudoResumo .banner-mosaico[data-modo="INTEIRA"] img,
+.akitemm-loja .akitemm-banner .banner-mosaico[data-modo="INTEIRA"] img{
+ object-fit:contain;background:transparent;
+}
+#conteudoResumo .loop03-banner-item:has(.banner-mosaico) .loop03-banner-anuncio-conteudo{
+ visibility:hidden;
+}
+.akitemm-loja .akitemm-banner .banner-mosaico{z-index:3;border-radius:12px}
+.akitemm-loja .akitemm-banner .akitemm-banner-rodizio{z-index:7}
+@media(max-width:480px){
+ #conteudoResumo .banner-mosaico-celula,
+ .akitemm-loja .akitemm-banner .banner-mosaico-celula{
+  font-size:.66rem;
+ }
+ .akitemm-loja .akitemm-banner .banner-mosaico{padding:5px;gap:4px}
+}
+
+#conteudoResumo .loop03-banner-item .loop03-banner-foto-manual[data-enquadramento="PREENCHER"]:not([hidden]){object-fit:cover}
+
+
+/* Lixeira dos espaços extras: apenas no modo operador, sem afetar os 4 originais. */
+#conteudoResumo .loop03-banner-item>.loop03-banner-lixeira{
+ position:absolute;top:12px;right:12px;z-index:30;
+ display:grid;place-items:center;width:45px;height:45px;
+ border:1px solid #e3b6a4;border-radius:50%;
+ background:linear-gradient(140deg,#4c1728,#251722);
+ color:#fff4e7;box-shadow:0 3px 12px #0009;
+ font-size:1.3rem;cursor:pointer;
+}
+#conteudoResumo .loop03-banner-item>.loop03-banner-lixeira:hover,
+#conteudoResumo .loop03-banner-item>.loop03-banner-lixeira:focus-visible{
+ background:#713045;outline:2px solid #f2cd83;outline-offset:2px;
+}
+#conteudoResumo .loop03-banner-item>.loop03-banner-lixeira[hidden]{
+ display:none!important;
+}
+.banner-real-formulario .banner-real-acoes>.banner-real-descartar{
+ border:1px solid #c99392;border-radius:12px;
+ color:#ffe9e4;background:#4d192c;font-weight:750;
+ padding:11px 13px;cursor:pointer;
+}
+.banner-real-formulario .banner-real-acoes>.banner-real-descartar[hidden]{
+ display:none!important;
+}
+@media(max-width:600px){
+ #conteudoResumo .loop03-banner-item>.loop03-banner-lixeira{
+  width:42px;height:42px;right:10px;top:10px;
+ }
+}
+
+
+/* Cada imagem conserva seu próprio quadro e sua lixeira (só no operador). */
+.banner-real-formulario .banner-foto-lixeira{
+ width:max-content;max-width:100%;min-height:38px;display:inline-flex;
+ align-items:center;justify-content:center;
+ margin:3px 0 9px;padding:7px 13px;border:1px solid #c89593;
+ border-radius:10px;background:#461a2b;color:#ffe6df;
+ font-size:.86rem;font-weight:700;cursor:pointer;
+}
+.banner-real-formulario .banner-foto-lixeira[hidden]{
+ display:none!important;
+}
+#conteudoResumo .banner-mosaico-celula>.banner-foto-lixeira-quadro,
+.akitemm-loja .akitemm-banner .banner-mosaico-celula>.banner-foto-lixeira-quadro{
+ position:absolute;right:7px;top:7px;z-index:6;
+ width:40px;height:40px;display:grid;place-items:center;
+ border:1px solid #e6c2ab;border-radius:50%;
+ background:#492136ee;color:#fff;font-size:1.15rem;
+ box-shadow:0 2px 9px #0009;cursor:pointer;
+}
+#conteudoResumo .banner-mosaico-celula>.banner-foto-lixeira-quadro:focus-visible,
+.akitemm-loja .akitemm-banner .banner-mosaico-celula>.banner-foto-lixeira-quadro:focus-visible{
+ outline:2px solid #f4c975;outline-offset:2px;
+}
+
+
+/* Edição dentro da foto: sem controles de recorte e arquivos abaixo dos quadros. */
+.banner-real-formulario .banner-editor-arquivo-oculto,
+.banner-real-formulario .banner-editor-modo-oculto,
+.banner-real-formulario .banner-editor-previa-oculta,
+.banner-real-formulario .banner-editor-lixeira-oculta,
+.banner-real-formulario .banner-editor-acoes-excluir-oculto{
+ display:none!important;
+}
+.banner-real-formulario .banner-editor-grade{
+ --colunas:1;
+ display:grid;grid-template-columns:repeat(var(--colunas),minmax(0,1fr));
+ gap:8px;min-width:0;
+}
+.banner-real-formulario .banner-editor-celula{
+ display:flex;position:relative;min-width:0;
+ height:clamp(145px,38vw,210px);
+ overflow:hidden;align-items:center;justify-content:center;
+ border:1px solid #c7a36a;border-radius:13px;
+ background:linear-gradient(135deg,#182239,#272033);
+ color:#fce3ad;cursor:pointer;touch-action:manipulation;
+}
+.banner-real-formulario .banner-editor-celula[hidden],
+.banner-real-formulario .banner-editor-lixeira[hidden]{
+ display:none!important;
+}
+.banner-real-formulario .banner-editor-celula img:not([hidden]){
+ position:absolute;inset:0;display:block;width:100%;height:100%;
+ object-fit:contain;object-position:center;
+}
+.banner-real-formulario .banner-editor-sinal{
+ position:relative;z-index:2;display:grid;place-items:center;
+ width:44px;height:44px;border-radius:50%;
+ border:1px solid #e6c98d;background:#0b1019bf;
+ box-shadow:0 2px 12px #0008;color:#ffe5aa;font-size:1.6rem;
+ pointer-events:none;
+}
+.banner-real-formulario .banner-editor-nome{
+ position:absolute;left:7px;bottom:7px;z-index:2;
+ padding:3px 8px;border-radius:8px;
+ background:#101626c9;font:700 .76rem system-ui,sans-serif;
+ pointer-events:none;
+}
+.banner-real-formulario .banner-editor-lixeira{
+ position:absolute;right:6px;top:6px;z-index:4;
+ display:grid;place-items:center;width:39px;height:39px;padding:0;
+ border:1px solid #e0b1a4;border-radius:50%;
+ background:#4c1d30e8;color:#fff;font-size:1rem;cursor:pointer;
+}
+.banner-real-formulario .banner-editor-celula:focus-visible,
+.banner-real-formulario .banner-editor-lixeira:focus-visible{
+ outline:3px solid #fff1c8;outline-offset:2px;
+}
+.banner-real-formulario .banner-editor-painel{
+ display:grid;place-items:center;position:fixed;inset:0;z-index:30;
+ padding:12px;box-sizing:border-box;overflow-y:auto;
+ background:#080b13e8;
+}
+.banner-real-formulario .banner-editor-painel[hidden]{display:none!important}
+.banner-real-formulario .banner-editor-ajuste{
+ width:min(100%,450px);max-height:calc(100dvh - 32px);
+ overflow-y:auto;box-sizing:border-box;padding:14px;
+ border:1px solid #c6a36d;border-radius:15px;
+ background:#171f2c;box-shadow:0 12px 36px #000c;
+}
+.banner-real-formulario .banner-editor-ajuste header,
+.banner-real-formulario .banner-editor-ajuste footer{
+ display:flex;justify-content:space-between;align-items:center;gap:7px;
+}
+.banner-real-formulario .banner-editor-ajuste header{
+ margin-bottom:10px;color:#f5daa4;
+}
+.banner-real-formulario .banner-editor-ajuste canvas{
+ display:block;max-width:100%;width:100%;height:auto;
+ max-height:48dvh;object-fit:contain;
+ background:#080d14;border:1px solid #92774f;border-radius:9px;
+ touch-action:none;cursor:grab;
+}
+.banner-real-formulario .banner-editor-ajuste canvas:active{cursor:grabbing}
+.banner-real-formulario .banner-editor-ajuste label{
+ display:flex;gap:10px;align-items:center;margin:12px 0;
+ font:700 .85rem system-ui,sans-serif;
+}
+.banner-real-formulario .banner-editor-ajuste input[type=range]{
+ flex:1;min-width:0;accent-color:#d9ae63;
+}
+.banner-real-formulario .banner-editor-ajuste button{
+ min-height:42px;padding:8px 12px;min-width:0;
+ color:#f8e8c9;background:#303b49;
+ border:1px solid #aa9169;border-radius:9px;
+ font:700 .82rem system-ui,sans-serif;cursor:pointer;
+}
+.banner-real-formulario .banner-editor-ajuste footer button{
+ flex:1;min-width:0;
+}
+.banner-real-formulario .banner-editor-ajuste [data-acao=aplicar]{
+ background:#9d702f;color:#fff9e9;
+}
+@media(max-width:450px){
+ .banner-real-formulario .banner-editor-celula{height:clamp(130px,40vw,185px)}
+ .banner-real-formulario .banner-editor-ajuste{padding:10px}
+}
+
+
+/* Apenas LOOP no celular: uma foto inteira de cada vez por banner.
+   Desktop e mosaicos da AKITEMM não são modificados. */
+@media(max-width:600px){
+ #conteudoResumo .loop03-banner-item .banner-mosaico{
+  display:block;grid-template-columns:none;
+  padding:6px;background:#090e1a;
+ }
+ #conteudoResumo .loop03-banner-item .banner-mosaico>.banner-mosaico-celula{
+  position:absolute;inset:6px;min-width:0;min-height:0;
+  opacity:0;pointer-events:none;z-index:1;
+  transition:opacity .6s ease-in-out;
+  border-radius:12px;
+ }
+ #conteudoResumo .loop03-banner-item .banner-mosaico>.banner-mosaico-celula.banner-foto-ativa{
+  opacity:1;pointer-events:auto;z-index:2;
+ }
+ #conteudoResumo .loop03-banner-item .banner-mosaico>.banner-mosaico-celula img{
+  object-fit:contain;object-position:center;background:#090e1a;
+ }
+}
+@media(max-width:600px) and (prefers-reduced-motion:reduce){
+ #conteudoResumo .loop03-banner-item .banner-mosaico>.banner-mosaico-celula{
+  transition:none;
+ }
+}

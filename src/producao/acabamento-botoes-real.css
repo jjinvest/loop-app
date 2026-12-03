@@ -1,0 +1,1282 @@
+/* Ajuste isolado da instancia REAL: restaura botoes arredondados aprovados,
+   sem redesenhar molduras, posicoes, tabuleiro ou cartoes comerciais. */
+body.loop03-logado .cliente-integrado .loop03-sidebar nav.abas :is(button,a),
+body.loop03-logado .cliente-integrado .loop03-corpo .barra-conta a,
+body.loop03-logado .cliente-integrado .loop03-corpo button.primario,
+body.loop03-logado .cliente-integrado .loop03-corpo button.alternar-acesso,
+body.loop03-logado .cliente-integrado .loop03-corpo .loop03-sair,
+body.loop03-logado .cliente-integrado .loop03-corpo #finAbrirHistorico,
+body.loop03-logado .cliente-integrado .loop03-corpo #finSolicitarSaque,
+body.loop03-logado .cliente-integrado .loop03-corpo #maisEquipe,
+body.loop03-logado .cliente-integrado .loop03-corpo #equipeVerLinks,
+body.loop03-logado .cliente-integrado .loop03-corpo #copiarLinkLoja,
+body.loop03-logado .cliente-integrado .loop03-corpo #copiarLinkEscritorio,
+body.loop03-logado .cliente-integrado .loop03-corpo #tabuleiroVerPosicoesIntegrado,
+body.loop03-logado .cliente-integrado .loop03-corpo #formFotoPerfil button,
+body:not(.loop03-logado) #painelCadastro button.primario,
+body:not(.loop03-logado) #painelLogin button.primario,
+body:not(.loop03-logado) #painelRecuperacao button.primario{
+ border-radius:999px!important;
+}
+body.loop03-logado .cliente-integrado #loop03AlterarFotoTopo{
+ border-radius:50%!important;
+}
+body.loop03-logado .cliente-integrado #formFotoPerfil input[type=file]{
+ border-radius:14px;
+}
+
+/* Entrada: garantir que o toque no olhinho chegue ao botao no Android,
+   independentemente de overlays do campo e sem modificar sua moldura. */
+body:not(.loop03-logado) #painelLogin .envoltorio-senha>.alternar-visibilidade{
+ z-index:4;pointer-events:auto;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+}
+
+/* Foto: toque e recorte sempre circulares inclusive em navegadores Android. */
+body.loop03-logado #loop03AlterarFotoTopo{
+ width:clamp(78px,15vw,128px);height:clamp(78px,15vw,128px);
+ aspect-ratio:1/1;min-width:0;min-height:0;flex:0 0 auto;
+ overflow:hidden;border-radius:50%!important;
+ clip-path:circle(50% at 50% 50%);isolation:isolate;
+ display:grid;place-items:center;padding:0;
+}
+body.loop03-logado #loop03AlterarFotoTopo #loop03ImagemFotoTopo{
+ width:100%;height:100%;object-fit:cover;object-position:center;
+ border-radius:50%;display:block;
+}
+body.loop03-logado #loop03AlterarFotoTopo #loop03ImagemFotoTopo[hidden]{
+ display:none!important;
+}
+body.loop03-logado #loop03AlterarFotoTopo:focus-visible{
+ outline:3px solid #f7d68c;outline-offset:4px;
+}
+/* Sino amarelo no mesmo cabecalho, abaixo da foto sem repetir atalhos. */
+body.loop03-logado .cliente-integrado .loop03-acoes-topo{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+}
+body.loop03-logado .cliente-integrado #loop03AlterarFotoTopo{order:1}
+body.loop03-logado .cliente-integrado #loop03Sino{
+ order:2;display:inline-flex;align-items:center;justify-content:center;
+ color:#f6d37e;border:0;background:transparent;padding:3px;
+}
+body.loop03-logado .cliente-integrado #loop03PainelAvisos{order:3}
+@media(max-width:600px){
+ body.loop03-logado #loop03AlterarFotoTopo{width:82px;height:82px;}
+}
+
+/* Navegacao administrativa somente para sessao OPERADOR validada. */
+body.loop03-logado .cliente-integrado #loopAcessoAdminMenu{
+ display:inline-flex;align-items:center;justify-content:center;align-self:stretch;
+ min-height:46px;margin:6px 0;padding:11px 13px;
+ border:1px solid #cba15b;border-radius:999px;
+ background:linear-gradient(110deg,#4d3b25,#252335);
+ color:#fff0c5;font-weight:750;text-decoration:none;text-align:center;
+}
+body.loop03-logado .cliente-integrado #loopAcessoAdminMenu[hidden]{
+ display:none!important;
+}
+
+/* Entrada alternativa aparece somente quando o nick digitado e OPERADOR. */
+body:not(.loop03-logado) #acessoAdminLogin{
+ align-items:center;justify-content:center;
+ min-height:44px;border:1px solid #ad8a52;border-radius:999px;
+ padding:10px 16px;margin:10px 0;
+ color:#f5deaf;background:#211b25;text-decoration:none;font-weight:750;
+}
+body:not(.loop03-logado) #acessoAdminLogin[hidden]{
+ display:none!important;
+}
+
+/* Modo OPERADOR: mesma tela LOOP aprovada, sem exibir dados de cliente. */
+body.loop03-modo-operador #loopOperadorAcoes{
+ display:block;padding:16px 18px;margin-bottom:14px;
+ border:1px solid #b28a53;border-radius:15px;
+ background:linear-gradient(135deg,#292431,#161a20);
+ color:#f4e2bd;
+}
+body.loop03-modo-operador #loopOperadorAcoes strong{
+ color:#ffe0a0;display:block;margin-bottom:8px;
+}
+body.loop03-modo-operador #loopOperadorAcoes a{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin:9px 8px 0 0;padding:10px 14px;
+ border:1px solid #bd995e;border-radius:999px;
+ color:#ffedcb;text-decoration:none;
+}
+body:not(.loop03-modo-operador) #loopOperadorAcoes[hidden],
+body.loop03-modo-operador .loop03-indicadores[hidden]{
+ display:none!important;
+}
+body.loop03-modo-operador #loop03AlterarFotoTopo:disabled{
+ cursor:default;opacity:.85;
+}
+
+
+/* Janela de configuracao do relogio do OPERADOR sobre o Tabuleiro aprovado.
+   Nao altera HTML, botoes nem estilos das telas do cliente. */
+#loopOperadorCatracaDialog{
+ box-sizing:border-box;width:min(92vw,530px);max-height:85dvh;
+ overflow:auto;border:1px solid #c5a15e;border-radius:15px;
+ background:#151921;color:#f5f1e8;padding:20px;
+}
+#loopOperadorCatracaDialog::backdrop{background:#000b}
+#loopOperadorCatracaDialog h2{margin:0 0 15px;color:#dfbf76}
+#loopOperadorCatracaDialog form{display:grid;gap:10px}
+#loopOperadorCatracaDialog label{display:grid;gap:5px;margin:0}
+#loopOperadorCatracaDialog input,
+#loopOperadorCatracaDialog select{
+ box-sizing:border-box;width:100%;background:#282e37;color:white;
+ padding:9px;border:1px solid #777;border-radius:7px;font:inherit;
+}
+#loopOperadorCatracaDialog button{
+ background:#c5a15e;color:#131313;border:0;border-radius:8px;
+ padding:9px;font:inherit;font-weight:bold;
+}
+#loopOperadorCatracaDialog button:disabled{opacity:.6}
+#loopOperadorCatracaDialog .loop-operador-dialog-fechar{
+ display:block;margin-left:auto;margin-bottom:12px;
+}
+#loopOperadorCatracaDialog .mensagem-operador{
+ min-height:20px;color:#f1d69e;white-space:pre-wrap;
+}
+
+
+
+/* Relogio do OPERADOR: resultado e SALVAR sempre acessiveis no celular.
+   Apenas os campos internos rolam; o Tabuleiro original nao e alterado. */
+#loopOperadorCatracaDialog[open]{
+ display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;
+ gap:9px;height:min(90dvh,720px);max-height:90dvh;
+ overflow:hidden;padding:14px 17px;
+}
+#loopOperadorCatracaDialog .loop-operador-dialog-fechar{
+ margin:0 0 0 auto;padding:9px 15px;min-height:44px;
+}
+#loopOperadorCatracaDialog h2{margin:0;font-size:1.12rem;line-height:1.3}
+#loopOperadorCatracaDialog .loop-operador-catraca-resumo{
+ display:block;white-space:pre-line;
+ margin:0;padding:12px 13px;line-height:1.52;
+ border:1px solid #b99354;border-radius:12px;
+ background:#242634;color:#fff0d2;
+ font-weight:650;font-size:clamp(.85rem,3.1vw,1.02rem);
+}
+#loopOperadorCatracaDialog form{
+ min-height:0;overflow-y:auto;overscroll-behavior:contain;
+ align-content:start;gap:9px;padding:2px 5px 10px 0;
+ scrollbar-width:thin;
+}
+#loopOperadorCatracaDialog label{margin:0}
+#loopOperadorCatracaDialog input,
+#loopOperadorCatracaDialog select{min-height:44px}
+#loopOperadorCatracaDialog .loop-operador-catraca-rodape{
+ display:grid;gap:5px;border-top:1px solid #625840;
+ padding:11px 0 0;
+}
+#loopOperadorCatracaDialog .loop-operador-catraca-rodape button{
+ width:100%;min-height:48px;
+}
+#loopOperadorCatracaDialog .loop-operador-catraca-rodape .mensagem-operador{
+ min-height:0;max-height:65px;overflow-y:auto;
+ margin:0;font-size:.85rem;
+}
+@media(max-width:600px){
+ #loopOperadorCatracaDialog[open]{
+  width:calc(100vw - 24px);max-height:92dvh;height:92dvh;
+  padding:11px 13px;gap:8px;
+ }
+ #loopOperadorCatracaDialog .loop-operador-catraca-resumo{
+  padding:9px 11px;
+ }
+}
+
+
+/* Registro da agenda: visivel SOMENTE no tabuleiro do operador. */
+body.loop03-modo-operador #loopOperadorAgendaConfirmada{
+ white-space:pre-line;box-sizing:border-box;
+ margin:12px 0;padding:12px 14px;border:1px solid #bd9a58;
+ border-radius:12px;background:#242634;color:#f8e9c8;
+ font-size:clamp(.86rem,2.9vw,1rem);font-weight:650;line-height:1.5;
+ overflow-wrap:anywhere;
+}
+/* Horario do operador no Android: sem botoes nativos cortados. */
+#loopOperadorCatracaDialog .loop-operador-horario-linha{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;
+ align-items:stretch;
+}
+#loopOperadorCatracaDialog .loop-operador-horario-linha input{
+ min-width:0;
+}
+#loopOperadorCatracaDialog .loop-operador-horario-linha button{
+ min-height:44px;padding:8px 12px;font-size:.86rem;
+}
+#loopOperadorHorarioDialog[open]{
+ box-sizing:border-box;display:grid;grid-template-rows:auto auto auto;
+ gap:20px;width:min(calc(100vw - 28px),410px);max-width:calc(100vw - 28px);
+ max-height:85dvh;padding:20px 15px 16px;border:1px solid #c5a15e;
+ border-radius:15px;background:#151921;color:#fff;
+}
+#loopOperadorHorarioDialog::backdrop{background:#000c}
+#loopOperadorHorarioDialog h2{margin:0;color:#dfbf76;font-size:1.1rem}
+#loopOperadorHorarioDialog .loop-operador-horario-seletores{
+ display:flex;justify-content:center;align-items:center;gap:10px;
+ font-size:1.5rem;
+}
+#loopOperadorHorarioDialog select{
+ width:min(40%,118px);min-height:56px;padding:8px 10px;
+ border-radius:8px;border:1px solid #a98c59;background:#272e39;
+ color:white;font-size:1.35rem;text-align:center;
+}
+#loopOperadorHorarioDialog .loop-operador-horario-acoes{
+ display:flex;align-items:center;justify-content:flex-start;gap:7px;
+ width:100%;min-width:0;
+}
+#loopOperadorHorarioDialog .loop-operador-horario-acoes button{
+ flex:1 1 0;min-width:0;min-height:46px;padding:8px 5px;
+ background:#c5a15e;color:#171717;border:0;border-radius:8px;
+ font-weight:700;font-size:clamp(.78rem,3.4vw,1rem);
+}
+
+/* Acabamento autorizado do cadastro REAL, idêntico nos links base e /escritorio/NICK:
+   manter o LOOP dourado e restaurar somente "3.0" prateado. */
+body:not(.loop03-logado) > .cabecalho .marca.loop03-marca-entrada .loop03-marca-versao{
+ background:none!important;
+ background-image:none!important;
+ -webkit-background-clip:initial!important;
+ background-clip:initial!important;
+ -webkit-text-fill-color:#e1e8f3!important;
+ color:#e1e8f3!important;
+ text-shadow:0 1px 0 #fff7,0 2px 3px #27313e!important;
+ -webkit-text-stroke:.25px #f2f6fe;
+}
+/* Dar a orientacao de cadastro a mesma leitura clara dos textos principais. */
+body:not(.loop03-logado) #painelCadastro > p.subtexto{
+ color:#eee9e1!important;
+ opacity:1!important;
+}
+/* Checkbox de aceite legível e arredondado, sem deslocar o texto no Android. */
+body:not(.loop03-logado) #formCadastro .aceite-documentos-cadastro{
+ display:flex;align-items:flex-start;gap:12px;
+ color:#f3e9d7;line-height:1.48;font-weight:650;
+ margin:13px 0 18px;cursor:pointer;
+}
+body:not(.loop03-logado) #formCadastro #cadastroTermos{
+ flex:0 0 25px;width:25px;height:25px;min-width:25px;
+ padding:0;margin:2px 0 0;cursor:pointer;
+ border:2px solid #cbaa6c;border-radius:7px;
+ background-color:#282723;accent-color:#d2ac5f;
+}
+body:not(.loop03-logado) #formCadastro #cadastroTermos:focus-visible{
+ outline:2px solid #fff1be;outline-offset:3px;
+}
+
+
+/* Minhas Posicoes: o modelo aprovado define 3 colunas, mas precisa
+   declarar display:grid. Escopo exclusivo ao painel; sem alterar molduras,
+   cores, dimensoes ou os controles de posicoes ja aprovados. */
+.cliente-integrado #conteudoPosicoes .loop03-grade-posicoes{
+ display:grid;
+}
+
+/* OPERADOR: seletor nativo de arquivo fora da aba Minha Conta bloqueada.
+   Invisivel sem display:none, para funcionar no Android e no PC. */
+body.loop03-modo-operador > #arquivoFotoPerfil{
+ position:fixed!important;top:0!important;left:0!important;
+ width:1px!important;height:1px!important;min-width:0!important;
+ opacity:0!important;overflow:hidden!important;
+ clip-path:inset(50%)!important;pointer-events:none!important;
+ margin:0!important;padding:0!important;border:0!important;
+}
+
+
+/* MINHAS POSICOES - restaurar CPF e termos nos dez cartões SEM alterar
+   tamanho e composição 3x por fileira quando os controles estão fechados.
+   O painel aberto ocupa toda a fileira para permitir ler os termos e digitar. */
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos{
+ margin-top:auto;width:100%;min-width:0;font-size:.73rem;
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos>summary{
+ list-style:none;cursor:pointer;text-align:center;line-height:1.2;
+ padding:6px 2px;border:1px solid #a68657;border-radius:8px;
+ background:linear-gradient(110deg,#2a2244,#171b2d);color:#f5d58d;
+ font-weight:800;white-space:normal;overflow-wrap:anywhere;
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos>summary::-webkit-details-marker{display:none}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos>summary:focus-visible{
+ outline:2px solid #f4db9a;outline-offset:3px
+}
+.cliente-integrado #conteudoPosicoes .loop03-unidade-posicao:has(.loop03-controles-cpf-termos[open]){
+ grid-column:1/-1
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form,
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos .loop03-aceite-posicao{
+ display:grid;gap:9px;margin-top:10px;min-width:0
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form>label{
+ display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:700
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form input[name=cpf],
+.cliente-integrado #conteudoPosicoes .loop03-aceite-posicao input[name=cpf]{
+ width:100%;min-width:0;box-sizing:border-box;min-height:42px;
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form>label:has(input[type=checkbox]){
+ flex-direction:row;align-items:flex-start
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form input[type=checkbox]{
+ width:19px;height:19px;flex:none;margin:0
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form button,
+.cliente-integrado #conteudoPosicoes .loop03-aceite-posicao button{
+ min-height:43px;white-space:normal
+}
+.cliente-integrado #conteudoPosicoes .loop03-documento-posicao>summary{
+ cursor:pointer;color:#f1ce86;padding:7px 0;font-weight:750
+}
+.cliente-integrado #conteudoPosicoes .loop03-documento-posicao>p,
+.cliente-integrado #conteudoPosicoes .loop03-aceite-posicao details>p{
+ max-height:180px;overflow:auto;white-space:pre-wrap;
+ overflow-wrap:anywhere;font-size:.82rem;line-height:1.45
+}
+.cliente-integrado #conteudoPosicoes .loop03-cpf-termos-estado{
+ color:#e8cf98;line-height:1.4
+}
+
+
+/* Meus Pedidos: acabamento local, sem interferencia nas outras telas. */
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-cabecalho{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-cabecalho h2{
+ margin:0 0 5px;color:#f5d48f
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-cabecalho .subtexto{
+ margin:0;color:#bfc6c5;font-size:.88rem;line-height:1.4
+}
+.cliente-integrado #conteudoMeusPedidos #atualizarPedidos{
+ flex:none;width:auto;min-height:42px;padding:9px 15px;
+ border:1px solid #a88e62;border-radius:12px;
+ background:linear-gradient(135deg,#342c43,#1c2731);
+ color:#f5dbac;font-weight:750
+}
+.cliente-integrado #conteudoMeusPedidos #atualizarPedidos:disabled{opacity:.6;cursor:wait}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-resumo{
+ display:inline-flex;max-width:100%;margin:6px 0 16px;
+ padding:8px 12px;border-radius:999px;background:#161e28;
+ border:1px solid #655d56;color:#eee0bc;font-size:.81rem;font-weight:750
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-lista-pedidos{
+ display:grid;gap:12px;min-width:0
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-estado{
+ padding:22px 18px;border:1px solid #79654d;
+ border-radius:16px;background:linear-gradient(140deg,#21212b,#111b20);
+ color:#ece7de;min-width:0
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-estado strong{
+ display:block;font-size:1.03rem;color:#f3d39d
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-estado p{
+ margin:9px 0 0;font-size:.88rem;line-height:1.5;color:#c9c8d2
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-cartao{
+ min-width:0;margin:0;padding:15px;
+ border:1px solid #9c8056;border-radius:16px;
+ background:linear-gradient(140deg,#211e31,#101a21);color:#f0ece8
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-cabecalho{
+ display:flex;align-items:flex-start;justify-content:space-between;
+ flex-wrap:wrap;gap:9px
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-cabecalho h3{
+ margin:0;min-width:0;overflow-wrap:anywhere;
+ font-size:.97rem;line-height:1.38;color:#ffe1a2
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-status{
+ flex:none;display:inline-block;max-width:100%;
+ padding:6px 9px;border-radius:999px;font-size:.73rem;
+ font-weight:800;line-height:1.3;white-space:normal
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-pendente{
+ background:#343020;color:#ffe6a3;border:1px solid #af8a4f
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-aprovado{
+ background:#203b31;color:#bff7ce;border:1px solid #4d9366
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-cancelado{
+ background:#40272d;color:#ffd0cb;border:1px solid #a76e6e
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-neutro{
+ background:#2d3441;color:#e0e7f0;border:1px solid #626d7e
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-informacoes{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;margin-top:12px
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-informacoes strong{
+ font-size:1.06rem;color:#f7e8c6
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-informacoes small{
+ color:#bac6c4;font-size:.78rem
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-remessas{
+ margin-top:13px;padding-top:12px;border-top:1px solid #72644c
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-remessas summary{
+ cursor:pointer;color:#e7ca8e;font-size:.84rem;font-weight:750
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-remessas ul{
+ display:grid;gap:8px;padding:11px 0 0;margin:0;list-style:none
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-remessas li{
+ display:flex;align-items:start;justify-content:space-between;
+ gap:8px;flex-wrap:wrap;padding:9px;
+ border-radius:9px;background:#151d26;font-size:.79rem
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-remessas li strong{overflow-wrap:anywhere}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedido-remessas li span{color:#c5d4d1}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-paginacao{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;gap:10px;margin:15px 0
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-paginacao button{
+ width:auto;min-width:0;min-height:39px;margin:0;padding:8px 12px;
+ border-radius:10px;border:1px solid #9b825c;
+ background:#202331;color:#edd9b4;font-size:.81rem
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-paginacao button:disabled{
+ opacity:.48;cursor:not-allowed
+}
+.cliente-integrado #conteudoMeusPedidos #pedidosPaginacao{
+ min-width:0;text-align:center;overflow-wrap:anywhere;
+ color:#bdc9ca;font-size:.73rem;line-height:1.4
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-atalhos{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;margin-top:16px
+}
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-atalhos a,
+.cliente-integrado #conteudoMeusPedidos .loop03-pedidos-atalhos button{
+ display:flex;align-items:center;justify-content:center;
+ min-width:0;width:100%;min-height:44px;margin:0;padding:10px;
+ border:1px solid #a38a5e;border-radius:12px;
+ background:linear-gradient(125deg,#272237,#1a2930);
+ color:#f6ddb0;text-decoration:none;text-align:center;
+ font-size:.83rem;font-weight:800
+}
+@media(max-width:490px){
+ .cliente-integrado #conteudoMeusPedidos .loop03-pedidos-cabecalho{gap:8px}
+ .cliente-integrado #conteudoMeusPedidos #atualizarPedidos{padding:9px 10px}
+ .cliente-integrado #conteudoMeusPedidos .loop03-pedidos-paginacao{gap:5px}
+ .cliente-integrado #conteudoMeusPedidos .loop03-pedidos-paginacao button{
+  padding:8px 9px;font-size:.76rem
+ }
+}
+
+
+/* Luzes vinculadas ao agendamento real, somente no painel do operador.
+   Nao interfere na aparencia do tabuleiro do cliente. */
+body.loop03-modo-operador .cliente-integrado #conteudoTabuleiro
+ .loop03-marcadores-motor .loop03-relogio-luz-atual{
+ animation:loop03-relogio-luz-ativa 1.6s ease-in-out infinite;
+ opacity:1;
+}
+@keyframes loop03-relogio-luz-ativa{
+ 0%,100%{box-shadow:0 0 8px #dbaef4;filter:brightness(1)}
+ 50%{box-shadow:0 0 19px 4px #eec7ff;filter:brightness(1.55)}
+}
+@media(prefers-reduced-motion:reduce){
+ body.loop03-modo-operador .cliente-integrado #conteudoTabuleiro
+  .loop03-marcadores-motor .loop03-relogio-luz-atual{
+  animation:none;box-shadow:0 0 14px #dbaef4;
+ }
+}
+
+/* Minha Conta: acabamento localizado; preserva o visual LOOP aprovado. */
+body.loop03-logado .cliente-integrado #conteudoConta{
+ --conta-borda:#8e7752;
+ --conta-fundo:linear-gradient(135deg,#20202e 0%,#111e26 100%);
+}
+body.loop03-logado .cliente-integrado #conteudoConta>h2{
+ margin:0 0 15px;font-size:clamp(21px,4.5vw,28px);color:#f2d294
+}
+body.loop03-logado .cliente-integrado #conteudoConta .loop03-resumo-perfil{
+ min-width:0;margin:0 0 16px;padding:14px;
+ border:1px solid var(--conta-borda);border-radius:18px;
+ background:var(--conta-fundo);
+}
+body.loop03-logado .cliente-integrado #perfilCliente{
+ margin:0;min-width:0;display:grid;gap:11px;font-size:.94rem;line-height:1.35;
+}
+body.loop03-logado .cliente-integrado #perfilCliente .loop03-perfil-linha{
+ display:grid;grid-template-columns:minmax(70px,105px) minmax(0,1fr);
+ gap:6px 12px;align-items:start;min-width:0;
+}
+body.loop03-logado .cliente-integrado #perfilCliente .loop03-perfil-rotulo{
+ color:#d2b781;font-size:.84rem;font-weight:700
+}
+body.loop03-logado .cliente-integrado #perfilCliente .loop03-perfil-valor{
+ color:#f7f4e9;min-width:0;overflow-wrap:anywhere
+}
+body.loop03-logado .cliente-integrado #conteudoConta #formFotoPerfil{
+ min-width:0;padding:16px;margin:0 0 16px;border:1px solid #7a6d55;
+ border-radius:18px;background:linear-gradient(115deg,#17242b,#242033);
+ display:flex;flex-direction:column;align-items:flex-start;gap:10px
+}
+body.loop03-logado .cliente-integrado #conteudoConta #formFotoPerfil h3{
+ margin:0;font-size:1.12rem;color:#f5dfac
+}
+body.loop03-logado .cliente-integrado #conteudoConta #formFotoPerfil .subtexto{
+ margin:0;font-size:.82rem;color:#bfcad0;line-height:1.45
+}
+body.loop03-logado .cliente-integrado #conteudoConta #formFotoPerfil .loop03-escolher-foto{
+ display:inline-flex;justify-content:center;align-items:center;min-height:44px;
+ box-sizing:border-box;padding:9px 17px;border:1px solid #c8a76a;border-radius:999px;
+ color:#ffe6a9;font-weight:700;background:#2b333b;cursor:pointer
+}
+body.loop03-logado .cliente-integrado #conteudoConta #arquivoFotoPerfil{
+ position:absolute!important;width:1px!important;height:1px!important;
+ padding:0!important;margin:0!important;border:0!important;
+ opacity:0!important;overflow:hidden!important;clip-path:inset(50%)!important
+}
+body.loop03-logado .cliente-integrado #conteudoConta #arquivoFotoPerfil:focus-visible+
+ #avisoFotoPerfil{outline:2px solid #f4d49c;outline-offset:2px}
+body.loop03-logado .cliente-integrado #conteudoConta #formFotoPerfil button[type=submit]{
+ min-height:44px;padding:10px 18px;border:1px solid #bca166;
+ background:linear-gradient(115deg,#37402f,#202a2c);
+ color:#fff3d6;font-weight:750
+}
+body.loop03-logado .cliente-integrado #conteudoConta #statusFotoPerfil{
+ font-size:.85rem;line-height:1.45;min-height:0;margin:0;color:#e6d8b7
+}
+body.loop03-logado .cliente-integrado #conteudoConta #painelVerificarEmail{
+ display:flex;flex-direction:column;gap:12px;
+ padding:18px;border-radius:19px;background:var(--conta-fundo);
+ border:1px solid #ad8b58;
+}
+body.loop03-logado .cliente-integrado #conteudoConta #painelVerificarEmail[hidden]{
+ display:none!important
+}
+body.loop03-logado .cliente-integrado #conteudoConta #painelVerificarEmail h2{
+ margin:0;color:#f4d18b;font-size:clamp(19px,4.8vw,25px)
+}
+body.loop03-logado .cliente-integrado #conteudoConta #painelVerificarEmail .subtexto{
+ margin:0;color:#c2cbd1;font-size:.85rem;line-height:1.5
+}
+body.loop03-logado .cliente-integrado #conteudoConta .loop03-email-acoes{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px
+}
+body.loop03-logado .cliente-integrado #conteudoConta #solicitarCodigoEmail,
+body.loop03-logado .cliente-integrado #conteudoConta #formConfirmarEmail button{
+ border-radius:999px!important;min-height:46px;padding:11px 19px;
+ font-weight:750
+}
+body.loop03-logado .cliente-integrado #conteudoConta #solicitarCodigoEmail:disabled{
+ opacity:.65;cursor:not-allowed
+}
+body.loop03-logado .cliente-integrado #conteudoConta #contadorReenvioEmail{
+ padding:7px 11px;border:1px solid #85765b;border-radius:12px;
+ font-size:.85rem;color:#f2d9a5;white-space:nowrap
+}
+body.loop03-logado .cliente-integrado #conteudoConta #estadoEmailCodigo{
+ font-size:.87rem;color:#f3dfb6;margin:0;line-height:1.4
+}
+body.loop03-logado .cliente-integrado #conteudoConta #formConfirmarEmail{
+ display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0
+}
+body.loop03-logado .cliente-integrado #conteudoConta #formConfirmarEmail label{
+ font-weight:750;color:#e5d7ba;font-size:.9rem
+}
+body.loop03-logado .cliente-integrado #conteudoConta #codigoEmail{
+ width:100%;box-sizing:border-box;min-height:54px;
+ border:1px solid #a18b68;border-radius:13px;padding:11px 13px;
+ background:#20272d;color:#fff;letter-spacing:.26em;
+ font-size:1.32rem;font-weight:650;text-align:center;
+}
+body.loop03-logado .cliente-integrado #conteudoConta #codigoEmail:focus-visible{
+ outline:2px solid #f4d69f;outline-offset:2px
+}
+body.loop03-logado .cliente-integrado #conteudoConta #ajustarGrafiaNick,
+body.loop03-logado .cliente-integrado #conteudoConta #formTrocarSenha{
+ min-width:0;
+}
+body.loop03-logado .cliente-integrado #conteudoConta input:not([type=checkbox]):not([type=file]){
+ box-sizing:border-box;max-width:100%;border-radius:13px
+}
+body.loop03-logado .cliente-integrado #conteudoConta #ajustarGrafiaNick{
+ padding:15px;margin:16px 0;border:1px solid #655f62;
+ border-radius:18px;background:linear-gradient(135deg,#22202e,#151e26)
+}
+body.loop03-logado .cliente-integrado #conteudoConta #ajustarGrafiaNick h3{
+ color:#f0d294;margin:0 0 12px
+}
+@media(max-width:520px){
+ body.loop03-logado .cliente-integrado #perfilCliente .loop03-perfil-linha{
+  grid-template-columns:minmax(0,1fr);gap:3px
+ }
+ body.loop03-logado .cliente-integrado #conteudoConta #painelVerificarEmail{
+  padding:14px
+ }
+}
+
+/* O seletor do Android permanece clicável quando o usuário toca na foto
+   no topo, mesmo se o painel Minha Conta estiver recolhido. */
+body.loop03-logado > #arquivoFotoPerfil{
+ position:fixed!important;top:0!important;left:0!important;
+ width:1px!important;height:1px!important;opacity:0!important;
+ clip-path:inset(50%)!important;pointer-events:none!important;
+ min-width:0!important;padding:0!important;margin:0!important
+}
+
+
+/* Escritório do Operador 2026-11-22 — botões na posição aprovada.
+   CSS externo obrigatório: CSP do serviço real permite somente style-src 'self'. */
+#loopOperadorMais{display:none!important}
+#loopOperadorAtalhos[hidden],#loopVoltarOperador[hidden]{display:none!important}
+#loopOperadorAtalhos,#loopVoltarOperador{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;margin:7px 0 14px;width:100%;min-width:0;
+}
+#loopOperadorAtalhos #loopAcessoAdminMenu{grid-column:1/-1}
+#loopOperadorAtalhos a[aria-current="page"],
+#loopVoltarOperador a[aria-current="page"]{
+ border-color:#e9c67f;background:linear-gradient(135deg,#655132,#27222e);
+ color:#fff5d9;
+}
+#loopOperadorAtalhos a,#loopVoltarOperador a{
+ display:flex;width:100%;box-sizing:border-box;min-height:48px;
+ align-items:center;justify-content:center;border-radius:999px;
+ border:1px solid #b49562;
+ background:linear-gradient(135deg,#2f3038,#151823 72%,#37303a);
+ color:#f2d69d;text-decoration:none;font-weight:750;text-align:center;
+ padding:10px 14px;
+ box-shadow:inset 0 1px 0 #ffffff22,0 3px 9px #0006;
+}
+#loopOperadorAtalhos a:focus-visible,#loopVoltarOperador a:focus-visible{
+ outline:2px solid #f4ce81;outline-offset:2px;
+}
+body.loop03-modo-operador #conteudoPosicoes>:not(.loop03-admin-section),
+body.loop03-modo-operador #conteudoEquipe>:not(.loop03-admin-section),
+body.loop03-modo-operador #conteudoFinanceiro>:not(.loop03-admin-section),
+body.loop03-modo-operador #conteudoMeusPedidos>:not(.loop03-admin-section),
+body.loop03-modo-operador #conteudoLinks>:not(.loop03-admin-section),
+body.loop03-modo-operador #conteudoConta>:not(.loop03-admin-section){
+ display:none!important;
+}
+body.loop03-modo-operador .loop03-admin-section{
+ display:grid;gap:12px;min-width:0;
+}
+body.loop03-modo-operador .loop03-admin-section .loop03-admin-campos{
+ display:grid;gap:8px;
+}
+body.loop03-modo-operador .loop03-admin-section .loop03-admin-acoes{
+ display:flex;flex-wrap:wrap;gap:9px;
+}
+body.loop03-modo-operador .loop03-admin-section .loop03-admin-acoes a,
+body.loop03-modo-operador .loop03-admin-section .loop03-admin-acoes button{
+ border-radius:14px;min-height:42px;padding:10px 14px;
+ border:1px solid #af9156;background:#222535;color:#f0d59f;text-decoration:none;
+}
+body.loop03-modo-operador .loop03-admin-section .loop03-admin-dado{
+ border:1px solid #967b51;border-radius:14px;
+ background:#171a27;padding:12px;white-space:pre-line;line-height:1.5;
+}
+
+/* Bloco de teste do OPERADOR: acabamento responsivo restrito ao painel
+   novo; nao altera nenhuma moldura ou botoes da visao do cliente. */
+body.loop03-modo-operador #adminTesteModulos{
+ display:grid;gap:12px;min-width:0;max-width:100%;padding-top:14px;
+ border-top:1px solid #786344;
+}
+body.loop03-modo-operador #adminTesteModulos .loop03-admin-acoes{
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;
+}
+body.loop03-modo-operador #adminTesteModulos input{
+ min-width:0;max-width:100%;box-sizing:border-box;
+ border-radius:11px;
+}
+body.loop03-modo-operador #adminTesteModulos .loop03-admin-dado p{
+ margin:5px 0;overflow-wrap:anywhere;
+}
+@media(max-width:480px){
+ body.loop03-modo-operador #adminTesteModulos .loop03-admin-acoes button{
+  flex:1 1 100%;min-width:0;
+ }
+ body.loop03-modo-operador #adminTesteModulos .loop03-admin-acoes input{
+  flex:1 1 100%;
+ }
+}
+
+/* Placar universal do CLIENTE: presente em todas as abas do mesmo escritório.
+   Só posicionamento; as fontes são motor e relógio autenticados do servidor. */
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-indicadores .loop03-indicador{
+ min-width:0;box-sizing:border-box;overflow:hidden;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado{
+ display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:flex-start;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado>small{
+ width:100%;text-align:center;align-self:center;overflow-wrap:normal;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado>strong{
+ margin:auto 0;text-align:center;width:100%;font-variant-numeric:tabular-nums;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado>span{
+ display:block;margin-top:auto;align-self:stretch;width:100%;text-align:center;
+ font-size:clamp(.55rem,1.7vw,.73rem);line-height:1.2;
+}
+body.loop03-logado .cliente-integrado .loop03-placar-hora{
+ gap:0!important;display:flex;flex-direction:column;justify-content:stretch;align-items:stretch;
+}
+body.loop03-logado .cliente-integrado .loop03-placar-metade{
+ display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;gap:2px;min-width:0;
+}
+body.loop03-logado .cliente-integrado .loop03-placar-metade+ .loop03-placar-metade{
+ border-top:1px solid #a98755;padding-top:5px;margin-top:5px;
+}
+body.loop03-logado .cliente-integrado .loop03-placar-metade small{
+ font-size:clamp(.56rem,1.6vw,.72rem);line-height:1.15;letter-spacing:0;
+}
+body.loop03-logado .cliente-integrado .loop03-placar-metade strong{
+ font-size:clamp(1.06rem,3.5vw,1.55rem);font-variant-numeric:tabular-nums;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-placar-posicao{
+ display:flex;flex-direction:column;align-items:center;text-align:center;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-placar-posicao>small{
+ width:100%;font-size:clamp(.56rem,1.6vw,.71rem);line-height:1.16;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-placar-posicao>strong{
+ margin:auto 0 2px;width:100%;font-size:clamp(.84rem,2.5vw,1.35rem);
+ overflow-wrap:anywhere;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03StatusPosicao{
+ margin:0 0 auto;display:block;white-space:pre-line;overflow-wrap:anywhere;
+ text-align:center;width:100%;font-size:clamp(.55rem,1.5vw,.71rem);line-height:1.28;
+}
+/* Somente o quadro central do operador replica integralmente o cliente.
+   Os quadros laterais e suas regras operacionais permanecem intocados. */
+body.loop03-modo-operador .cliente-integrado .loop03-placar-hora{
+ min-width:0;box-sizing:border-box;overflow:hidden;
+}
+@media(max-width:600px){
+ body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-indicadores{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;
+ }
+ body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-indicadores .loop03-indicador{
+  min-height:120px!important;padding:8px 5px!important;
+ }
+}
+@media(max-width:350px){
+ body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-indicadores{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;
+ }
+ body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado .loop03-indicadores .loop03-indicador{
+  min-height:125px!important;padding:6px 3px!important;
+ }
+}
+
+/* Cofres somente no rodapé do Tabuleiro do OPERADOR.
+   Central maior e lateral menor, respeitando mobile, sem tocar no motor. */
+#loop03CofresOperador[hidden]{display:none!important}
+body.loop03-modo-operador .cliente-integrado #conteudoPosicoes .loop03-admin-section .loop03-cofres-rodape{
+ display:block;box-sizing:border-box;width:100%;min-width:0;
+ margin:18px 0 3px;padding:14px 9px 11px;border-radius:23px;
+ border:1px solid #96784f;
+ background:linear-gradient(160deg,#141e2c,#0a121d 75%,#1c1b2c);
+ box-shadow:inset 0 1px #f7d89126,0 5px 18px #0007;
+}
+#loop03CofresOperador .loop03-cofres-cabecalho{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+ margin:0 3px 12px;color:#eccd8a;
+}
+#loop03CofresOperador .loop03-cofres-cabecalho strong{
+ font-size:clamp(.75rem,2.4vw,1rem);letter-spacing:.07em;
+}
+#loop03CofresAtualizar{
+ border:1px solid #baa06d;border-radius:16px;background:#252736;
+ color:#ead1a2;padding:5px 11px;min-height:32px;cursor:pointer;
+ font-size:clamp(.65rem,1.9vw,.8rem);
+}
+#loop03CofresAtualizar:disabled{opacity:.55}
+#loop03CofresOperador .loop03-cofres-tres{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr) minmax(0,1fr);
+ gap:clamp(5px,1.8vw,11px);align-items:end;width:100%;min-width:0;
+}
+#loop03CofresOperador .loop03-cofre{
+ min-width:0;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;box-sizing:border-box;
+ padding:11px 4px 12px;border-radius:17px;
+ border:1px solid #80643c;
+ background:linear-gradient(150deg,#232a35,#101724 68%,#282331);
+ text-align:center;gap:6px;color:#f4dfb0;overflow:hidden;
+ min-height:116px;
+}
+#loop03CofresOperador .loop03-cofre-centro{
+ min-height:138px;border:2px solid #caa457;
+ background:radial-gradient(circle at 50% 12%,#1c4036,#1b2930 50%,#151b29);
+ box-shadow:0 0 17px #c8a45735,inset 0 1px #fde29a77;
+}
+#loop03CofresOperador .loop03-cofre-nome{
+ font-size:clamp(.56rem,1.8vw,.85rem);line-height:1.16;
+ letter-spacing:.02em;overflow-wrap:anywhere;
+}
+#loop03CofresOperador .loop03-cofre-centro .loop03-cofre-nome{
+ font-size:clamp(.65rem,2.05vw,.93rem);color:#fff2c1;
+}
+#loop03CofresOperador .loop03-cofre-valor{
+ font-weight:800;font-variant-numeric:tabular-nums;
+ font-size:clamp(.75rem,2.3vw,1.08rem);color:#fff;overflow-wrap:anywhere;
+}
+#loop03CofresOperador .loop03-cofre-estado{
+ color:#e0cfae;font-size:clamp(.52rem,1.45vw,.71rem);
+ line-height:1.15;overflow-wrap:anywhere;
+}
+#loop03CofresOperador .loop03-cofres-estado-geral{
+ margin:10px 4px 0;color:#cfb88e;text-align:center;
+ font-size:clamp(.68rem,2vw,.8rem);line-height:1.35;
+}
+@media(max-width:390px){
+ #loop03CofresOperador .loop03-cofres-tres{gap:4px}
+ #loop03CofresOperador .loop03-cofre{padding:7px 2px 9px;gap:5px}
+ #loop03CofresOperador .loop03-cofres-cabecalho{margin-bottom:9px}
+}
+
+/* Total de cadastros pelo link, incluindo ainda não confirmados,
+   ocupa toda a largura abaixo dos três indicadores. */
+.cliente-integrado #conteudoEquipe #equipeResumo{
+ display:block;box-sizing:border-box;width:100%;max-width:100%;
+ min-width:0;min-height:38px;margin:8px 0 12px;
+ padding:7px 11px;border-bottom:1px solid #c3b7ca55;
+ border-radius:8px;background:#f7f4fa0d;color:#f0ebf5;
+ font-size:clamp(.82rem,2.5vw,1rem);font-weight:700;
+ line-height:1.45;text-align:left;overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums;
+}
+
+
+/* Operador > Minhas Posições: filas e progresso em cartões independentes.
+   Responde ao celular sem alterar o tabuleiro, o cliente ou os três placares. */
+/* Restaurar as duas colunas da foto aprovada mesmo em celular estreito.
+   Somente esta aba de operador; cartões e adições mantidos. */
+body.loop03-modo-operador #conteudoPosicoes #adminResumoPosicoes.loop03-resumo-duplo,
+body.loop03-modo-operador #conteudoPosicoes #adminResumoComercial.loop03-resumo-comercial{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ min-width:0;max-width:100%;align-items:stretch;
+}
+body.loop03-modo-operador #conteudoPosicoes #adminResumoPosicoes .loop03-resumo-quadro,
+body.loop03-modo-operador #conteudoPosicoes #adminResumoComercial .loop03-resumo-contador{
+ min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-origem-relogio{
+ display:block;align-self:center;text-align:center;color:#e4ddc4;
+ font-size:clamp(.55rem,1.7vw,.72rem);line-height:1.2;
+ letter-spacing:.025em;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminResumoPosicoes.loop03-resumo-duplo{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:clamp(9px,2.3vw,17px);min-width:0;white-space:normal;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-quadro{
+ display:flex;flex-direction:column;gap:11px;min-width:0;
+ padding:clamp(12px,2.6vw,20px);border:1px solid #b79a61;
+ border-radius:22px;background:linear-gradient(160deg,#1d1d31,#121a20);
+ box-shadow:inset 0 1px 0 #ffffff1b,0 8px 18px #0005;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-tabuleiro{
+ border-color:#9c83b1;
+ background:linear-gradient(160deg,#211a35,#151b25);
+}
+body.loop03-modo-operador #adminResumoPosicoes h3{
+ margin:0 0 3px;color:#f3d28f;text-align:center;
+ font-size:clamp(.84rem,2.7vw,1.07rem);
+ line-height:1.25;letter-spacing:.06em;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-indicador{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-width:0;min-height:78px;padding:11px 7px;gap:5px;
+ border:1px solid #ad92536b;border-radius:15px;
+ background:linear-gradient(155deg,#131722cc,#29253885);
+ text-align:center;box-sizing:border-box;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-tabuleiro .loop03-resumo-indicador{
+ border-color:#987db65e;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-indicador span{
+ color:#e9d0a3;font-weight:650;line-height:1.24;
+ font-size:clamp(.72rem,2.1vw,.89rem);overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-indicador strong{
+ color:#f8f8ff;font-size:clamp(1.38rem,4.5vw,2rem);
+ line-height:1.1;font-variant-numeric:tabular-nums;
+}
+@media(max-width:340px){
+ body.loop03-modo-operador #adminResumoPosicoes.loop03-resumo-duplo{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+
+
+/* Operador: contadores comerciais independentes sob as ações de posições.
+   Não mexe nas duas molduras de fila e tabuleiro nem na visão do cliente. */
+body.loop03-modo-operador #adminResumoComercial.loop03-resumo-comercial{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:clamp(9px,2.3vw,17px);min-width:0;margin:13px 0 5px;
+ white-space:normal;
+}
+body.loop03-modo-operador #adminResumoComercial .loop03-resumo-contador{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:12px;min-width:0;min-height:115px;
+ padding:clamp(12px,2.6vw,20px);
+ border:1px solid #b79a61;border-radius:20px;
+ background:linear-gradient(160deg,#1d1d31,#121a20);
+ box-shadow:inset 0 1px 0 #ffffff1b,0 8px 18px #0005;
+ text-align:center;box-sizing:border-box;
+}
+body.loop03-modo-operador #adminResumoComercial .loop03-resumo-contador h3{
+ font-size:clamp(.78rem,2.5vw,1.03rem);line-height:1.3;
+ letter-spacing:.045em;color:#f3d28f;margin:0;
+ overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminResumoComercial .loop03-comercial-numero{
+ color:#f8f8ff;font-size:clamp(1.5rem,4.4vw,2.2rem);
+ font-variant-numeric:tabular-nums;line-height:1.2;
+}
+body.loop03-modo-operador #adminComprasCliente.loop03-admin-compras{
+ min-width:0;margin:14px 0;padding:clamp(11px,2.4vw,17px);
+ border:1px solid #b79a6180;border-radius:17px;
+ background:linear-gradient(165deg,#211b2f,#101b23);
+ color:#f8f2e8;
+}
+body.loop03-modo-operador #adminComprasCliente[hidden]{display:none!important}
+body.loop03-modo-operador #adminComprasCliente h3{
+ color:#f3d28f;margin:0 0 10px;font-size:1.03rem;
+}
+body.loop03-modo-operador #adminComprasClienteLista{
+ display:grid;gap:8px;min-width:0;
+}
+body.loop03-modo-operador #adminComprasCliente .loop03-compra-item{
+ display:flex;flex-direction:column;gap:4px;
+ min-width:0;padding:10px 12px;border:1px solid #b79a6155;
+ border-radius:12px;background:#ffffff08;
+ overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminComprasCliente .loop03-compra-item strong{
+ color:#f7e1b6;font-size:.91rem;
+}
+body.loop03-modo-operador #adminComprasCliente .loop03-compra-item span{
+ color:#e6e8ee;font-size:.81rem;line-height:1.4;
+}
+body.loop03-modo-operador #adminComprasCliente .loop03-compras-aviso,
+body.loop03-modo-operador #adminComprasCliente .loop03-compras-total{
+ margin:3px 0 7px;font-size:.88rem;line-height:1.4;
+}
+body.loop03-modo-operador #adminMaisComprasCliente{
+ margin-top:10px;min-height:39px;padding:8px 13px;
+ border:1px solid #d5b67c;border-radius:10px;
+ background:#272b40;color:#f6e6c2;cursor:pointer;
+}
+@media(max-width:340px){
+ body.loop03-modo-operador #adminResumoComercial.loop03-resumo-comercial{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+
+
+/* Consulta privada do operador: resultados independentes e retorno sem trocar aba. */
+body.loop03-modo-operador #adminBuscaCadastro[hidden],
+body.loop03-modo-operador #adminCorrigeCadastro[hidden],
+body.loop03-modo-operador #adminCadastroResultados[hidden],
+body.loop03-modo-operador #adminVoltarBuscaEquipe[hidden]{display:none!important}
+body.loop03-modo-operador #adminBuscaCadastro input{
+ width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+}
+body.loop03-modo-operador #adminCadastroResultados{
+ display:grid;gap:8px;min-width:0;
+}
+body.loop03-modo-operador #adminCadastroResultados .loop03-admin-candidato{
+ min-width:0;width:100%;text-align:left;white-space:normal;
+ overflow-wrap:anywhere;border:1px solid #b79a61;
+ border-radius:12px;padding:11px 13px;min-height:44px;
+ background:linear-gradient(135deg,#27364b,#17242d);
+ color:#f5e7cb;font:inherit;cursor:pointer;
+}
+body.loop03-modo-operador #adminCadastroResultados .loop03-admin-candidato:focus-visible,
+body.loop03-modo-operador #adminVoltarBuscaEquipe:focus-visible{
+ outline:2px solid #f7d493;outline-offset:2px;
+}
+
+
+/* Sugestoes da Minha Equipe; sem modificar os cartoes visuais aprovados. */
+.cliente-integrado #sugestoesMinhaRede.loop03-rede-sugestoes{
+ display:grid;gap:6px;padding:8px;border:1px solid #927e57;
+ border-radius:12px;background:#172130;margin:4px 0 12px;
+ box-sizing:border-box;max-width:100%;min-width:0;
+}
+.cliente-integrado #sugestoesMinhaRede[hidden]{display:none!important}
+.cliente-integrado #sugestoesMinhaRede button{
+ display:block;box-sizing:border-box;width:100%;min-height:42px;
+ padding:10px 12px;text-align:left;color:#f2e6cc;overflow-wrap:anywhere;
+ background:#253347;border:1px solid #9f8856;border-radius:9px;
+ font:inherit;cursor:pointer;
+}
+.cliente-integrado #sugestoesMinhaRede button:focus-visible{
+ outline:2px solid #f2d18c;outline-offset:2px;
+}
+.cliente-integrado #sugestoesMinhaRede p{
+ margin:3px;color:#e1d5bd;font-size:.85rem;
+}
+
+
+/* Produtos comprados do OPERADOR: duas areas no mesmo quadro. */
+body.loop03-modo-operador #adminComprasCliente .loop03-compras-colunas{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:0;min-width:0;width:100%;box-sizing:border-box;
+}
+body.loop03-modo-operador #adminComprasCliente .loop03-compras-coluna{
+ display:flex;flex-direction:column;min-width:0;gap:9px;
+ padding:10px clamp(8px,1.4vw,18px);box-sizing:border-box;
+}
+body.loop03-modo-operador #adminComprasCliente .loop03-compras-coluna:first-child{
+ padding-left:0;
+}
+body.loop03-modo-operador #adminComprasCliente .loop03-compras-coluna-avulsas{
+ border-left:1px solid #b79a617d;padding-right:0;
+}
+body.loop03-modo-operador #adminComprasCliente h4{
+ margin:0;font-size:clamp(.85rem,1.8vw,1rem);
+ color:#f5dfac;line-height:1.25;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminComprasCliente #adminResumoUnidadesCliente,
+body.loop03-modo-operador #adminComprasCliente #adminAvulsasResumo{
+ margin:0;line-height:1.7;font-size:clamp(.87rem,1.5vw,.96rem);
+}
+body.loop03-modo-operador #adminComprasCliente #adminVerAvulsasCliente,
+body.loop03-modo-operador #adminComprasCliente #adminMaisAvulsasCliente{
+ border:1px solid #b79a61;border-radius:11px;cursor:pointer;
+ min-height:41px;padding:9px 11px;text-align:center;
+ background:#2b3044;color:#f6e6c2;font:inherit;
+}
+body.loop03-modo-operador #adminComprasCliente #adminVerAvulsasCliente[hidden],
+body.loop03-modo-operador #adminComprasCliente #adminMaisAvulsasCliente[hidden],
+body.loop03-modo-operador #adminComprasCliente #adminAvulsasClienteLista[hidden]{
+ display:none!important;
+}
+body.loop03-modo-operador #adminAvulsasClienteLista{
+ display:grid;gap:9px;min-width:0;
+}
+body.loop03-modo-operador #adminAvulsasClienteLista details{
+ display:block;cursor:pointer;
+}
+body.loop03-modo-operador #adminAvulsasClienteLista summary{
+ font-weight:700;color:#f9e8b8;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminAvulsasClienteLista details span{
+ display:block;padding-top:10px;line-height:1.55;
+}
+@media(max-width:760px){
+ body.loop03-modo-operador #adminComprasCliente .loop03-compras-colunas{
+  grid-template-columns:minmax(0,1fr);
+ }
+ body.loop03-modo-operador #adminComprasCliente .loop03-compras-coluna{
+  padding:9px 0;
+ }
+ body.loop03-modo-operador #adminComprasCliente .loop03-compras-coluna-avulsas{
+  border-left:0;border-top:1px solid #b79a617d;
+  padding-top:17px;margin-top:8px;
+ }
+}
+
+
+/* Ao sair da visao operador, nenhum painel administrativo permanece visivel. */
+body:not(.loop03-modo-operador) .loop03-admin-section{
+ display:none!important;
+}
+
+
+/* LOOP 3.0 — placar do tempo e filas, preservando dois cartões por fileira. */
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-partido{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ padding:0;gap:0;overflow:hidden;align-items:stretch;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-metade{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:5px;min-width:0;min-height:80px;margin:0;padding:8px 3px;
+ box-sizing:border-box;background:transparent;color:inherit;
+ border:0;border-radius:0;font:inherit;text-align:center;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-metade+ .loop03-resumo-metade{
+ border-left:1px solid #9c83b188;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-metade span{
+ font-size:clamp(.58rem,1.65vw,.78rem);line-height:1.18;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-resumo-metade strong{
+ font-size:clamp(1.05rem,3.4vw,1.9rem);
+ overflow-wrap:anywhere;
+}
+body.loop03-modo-operador #adminResumoPosicoes button.loop03-fila-abrir{
+ cursor:pointer;color:#f4d58d;
+ background:linear-gradient(150deg,#162e2f,#151b27);
+}
+body.loop03-modo-operador #adminResumoPosicoes button.loop03-fila-abrir:hover,
+body.loop03-modo-operador #adminResumoPosicoes button.loop03-fila-abrir:focus-visible{
+ outline:2px solid #d6b468;outline-offset:-3px;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-titulo-relogio{
+ margin:-3px 0 2px;text-align:center;line-height:1.2;
+ font-size:clamp(.65rem,1.65vw,.85rem);letter-spacing:.055em;
+ color:#e4d8bf;font-weight:750;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-fila-lista-operador{
+ max-height:260px;overflow:auto;border:1px solid #b79a615e;
+ border-radius:12px;padding:7px;background:#111822;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-fila-lista-operador[hidden]{
+ display:none!important;
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-fila-operador-lista{
+ display:grid;gap:5px;margin:0 0 8px;padding:0 0 0 22px;
+ font-size:clamp(.7rem,1.8vw,.86rem);
+}
+body.loop03-modo-operador #adminResumoPosicoes .loop03-fila-lista-operador button{
+ border-radius:12px;border:1px solid #b79a61;
+ padding:7px 10px;background:#1c2933;color:#f3ddaa;cursor:pointer;
+}
+.cliente-integrado #conteudoTabuleiro #loop03TotaisFilasRodape{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;
+ gap:8px;min-height:34px;margin:7px 0 10px;
+}
+.cliente-integrado #conteudoTabuleiro .loop03-total-fila-bolinha{
+ display:inline-flex;justify-content:center;align-items:center;
+ border-radius:999px;min-width:80px;min-height:31px;
+ padding:5px 10px;border:1px solid #d3b777;
+ background:linear-gradient(130deg,#183532,#161e30);
+ color:#f7e4b9;font-size:clamp(.72rem,2.1vw,.88rem);
+ font-weight:800;font-variant-numeric:tabular-nums;box-sizing:border-box;
+}
+.cliente-integrado #conteudoTabuleiro .loop03-total-fila-bolinha[hidden]{
+ display:none!important;
+}
+body:not(.loop03-modo-operador) #loop03TotalFilaBRodape{
+ display:none!important;
+}
+
+
+/* Painel de douradas pertence apenas ao escritório OPERADOR, nunca ao cliente. */
+body.loop03-modo-operador #conteudoPosicoes .loop03-douradas-painel{
+ display:block;margin:14px 0;padding:14px;border:1px solid #a8906299;
+ border-radius:15px;background:linear-gradient(150deg,#1d242c,#121d2b);
+ color:#eee4ce;box-sizing:border-box;min-width:0;max-width:100%;
+}
+body:not(.loop03-modo-operador) #adminDouradasOperador{display:none!important}
+body.loop03-modo-operador #adminDouradasOperador h3{
+ margin:0 0 10px;text-align:center;color:#eed69f;font-size:clamp(.9rem,2.2vw,1.1rem);
+}
+body.loop03-modo-operador #adminDouradasOperador .loop03-douradas-duplo{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+ min-width:0;align-items:stretch;
+}
+body.loop03-modo-operador #adminDouradasOperador .loop03-douradas-lado{
+ padding:10px;min-width:0;max-width:100%;overflow-wrap:anywhere;
+ border:1px solid #ad96654f;border-radius:11px;background:#192432;
+ display:flex;flex-direction:column;gap:7px;align-items:stretch;
+}
+body.loop03-modo-operador #adminDouradasOperador h4{
+ margin:2px 0 5px;color:#e9d498;font-size:clamp(.68rem,1.7vw,.92rem);
+}
+body.loop03-modo-operador #adminDouradasOperador label,
+body.loop03-modo-operador #adminDouradasOperador p,
+body.loop03-modo-operador #adminDouradasOperador small{
+ margin:0;line-height:1.4;font-size:clamp(.66rem,1.8vw,.83rem);
+}
+body.loop03-modo-operador #adminDouradasOperador input{
+ box-sizing:border-box;min-width:0;width:100%;padding:10px 8px;
+ background:#131a25;color:#f9e8bb;border:1px solid #a99863;border-radius:9px;
+}
+body.loop03-modo-operador #adminDouradasOperador button{
+ cursor:pointer;box-sizing:border-box;min-width:0;width:100%;
+ min-height:39px;padding:8px 5px;color:#fff0c2;background:#354036;
+ border:1px solid #cbb67c;border-radius:9px;font:inherit;
+ font-size:clamp(.67rem,1.8vw,.84rem);
+}
+body.loop03-modo-operador #adminDouradasOperador button:disabled{
+ opacity:.6;cursor:wait;
+}
+body.loop03-modo-operador #adminDouradasOperador strong{
+ color:#f6dda8;font-variant-numeric:tabular-nums;font-size:1.05em;
+}
+
+
+/* Financeiro do Escritório do operador — cartões, sem tocar na Central. */
+body.loop03-modo-operador :is(#adminFluxoFinanceiroTeste,#adminDistribuicaoFinanceira,#adminGanhosCliente,#adminFluxoAoVivo){
+ min-width:0;max-width:100%;box-sizing:border-box;
+ margin:14px 0;padding:clamp(10px,2vw,20px);
+ border:1px solid #b79a617d;border-radius:18px;
+ background:linear-gradient(145deg,#1b2834,#222035);
+}
+body.loop03-modo-operador :is(#adminFluxoFinanceiroTeste,#adminDistribuicaoFinanceira,#adminGanhosCliente,#adminFluxoAoVivo)>h3{
+ margin:0 0 12px;color:#f5dfac;font-size:clamp(1rem,2vw,1.18rem);
+ text-align:center;line-height:1.3;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminDistribuicaoFinanceiraDados,#adminGanhosClienteDados,#adminFluxoAoVivoDados){
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+ min-width:0;width:100%;box-sizing:border-box;align-items:stretch;
+}
+body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminDistribuicaoFinanceiraDados,#adminGanhosClienteDados,#adminFluxoAoVivoDados)>.loop03-compras-coluna{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;gap:7px;min-width:0;min-height:104px;
+ box-sizing:border-box;padding:10px 7px;border:1px solid #a98e5e96;
+ border-radius:13px;background:linear-gradient(150deg,#192e32,#222238);
+}
+body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminDistribuicaoFinanceiraDados,#adminGanhosClienteDados,#adminFluxoAoVivoDados) h4{
+ margin:0;font-size:clamp(.73rem,1.5vw,.93rem);font-weight:700;
+ color:#f5dfac;line-height:1.25;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminDistribuicaoFinanceiraDados,#adminGanhosClienteDados,#adminFluxoAoVivoDados) .loop03-compras-total{
+ margin:0;font-size:clamp(.95rem,2.1vw,1.4rem);line-height:1.3;
+ color:#f8f9fc;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminDistribuicaoFinanceiraDados,#adminGanhosClienteDados,#adminFluxoAoVivoDados) p{
+ margin:0;font-size:.76rem;line-height:1.35;color:#cbd1dc;overflow-wrap:anywhere;
+}
+body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminFluxoAoVivoDados)>.loop03-financeiro-historico{
+ grid-column:1/-1;align-items:stretch;text-align:left;min-height:0;padding:12px;
+}
+body.loop03-modo-operador #adminFluxoAbrirFinanceiro{margin-top:12px}
+@media(max-width:760px){
+ body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminDistribuicaoFinanceiraDados,#adminGanhosClienteDados,#adminFluxoAoVivoDados){
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+ }
+ body.loop03-modo-operador :is(#adminFluxoFinanceiroDados,#adminDistribuicaoFinanceiraDados,#adminGanhosClienteDados,#adminFluxoAoVivoDados)>.loop03-compras-coluna{
+  padding:9px 5px;min-height:90px;
+ }
+}
+body:not(.loop03-modo-operador) :is(#adminFluxoFinanceiroTeste,#adminDistribuicaoFinanceira,#adminGanhosCliente,#adminFluxoAoVivo,#adminCenarioOrigem),
+:is(#adminFluxoFinanceiroTeste,#adminDistribuicaoFinanceira,#adminGanhosCliente,#adminFluxoAoVivo,#adminCenarioOrigem)[hidden]{
+ display:none!important;
+}
+#loopOperadorAgendaConfirmada{display:none!important}
+
+
+/* Ordem e largura do quadro da Distribuição: não alterar o Financeiro. */
+body.loop03-modo-operador #adminFluxoAoVivoDados.loop03-compras-colunas{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+body.loop03-modo-operador #adminFluxoAoVivoDados>.loop03-distribuicao-largo{
+ grid-column:1/-1;min-height:104px;
+}
+body.loop03-modo-operador #adminFluxoAoVivoDados>.loop03-distribuicao-largo>.loop03-compras-total{
+ font-size:clamp(1.2rem,3vw,1.75rem);
+}
+
+body.loop03-modo-operador #adminFluxoAoVivoDados .loop03-distribuicao-partes{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0;
+ border-top:1px solid #b79a617d;padding-top:8px;margin-top:5px;
+}
+body.loop03-modo-operador #adminFluxoAoVivoDados .loop03-distribuicao-partes>.loop03-compras-coluna{
+ min-width:0;display:flex;flex-direction:column;gap:5px;align-items:center;padding:4px;
+}
+body.loop03-modo-operador #adminFluxoAoVivoDados .loop03-distribuicao-partes>.loop03-compras-coluna+ .loop03-compras-coluna{
+ border-left:1px solid #b79a617d;
+}
