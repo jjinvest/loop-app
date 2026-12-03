@@ -11,6 +11,7 @@ const {createHash,timingSafeEqual,createPublicKey,verify}=require('node:crypto')
 const {assinarObjetoS3Real}=require('./backup-identidade-offsite');
 const {restaurarBackupIdentidadeReal}=
  require('./backup-identidade-real');
+const {restaurarMidiaPorGet}=require('./backup-midia-real-offsite');
 const {provarChavesRecuperacao}=require('./prova-chaves-recuperacao');
 const CONTAGENS=['contas','pedidos','linhasCustos','remessas','cotacoes'];
 const FLAGS=['administracaoIncluida','recuperacaoComercialIncluida'];
@@ -33,6 +34,17 @@ function validarManifesto(manifesto){
  return manifesto;
 }
 function canonizarManifesto(manifesto){
+ if(manifesto?.tipo==='MIDIA'){
+  const campos=['tipo','chaveObjeto','sha256Cifrado','bytes'];
+  if(Object.keys(manifesto).sort().join('|')!==[...campos].sort().join('|')||
+     typeof manifesto.chaveObjeto!=='string'||
+     !/^midia\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.loopmidiabak$/.test(manifesto.chaveObjeto)||
+     !/^[0-9a-f]{64}$/.test(manifesto.sha256Cifrado||'')||
+     !Number.isSafeInteger(manifesto.bytes)||manifesto.bytes<57)
+   falha('RECUPERACAO_INDEPENDENTE_MANIFESTO_INVALIDO');
+  return Buffer.from('LOOP_DR_MIDIA_ED25519_V1\n'+
+   JSON.stringify(campos.map(k=>manifesto[k])),'utf8');
+ }
  const m=validarManifesto(manifesto);
  return Buffer.from('LOOP_DR_MANIFESTO_ED25519_V1\n'+
   JSON.stringify(CAMPOS_MANIFESTO.map(k=>m[k])),'utf8');
@@ -79,7 +91,7 @@ async function provarRecuperacaoIndependente({
  const m=validarAtestacaoManifesto(atestacaoManifesto,chavePublicaManifesto,
   sha256ChavePublicaAprovada);
  if(!Buffer.isBuffer(chaveBackup)||chaveBackup.length!==32||
-    !chavesRecuperacao||typeof chavesRecuperacao!=='object'||
+    (m.tipo!=='MIDIA'&&(!chavesRecuperacao||typeof chavesRecuperacao!=='object'))||
     typeof buscar!=='function'||typeof agora!=='function'||
     !Number.isSafeInteger(maxBytes)||maxBytes<57||
     m.bytes>maxBytes)
@@ -89,6 +101,14 @@ async function provarRecuperacaoIndependente({
  const url=assinarObjetoS3Real({
   config,key:m.chaveObjeto,method:'GET',agora:agora()
  });
+ if(m.tipo==='MIDIA'){
+  const acervo=await restaurarMidiaPorGet({url,buscar,tamanho:m.bytes,
+   sha256Cifrado:m.sha256Cifrado,maxBytes,chaveBackup});
+  return {estado:'MIDIA_RESTAURADA_EM_AMBIENTE_ISOLADO',
+   somenteGet:true,restauracaoIsoladaConfirmada:true,
+   custodiaExternaIndependenteComprovada:false,
+   recuperacaoOutraRegiaoComprovada:false,financeiroRealHabilitado:false,...acervo};
+ }
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'loop-real-dr-isolado-'));
  fs.chmodSync(tmp,0o700);
  const baixado=path.join(tmp,'objeto.looprealbak');

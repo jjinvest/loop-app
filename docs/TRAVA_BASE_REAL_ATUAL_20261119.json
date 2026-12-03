@@ -344,7 +344,7 @@
     },
     {
       "path": "scripts/provar-recuperacao-independente-identidade.js",
-      "sha": "85db2241ea874acb1cad8debdf2d770795318b90"
+      "sha": "f9b51a64c3cf2456c7170eeb1108437b48aebd93"
     },
     {
       "path": "scripts/provar-replay-webhook-asaas-preview.js",
@@ -1340,7 +1340,7 @@
     },
     {
       "path": "src/producao/backup-midia-real-offsite.js",
-      "sha": "20e2380b4cc04d687a12647704d4ac80da0b7051"
+      "sha": "88b3c4970956fcd29b98386d570899ab04c5a971"
     },
     {
       "path": "src/producao/bancada-modulos-loop-sqlite.js",
@@ -1380,7 +1380,7 @@
     },
     {
       "path": "src/producao/catalogo-mercadorias-real.js",
-      "sha": "f422fe6dfc4d8e7dc92bf1b6d0533085b658c0de"
+      "sha": "4343d093f1e64cc5a5abac91a023867f67d6fa97"
     },
     {
       "path": "src/producao/catalogo-multidistribuidores-sqlite.js",
@@ -1504,7 +1504,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
-      "sha": "34b3a3efe91629500e47f6a4820fa28a88677711"
+      "sha": "7753f7cfe5f36ed653133ac675252e3962acf440"
     },
     {
       "path": "src/producao/interface-aprovada-loop.js",
@@ -1636,7 +1636,7 @@
     },
     {
       "path": "src/producao/recuperacao-independente-offsite.js",
-      "sha": "7bbfd6a9586d5226526a13cdc13d62d915aedcfa"
+      "sha": "32f734f05158d65c8e2c959825eea673833fc3e0"
     },
     {
       "path": "src/producao/recuperacao-reservas-checkout-sqlite.js",
@@ -2212,7 +2212,7 @@
     },
     {
       "path": "test/backup-midia-real-offsite.test.js",
-      "sha": "69301eb84aa76fa99ec19b2e9b89c3381d5a4b2c"
+      "sha": "52201d27c20aa9bbb6405b2ca47d1a762648a94f"
     },
     {
       "path": "test/backup-offsite-checkout-staging.test.js",
@@ -2592,7 +2592,7 @@
     },
     {
       "path": "test/entrada-real-catalogo-midia-conta-unica.test.js",
-      "sha": "96771d92880d963c29a4edea4a6dfab61f2a9c68"
+      "sha": "8bbe7cd7beaf8357680623042d0db8d06958e6e3"
     },
     {
       "path": "test/entrada-unificada-operador.test.js",
@@ -6662,6 +6662,55 @@
       "antes": "989838a99241f900156cbea31050ed3b47956e5c",
       "depois": "0c378025b7fdf0a0c3e7218f615f075c41a49b73",
       "objetivo": "Prova da projeção compartilhada das douradas inclui a nova barreira de sessão entre consulta e atualização."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/provar-recuperacao-independente-identidade.js",
+      "antes": "85db2241ea874acb1cad8debdf2d770795318b90",
+      "depois": "f9b51a64c3cf2456c7170eeb1108437b48aebd93",
+      "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/backup-midia-real-offsite.js",
+      "antes": "20e2380b4cc04d687a12647704d4ac80da0b7051",
+      "depois": "88b3c4970956fcd29b98386d570899ab04c5a971",
+      "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/catalogo-mercadorias-real.js",
+      "antes": "f422fe6dfc4d8e7dc92bf1b6d0533085b658c0de",
+      "depois": "4343d093f1e64cc5a5abac91a023867f67d6fa97",
+      "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/interface-aprovada-loja.js",
+      "antes": "34b3a3efe91629500e47f6a4820fa28a88677711",
+      "depois": "7753f7cfe5f36ed653133ac675252e3962acf440",
+      "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/recuperacao-independente-offsite.js",
+      "antes": "7bbfd6a9586d5226526a13cdc13d62d915aedcfa",
+      "depois": "32f734f05158d65c8e2c959825eea673833fc3e0",
+      "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/backup-midia-real-offsite.test.js",
+      "antes": "69301eb84aa76fa99ec19b2e9b89c3381d5a4b2c",
+      "depois": "52201d27c20aa9bbb6405b2ca47d1a762648a94f",
+      "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/entrada-real-catalogo-midia-conta-unica.test.js",
+      "antes": "96771d92880d963c29a4edea4a6dfab61f2a9c68",
+      "depois": "8bbe7cd7beaf8357680623042d0db8d06958e6e3",
+      "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
     }
   ]
 }

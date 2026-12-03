@@ -98,6 +98,55 @@ function validarAcervoMidia(arquivo){
    pdfsAtuais,versoesPdfs,banners,integridadeSQLite:'ok'});
  }finally{db.close();}
 }
+async function baixarRestaurarMidia({get,buscar,tamanho,sha256Cifrado,
+ maxBytes,chaveBackup,baixado,restaurado}){
+ let res;
+ try{res=await buscar(get,{method:'GET',redirect:'error',
+  signal:AbortSignal.timeout(120000)});}
+ catch{falha('BACKUP_MIDIA_DOWNLOAD_FALHOU');}
+ if(!res||res.status!==200||!res.body)
+  falha('BACKUP_MIDIA_DOWNLOAD_FALHOU');
+ const length=res.headers?.get?.('content-length');
+ if(length!==null&&length!==undefined&&
+    (!/^\d+$/.test(length)||Number(length)>maxBytes||Number(length)!==tamanho))
+  falha('BACKUP_MIDIA_DOWNLOAD_EXCEDE_LIMITE');
+ let recebidos=0;
+ const limitar=new Transform({transform(chunk,_enc,cb){
+  recebidos+=chunk.length;
+  cb(recebidos>maxBytes?Error('BACKUP_MIDIA_EXCEDE_LIMITE'):null,chunk);
+ }});
+ try{await pipeline(Readable.fromWeb(res.body),limitar,
+  fs.createWriteStream(baixado,{flags:'wx',mode:0o600}));}
+ catch{falha('BACKUP_MIDIA_DOWNLOAD_INCOMPLETO');}
+ if(recebidos!==tamanho||await hashArquivo(baixado)!==sha256Cifrado)
+  falha('BACKUP_MIDIA_HASH_OFFSITE_DIVERGENTE');
+ const total=fs.statSync(baixado).size;
+ if(total<=HEADER+TAG)falha('BACKUP_MIDIA_ARQUIVO_INVALIDO');
+ const f=fs.openSync(baixado,'r'),cab=Buffer.alloc(HEADER),tag=Buffer.alloc(TAG);
+ try{
+  if(fs.readSync(f,cab,0,HEADER,0)!==HEADER||
+     fs.readSync(f,tag,0,TAG,total-TAG)!==TAG||
+     !cab.subarray(0,MAGIC.length).equals(MAGIC))
+   falha('BACKUP_MIDIA_CABECALHO_INVALIDO');
+ }finally{fs.closeSync(f);}
+ const chave=derivar(chaveBackup,cab.subarray(MAGIC.length,MAGIC.length+16));
+ const dec=createDecipheriv('aes-256-gcm',chave,cab.subarray(MAGIC.length+16,HEADER));
+ chave.fill(0);
+ dec.setAAD(cab);dec.setAuthTag(tag);
+ try{await pipeline(fs.createReadStream(baixado,{
+  start:HEADER,end:total-TAG-1
+ }),dec,fs.createWriteStream(restaurado,{flags:'wx',mode:0o600}));}
+ catch{falha('BACKUP_MIDIA_DECIFRAGEM_INVALIDA');}
+ return validarAcervoMidia(restaurado);
+}
+async function restaurarMidiaPorGet({url,buscar,tamanho,sha256Cifrado,maxBytes,chaveBackup}){
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'loop-midia-dr-'));
+ try{
+  return await baixarRestaurarMidia({get:url,buscar,tamanho,sha256Cifrado,
+   maxBytes,chaveBackup,baixado:path.join(temp,'copia.loopmidiabak'),
+   restaurado:path.join(temp,'restaurado.sqlite')});
+ }finally{fs.rmSync(temp,{recursive:true,force:true});}
+}
 async function provarBackupMidiaOffsite({fonteSqlite,chaveBackup,config,
  buscar=fetch,agora=()=>new Date(),id=randomUUID,maxBytes=LIMITE}={}){
  if(typeof fonteSqlite!=='string'||!path.isAbsolute(fonteSqlite)||
@@ -157,55 +206,22 @@ async function provarBackupMidiaOffsite({fonteSqlite,chaveBackup,config,
   finally{envio.destroy();}
   if(!res||![200,201,204].includes(res.status))
    falha('BACKUP_MIDIA_UPLOAD_NAO_COMPROVADO');
-  try{res=await buscar(get,{method:'GET',redirect:'error',
-   signal:AbortSignal.timeout(120000)});}
-  catch{falha('BACKUP_MIDIA_DOWNLOAD_FALHOU');}
-  if(!res||res.status!==200||!res.body)
-   falha('BACKUP_MIDIA_DOWNLOAD_FALHOU');
-  const length=res.headers?.get?.('content-length');
-  if(length!==null&&length!==undefined&&
-     (!/^\d+$/.test(length)||Number(length)>maxBytes))
-   falha('BACKUP_MIDIA_DOWNLOAD_EXCEDE_LIMITE');
-  let recebidos=0;
-  const limitar=new Transform({transform(chunk,_enc,cb){
-   recebidos+=chunk.length;
-   cb(recebidos>maxBytes?Error('BACKUP_MIDIA_EXCEDE_LIMITE'):null,chunk);
-  }});
-  try{await pipeline(Readable.fromWeb(res.body),limitar,
-   fs.createWriteStream(baixado,{flags:'wx',mode:0o600}));}
-  catch{falha('BACKUP_MIDIA_DOWNLOAD_INCOMPLETO');}
-  if(recebidos!==tamanho||await hashArquivo(baixado)!==
-     await hashArquivo(cifrado))
-   falha('BACKUP_MIDIA_HASH_OFFSITE_DIVERGENTE');
-  const total=fs.statSync(baixado).size;
-  if(total<=HEADER+TAG)falha('BACKUP_MIDIA_ARQUIVO_INVALIDO');
-  const f=fs.openSync(baixado,'r'),cab=Buffer.alloc(HEADER),tag=Buffer.alloc(TAG);
-  try{
-   if(fs.readSync(f,cab,0,HEADER,0)!==HEADER||
-      fs.readSync(f,tag,0,TAG,total-TAG)!==TAG||
-      !cab.subarray(0,MAGIC.length).equals(MAGIC))
-    falha('BACKUP_MIDIA_CABECALHO_INVALIDO');
-  }finally{fs.closeSync(f);}
-  const dec=createDecipheriv('aes-256-gcm',
-   derivar(chaveBackup,cab.subarray(MAGIC.length,MAGIC.length+16)),
-   cab.subarray(MAGIC.length+16,HEADER));
-  dec.setAAD(cab);dec.setAuthTag(tag);
-  try{await pipeline(fs.createReadStream(baixado,{
-   start:HEADER,end:total-TAG-1
-  }),dec,fs.createWriteStream(restaurado,{flags:'wx',mode:0o600}));}
-  catch{falha('BACKUP_MIDIA_DECIFRAGEM_INVALIDA');}
-  const depois=validarAcervoMidia(restaurado);
+  const sha256Cifrado=await hashArquivo(cifrado);
+  const depois=await baixarRestaurarMidia({get,buscar,tamanho,sha256Cifrado,
+   maxBytes,chaveBackup,baixado,restaurado});
   if(JSON.stringify(antes)!==JSON.stringify(depois))
    falha('BACKUP_MIDIA_RESTAURACAO_DIVERGENTE');
   return Object.freeze({
    estado:'BACKUP_MIDIA_REAL_CIFRADO_RESTAURADO',
    copiaExternaConfirmada:true,restauracaoIsoladaConfirmada:true,
    semAlteracaoBancoAtivo:true,backupFinanceiro:false,
-   integridadeSQLite:'ok',...depois
+   integridadeSQLite:'ok',...depois,
+   manifestoIndependente:Object.freeze({tipo:'MIDIA',chaveObjeto:key,
+    sha256Cifrado,bytes:tamanho})
   });
  }finally{
   if(chave)chave.fill(0);
   fs.rmSync(temp,{recursive:true,force:true});
  }
 }
-module.exports={validarAcervoMidia,provarBackupMidiaOffsite};
+module.exports={validarAcervoMidia,provarBackupMidiaOffsite,restaurarMidiaPorGet};

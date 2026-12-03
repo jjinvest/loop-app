@@ -92,12 +92,13 @@ function criarCatalogoMercadoriasReal({
  }
  // A loja definitiva consulta esta fonte pelo MESMO processo, sem
  // trocar o banco de clientes e sem passar por qualquer rota de ensaio.
- // Apenas produtos fisicos explicitamente publicados, sem preco/checkout.
+ // Produtos físicos e PDFs próprios publicados, sem preço ou checkout.
  function listarVitrinePreparacao({limite=100}={}){
   if(!Number.isSafeInteger(limite)||limite<1||limite>400)
    throw Error('CATALOGO_REAL_LIMITE_INVALIDO');
   const publicos=repo.listar().filter(p=>
-   p.estado==='PUBLICADO'&&p.tipo==='FISICO');
+   p.estado==='PUBLICADO'&&(p.tipo==='FISICO'||
+    p.tipo==='PDF'&&pdf.estado(p.id).arquivoAnexado&&fotos.listar(p.id).fotos.length>0));
   // Nao truncar silenciosamente produtos visiveis no acervo real.
   if(publicos.length>limite)throw Error('CATALOGO_REAL_PAGINACAO_NECESSARIA');
   const agora=Date.now();
@@ -108,7 +109,7 @@ function criarCatalogoMercadoriasReal({
     throw Error('CATALOGO_REAL_HISTORICO_INVALIDO');
    return Object.freeze({
     produtoId:p.id,titulo:p.nome,descricao:p.descricao||'',
-    tipo:'FISICO',cor:'CINZA',criadoEm,
+    tipo:p.tipo,cor:'CINZA',criadoEm,
     novidade:criadoEm>=agora-30*86400000,unidadesConfirmadas:0,
     // Referencia apenas fotos persistidas deste produto publicado.
     // Nao trafega BLOB nem credenciais de catalogo para o cliente.
@@ -116,10 +117,10 @@ function criarCatalogoMercadoriasReal({
      posicao:x.posicao,versao:x.versao,
      url:'/api/loja/produtos/'+p.id+'/foto/'+x.posicao
     })),
-    videoUrl:video.estado(p.id).arquivoAnexado?'/api/loja/produtos/'+p.id+'/video':null,
+    videoUrl:p.tipo==='FISICO'&&video.estado(p.id).arquivoAnexado?'/api/loja/produtos/'+p.id+'/video':null,
     precoCentavos:null,estoqueConfirmado:false,
     compravel:false,checkoutReal:false,
-    estado:'AGUARDANDO_HOMOLOGACAO_FORNECEDOR'
+    estado:p.tipo==='PDF'?'AGUARDANDO_ENTREGA_DIGITAL':'AGUARDANDO_HOMOLOGACAO_FORNECEDOR'
    });
   });
  }
@@ -131,7 +132,8 @@ function criarCatalogoMercadoriasReal({
    throw Error('FOTO_PUBLICA_IDENTIFICADOR_INVALIDO');
   const local=ID.test(produtoId)?repo.buscar(produtoId):null;
   if(local){
-   if(local.estado!=='PUBLICADO'||local.tipo!=='FISICO')
+   if(local.estado!=='PUBLICADO'||(local.tipo!=='FISICO'&&
+      !(local.tipo==='PDF'&&pdf.estado(produtoId).arquivoAnexado)))
     throw Error('FOTO_NAO_PUBLICADA');
   }else{
    // Foto de produto do catalogo comercial principal: produto ativo

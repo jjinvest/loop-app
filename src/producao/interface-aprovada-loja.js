@@ -1131,7 +1131,7 @@
        typeof p.produtoId!=='string'||typeof p.titulo!=='string'||
        typeof p.descricao!=='string'||p.compravel!==false||
        p.checkoutReal!==false||p.precoCentavos!==null||
-       p.estoqueConfirmado!==false||p.tipo!=='FISICO'||
+       p.estoqueConfirmado!==false||!['FISICO','PDF'].includes(p.tipo)||
        typeof p.novidade!=='boolean'||
        !Number.isSafeInteger(p.criadoEm)||
        !Number.isSafeInteger(p.unidadesConfirmadas)||

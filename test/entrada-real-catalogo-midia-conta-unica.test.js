@@ -66,6 +66,15 @@ test('entrada real exibe mercadoria publicada do acervo de fotos pelo mesmo logi
   alteracoes:{estado:'PUBLICADO'}});
  assert.equal(midia.listarVitrinePreparacao({limite:100}).length,1);
  assert.equal(midia.listarVitrinePreparacao({limite:100})[0].compravel,false);
+ const curso={...produto,id:'curso-proprio',nome:'Curso próprio',tipo:'PDF',
+  entrega:'DOWNLOAD_APOS_CONFIRMACAO'};
+ midia.repo.salvar({produto:curso,revisaoEsperada:0});
+ const {criarMaterialPDFTeste}=require('../src/domain/material-pdf-teste');
+ const pdf=criarMaterialPDFTeste();
+ await midia.pdf.salvar({produtoId:curso.id,bytes:pdf,revisaoEsperada:0});
+ await midia.fotos.salvar({produtoId:curso.id,posicao:1,bytes:PNG,mime:'image/png',revisaoEsperada:0});
+ assert.throws(()=>midia.abrirFotoPublicada({produtoId:curso.id,posicao:1}),/FOTO_NAO_PUBLICADA/);
+ midia.repo.atualizar({id:curso.id,revisaoEsperada:1,alteracoes:{estado:'PUBLICADO'}});
  const app=criarAppIdentidadeLoop({
   contas,origemHttps:ORIGEM,permitirCadastro:false,
   catalogoMidiaLeitura:{
@@ -114,7 +123,19 @@ test('entrada real exibe mercadoria publicada do acervo de fotos pelo mesmo logi
  const res=await get('/api/loja/catalogo',params);
  assert.equal(res.status,200);
  const d=await res.json();
- assert.equal(d.produtos.length,1);
+ assert.equal(d.produtos.length,2);
+ const digital=d.produtos.find(p=>p.produtoId===curso.id);
+ assert.equal(digital.tipo,'PDF');
+ assert.equal(digital.precoCentavos,null);
+ assert.equal(digital.compravel,false);
+ assert.equal(digital.checkoutReal,false);
+ const capa=await get(digital.fotos[0].url);
+ assert.equal(capa.status,200);
+ assert.deepEqual(Buffer.from(await capa.arrayBuffer()),PNG);
+ const download=await get('/api/loja/produtos/'+curso.id+'/pdf',params);
+ assert.equal(download.status,503);
+ assert.match(download.headers.get('content-type'),/^application\/json/);
+ assert.equal(JSON.stringify(d).includes('%PDF-'),false);
  assert.equal(d.produtos[0].produtoId,'camiseta-preta');
  assert.equal(d.produtos[0].titulo,'Camiseta Preta AKITEMM');
  assert.equal(d.produtos[0].precoCentavos,null);

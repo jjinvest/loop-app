@@ -48,7 +48,7 @@ function carregarConfiguracao(ambiente){
    region:ambiente.LOOP_DR_S3_REGION||'auto'
   },
   chaveBackup:key('LOOP_DR_CHAVE_BACKUP'),
-  chavesRecuperacao:{
+  chavesRecuperacao:atestacaoManifesto?.manifesto?.tipo==='MIDIA'?null:{
    chaveEmail:key('LOOP_DR_CHAVE_EMAIL'),
    chaveCifra:key('LOOP_DR_CHAVE_CIFRA'),
    chaveCodigo:key('LOOP_DR_CHAVE_CODIGO'),

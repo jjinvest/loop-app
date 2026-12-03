@@ -68,3 +68,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Recuperada de `8ce9cfcd` a prova dos contadores do lote de 100 PDFs no contrato atual. Conferidas também as âncoras de produção via metadados somente leitura do Railway e os quatro caminhos públicos sem autenticação. O manifesto candidato possui hash diferente do publicado, como esperado antes da promoção.
 - O CI de 85209b7 apontou uma prova textual da chamada antiga de saldo das douradas. A asserção passou a exigir a mesma projeção compartilhada com verificação de sessão entre a consulta e a atualização. O log do deploy ativo também confirmou a prova histórica de backup de mídia offsite na inicialização de 01/12.
 - Identificado por metadados do Railway o serviço que recebe o domínio oficial. O Dockerfile e os scripts da imagem de entrada coincidem com o candidato. A revisão da identidade e as âncoras publicadas permanecem apontadas para a branch anterior.
+
+### Catálogo público e recuperação independente
+- PDFs próprios publicados com capa e arquivo privado aparecem na vitrine e no filtro Cursos, usando os componentes aprovados e sem liberar checkout, entrega ou posição.
+- O backup de mídia inclui manifesto para custódia externa. O recuperador verifica o envelope assinado antes de fazer GET, confere tamanho e SHA-256 e restaura o catálogo em diretório temporário. A prova usou dados de teste e o arquivo original fora do caminho.
+- Passaram 33 testes direcionados de mídia, catálogo, autenticação pelo gateway, fotos, banners, filas e espelhamento. Mantidas as variantes visuais e comerciais que divergem das regras vigentes.

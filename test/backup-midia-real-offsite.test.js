@@ -123,3 +123,42 @@ test('upload não confirmado e mídia corrompida bloqueiam prova',async t=>{
   throw Error('nunca chamar se snapshot corrompido');
  })),{codigo:'BACKUP_MIDIA_FOTO_CORROMPIDA'});
 });
+
+test('DR de mídia autentica o manifesto antes do GET e restaura sem o banco de origem',async t=>{
+ const {generateKeyPairSync,sign}=require('node:crypto');
+ const {canonizarManifesto,provarRecuperacaoIndependente}=
+  require('../src/producao/recuperacao-independente-offsite');
+ const f=fixture(t);let objeto;
+ const produzido=await provarBackupMidiaOffsite(op(f,async(_url,opt)=>{
+  if(opt.method==='PUT'){
+   const blocos=[];for await(const b of opt.body)blocos.push(b);
+   objeto=Buffer.concat(blocos);
+   return new Response(null,{status:200});
+  }
+  return new Response(objeto);
+ }));
+ fs.renameSync(f.arquivo,f.arquivo+'.guardado');
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const manifesto=produzido.manifestoIndependente;
+ const atestacaoManifesto={versao:1,algoritmo:'Ed25519',manifesto,
+  assinaturaEd25519Hex:sign(null,canonizarManifesto(manifesto),privateKey).toString('hex')};
+ const metodos=[];
+ const params={config:cfg,atestacaoManifesto,chaveBackup:f.chaveBackup,
+  chavePublicaManifesto:publicKey.export({type:'spki',format:'pem'}),
+  sha256ChavePublicaAprovada:createHash('sha256')
+   .update(publicKey.export({type:'spki',format:'der'})).digest('hex'),
+  buscar:async(_url,opt)=>{metodos.push(opt.method);return new Response(objeto);}};
+ await assert.rejects(provarRecuperacaoIndependente({...params,atestacaoManifesto:{
+  ...atestacaoManifesto,manifesto:{...manifesto,bytes:manifesto.bytes+1}
+ }}),{codigo:'RECUPERACAO_INDEPENDENTE_MANIFESTO_NAO_AUTENTICADO'});
+ assert.deepEqual(metodos,[]);
+ const r=await provarRecuperacaoIndependente(params);
+ assert.deepEqual(metodos,['GET']);
+ assert.equal(r.produtos,1);
+ assert.equal(r.pdfsAtuais,1);
+ assert.equal(r.fotosAtuais,1);
+ assert.equal(r.banners,1);
+ assert.equal(r.restauracaoIsoladaConfirmada,true);
+ assert.equal(r.recuperacaoOutraRegiaoComprovada,false);
+ assert.equal(fs.existsSync(f.arquivo),false);
+});
