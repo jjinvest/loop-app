@@ -126,11 +126,11 @@ async function validarFinanceiroIndividual(){
  const pasta=fs.mkdtempSync(path.join(os.tmpdir(),'loop-financeiro-browser-'));
  const segredo={chaveEmail:randomBytes(32),chaveCifra:randomBytes(32),chaveCodigo:randomBytes(32)};
  const senha='SenhaFinanceiroEnsaio2026!';
- const nicks=['TesteBonus','TesteCentro','TesteSemCredito'];
+ const nicks=['TesteBonus','TesteCentro','TesteSemCred'];
  const abrirContas=()=>new IdentidadeClienteLoopReal({
   banco:new DatabaseSync(path.join(pasta,'contas.sqlite')),...segredo,
-  termos:{versao:'TERMO-FIN-ENSAIO',texto:TEXTO},
-  privacidade:{versao:'PRIV-FIN-ENSAIO',texto:TEXTO},enviarEmail:async()=>true
+  termos:{versao:'LOOP-TERMO-2026',texto:TEXTO},
+  privacidade:{versao:'LOOP-PRIVACIDADE-2026',texto:TEXTO},enviarEmail:async()=>true
  });
  const abrirConferencia=()=>new BancadaModulosLoopSQLite({
   banco:new DatabaseSync(path.join(pasta,'conferencia.sqlite')),consultarAgenda:()=>({modo:'MANUAL',janelaInicio:'09:00',janelaFim:'18:00',metaCentrosDia:0})

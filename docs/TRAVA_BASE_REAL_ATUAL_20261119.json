@@ -440,7 +440,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "8b0a9c66d11311b0dca5e137515e57a8d33f7850"
+      "sha": "16ce7249c60e15f7601cf4a2101c6e5e54ed75a5"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -7020,6 +7020,13 @@
       "antes": "8a33e29c1eaf146ddeecc5bee92317065c4e9514",
       "depois": "8b0a9c66d11311b0dca5e137515e57a8d33f7850",
       "objetivo": "Manter agenda manual e reserva de conferência no cenário histórico descartável."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/validar-identidade-real-navegador.js",
+      "antes": "8b0a9c66d11311b0dca5e137515e57a8d33f7850",
+      "depois": "16ce7249c60e15f7601cf4a2101c6e5e54ed75a5",
+      "objetivo": "Usar versões documentais e nicks válidos no cadastro descartável da prova."
     }
   ]
 }
