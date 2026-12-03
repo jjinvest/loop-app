@@ -1500,7 +1500,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "0884144672010000c70e057c97525ca958c6af36"
+      "sha": "4da6b4e0c76e985eb1545f5471ce2e2481104317"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -2472,7 +2472,7 @@
     },
     {
       "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
-      "sha": "4ac094a97dc58dabff4eb422c258a5ed66f0faf1"
+      "sha": "d4cfd1d43b7838cbf43bc86e728e3f8399d187e9"
     },
     {
       "path": "test/conta-unica-login-concorrente-regressao.test.js",
@@ -2504,7 +2504,7 @@
     },
     {
       "path": "test/contrato-visual-escritorio-aprovado.test.js",
-      "sha": "513160988b9da84ee65841a3e53f977b9a560674"
+      "sha": "fb0a3d34189caf9d8df979b516cde1a0416a860b"
     },
     {
       "path": "test/controle-caixa-catraca-loop-sqlite.test.js",
@@ -6578,6 +6578,27 @@
       "antes": "b1466de34e26c702ef6df835ca7161b6093429ea",
       "depois": "a23d327e52f091a537356cc849251dc85fdaf148",
       "objetivo": "Alinha somente o rótulo da etapa manual Sandbox à versão de main para a futura promoção. Nenhum disparo ou mudança de âncora Railway."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "0884144672010000c70e057c97525ca958c6af36",
+      "depois": "4da6b4e0c76e985eb1545f5471ce2e2481104317",
+      "objetivo": "Consolidação de 31729696 em desenvolvimento: descartar respostas financeiras de sessão ou histórico substituídos, sem mudar telas nem âncora externa."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
+      "antes": "4ac094a97dc58dabff4eb422c258a5ed66f0faf1",
+      "depois": "d4cfd1d43b7838cbf43bc86e728e3f8399d187e9",
+      "objetivo": "Consolidação de 31729696 em desenvolvimento: descartar respostas financeiras de sessão ou histórico substituídos, sem mudar telas nem âncora externa."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/contrato-visual-escritorio-aprovado.test.js",
+      "antes": "513160988b9da84ee65841a3e53f977b9a560674",
+      "depois": "fb0a3d34189caf9d8df979b516cde1a0416a860b",
+      "objetivo": "Consolidação de 31729696 em desenvolvimento: descartar respostas financeiras de sessão ou histórico substituídos, sem mudar telas nem âncora externa."
     }
   ]
 }

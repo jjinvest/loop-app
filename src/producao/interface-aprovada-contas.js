@@ -2543,7 +2543,15 @@
   }catch{if(atual())$('finConferenciaTitular')?.remove();}
   finally{conferenciaFinanceiraConsultando=false;}
  }
+ function verificarConsultaFinanceira(){
+  const token=csrf,versao=versaoEntradaOperador;
+  return ()=>!!token&&!modoOperadorAtual&&csrf===token&&versaoEntradaOperador===versao&&
+   $('painelConta')?.hidden===false&&$('conteudoFinanceiro')?.hidden===false;
+ }
  async function carregarFinanceiroReal(){
+  const consultaAtual=verificarConsultaFinanceira(),posicaoDaConsulta=posicaoSelecionada;
+  const atual=()=>consultaAtual()&&posicaoSelecionada===posicaoDaConsulta;
+  if(!atual())return;
   for(const id of ['finIndicadosValidos','finSaldoBonus','finSaldoSelecionado',
    'finSaldoPosicoes','finBonusSaque','finPosicoesSaque'])
    $(id).textContent='—';
@@ -2554,6 +2562,7 @@
    const resposta=await fetch(url,{credentials:'same-origin',cache:'no-store'});
    if(!resposta.ok)throw Error('FIN_LIVRO_NAO_DISPONIVEL');
    const d=await resposta.json();
+   if(!atual())return;
    if(d.origem!=='LIVRO_FINANCEIRO_REAL'||d.saqueRealHabilitado!==false||
       d.minimoSaqueCentavos!==2500||d.taxaSaquePercentual!==0)
     throw Error('FIN_RESPOSTA_DIVERGENTE');
@@ -2589,15 +2598,21 @@
    $('finPosicoesSaque').textContent=saldoPosicaoAtual;
    $('estadoFinanceiro').textContent='Saldos provenientes do livro financeiro real.';
   }catch{
+   if(!atual())return;
    $('estadoFinanceiro').textContent=
     'Financeiro indisponível nesta consulta.';
   }
  }
+ let geracaoHistoricoFinanceiro=0;
  async function finHistoricoReal(){
+  const consultaAtual=verificarConsultaFinanceira();
+  if(!consultaAtual())return;
+  const geracao=++geracaoHistoricoFinanceiro;
   const painel=$('finHistorico'),btn=$('finAbrirHistorico');
   if(!painel.hidden){
    painel.hidden=true;btn.setAttribute('aria-expanded','false');return;
   }
+  const atual=()=>consultaAtual()&&geracao===geracaoHistoricoFinanceiro&&!painel.hidden;
   painel.hidden=false;btn.setAttribute('aria-expanded','true');
   $('finHistoricoMensagem').textContent='Consultando lançamentos…';
   $('finHistoricoItens').replaceChildren();
@@ -2606,6 +2621,7 @@
     credentials:'same-origin',cache:'no-store'});
    if(!r.ok)throw Error('FIN_HISTORICO_INDISPONIVEL');
    const d=await r.json();
+   if(!atual())return;
    if(d.origem!=='LIVRO_FINANCEIRO_REAL'||!Array.isArray(d.registros))
     throw Error('FIN_HISTORICO_INVALIDO');
    const ul=document.createElement('ul');
@@ -2620,6 +2636,7 @@
    $('finHistoricoMensagem').textContent=d.registros.length?
     'Lançamentos confirmados:':'Sem lançamentos financeiros comprovados.';
   }catch{
+   if(!atual())return;
    $('finHistoricoMensagem').textContent=
     'Histórico indisponível nesta consulta.';
   }
