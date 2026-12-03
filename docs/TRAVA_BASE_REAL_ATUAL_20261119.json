@@ -116,7 +116,7 @@
     },
     {
       "path": ".github/workflows/navegador-real-integrado.yml",
-      "sha": "f5d2b8610bde3d82498d3b2226cc96f1e9fb512b"
+      "sha": "12aa7f68cee0ef66b4d74ffc255968d81b83a0df"
     },
     {
       "path": ".github/workflows/portal-real-pos-corte-readonly.yml",
@@ -440,7 +440,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "7a42c2efd0c6217fb6c7c111e2b872b8d3ede85a"
+      "sha": "8a33e29c1eaf146ddeecc5bee92317065c4e9514"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -6992,6 +6992,20 @@
       "antes": "68da6de2d17f87dfeaa45d85fa59f89ea9019340",
       "depois": "faf2321ebd26ffbdcac371a04b9009fbb905cbff",
       "objetivo": "Validar depoimento moderado, mídia e retorno no detalhe inline vigente da AKITEMM."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/navegador-real-integrado.yml",
+      "antes": "f5d2b8610bde3d82498d3b2226cc96f1e9fb512b",
+      "depois": "12aa7f68cee0ef66b4d74ffc255968d81b83a0df",
+      "objetivo": "Prova Chromium direcionada do Financeiro em SQLite descartável."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/validar-identidade-real-navegador.js",
+      "antes": "7a42c2efd0c6217fb6c7c111e2b872b8d3ede85a",
+      "depois": "8a33e29c1eaf146ddeecc5bee92317065c4e9514",
+      "objetivo": "Prova Chromium direcionada do Financeiro em SQLite descartável."
     }
   ]
 }

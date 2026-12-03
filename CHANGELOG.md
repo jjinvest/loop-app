@@ -99,3 +99,6 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - A conferência individual informa a geração do lote e a data do vínculo persistido. O Financeiro valida os totais contra as posições e a visibilidade da sessão antes de exibir a consulta.
 - A jornada de navegador confere a inclusão da posição dourada manual na fila B, com reserva consumida e receita nova em zero, conforme o contrato vigente.
 - Aprovaram localmente quatro testes direcionados de isolamento entre titulares, reabertura do SQLite, espelhamento autenticado, consistência do painel e trava dos 24 arquivos visuais. Publicação sujeita a aprovação.
+
+### Prova autenticada do Financeiro de conferência — 03/12/2026
+- Prova Chromium direcionada com três contas descartáveis, dois créditos representativos já gravados, reabertura dos dois bancos, leitura individual isolada e tentativa de saque bloqueada. A execução por workflow usa apenas os bancos temporários do próprio teste.

@@ -120,7 +120,113 @@ async function conferirFiltrosAkitemmResponsivos(page){
   }
  }finally{await page.setViewportSize(tamanho);}
 }
+async function validarFinanceiroIndividual(){
+ const {BancadaModulosLoopSQLite,chaveTitularConferencia}=
+  require('../src/producao/bancada-modulos-loop-sqlite');
+ const pasta=fs.mkdtempSync(path.join(os.tmpdir(),'loop-financeiro-browser-'));
+ const segredo={chaveEmail:randomBytes(32),chaveCifra:randomBytes(32),chaveCodigo:randomBytes(32)};
+ const senha='SenhaFinanceiroEnsaio2026!';
+ const nicks=['TesteBonus','TesteCentro','TesteSemCredito'];
+ const abrirContas=()=>new IdentidadeClienteLoopReal({
+  banco:new DatabaseSync(path.join(pasta,'contas.sqlite')),...segredo,
+  termos:{versao:'TERMO-FIN-ENSAIO',texto:TEXTO},
+  privacidade:{versao:'PRIV-FIN-ENSAIO',texto:TEXTO},enviarEmail:async()=>true
+ });
+ const abrirConferencia=()=>new BancadaModulosLoopSQLite({
+  banco:new DatabaseSync(path.join(pasta,'conferencia.sqlite')),consultarAgenda:()=>null
+ });
+ let contas,bancada,server,browser;
+ try{
+  contas=abrirContas();bancada=abrirConferencia();
+  const docs=contas.documentos(),titulares=[];
+  for(const nick of nicks){
+   const {titularId}=await contas.cadastrar({nome:'Participante de Ensaio',nick,
+    email:nick.toLowerCase()+'@example.invalid',senha,aceiteTermos:true,aceitePrivacidade:true,
+    versaoTermos:docs.termos.versao,hashTermos:docs.termos.hash,
+    versaoPrivacidade:docs.privacidade.versao,hashPrivacidade:docs.privacidade.hash});
+   contas.banco.prepare('UPDATE loop_real_contas SET email_confirmado_em=? WHERE id=?').run(Date.now(),titularId);
+   titulares.push(titularId);
+  }
+  bancada.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparar-financeiro-browser'});
+  const [p1,p2]=bancada.consultar().catraca.filaA.map(p=>p.id);
+  const {geracao}=bancada.db.prepare("SELECT geracao FROM loop_teste_modulos_estado WHERE modulo='CATRACA'").get();
+  const casos=[
+   {posicao:p1,bonus:2500,participacao:0,destino:'BONUS'},
+   {posicao:p2,bonus:0,participacao:25000,destino:'LOOP_CENTRO'}
+  ];
+  // A fixture representa registros históricos já presentes no livro de conferência.
+  const lancar=bancada.db.prepare('INSERT INTO loop_teste_fluxo_lancamentos VALUES(?,?,?,?,?,?)');
+  for(const [i,c] of casos.entries()){
+   bancada.vincularTitularConferencia({idOperacao:'vincular-financeiro-'+i,posicaoId:c.posicao,
+    chaveTitular:chaveTitularConferencia(segredo.chaveCodigo,titulares[i])});
+   lancar.run(geracao,'credito-historico-'+i,c.destino,c.bonus+c.participacao,c.posicao,Date.now());
+  }
+  contas.banco.close();contas=null;
+  bancada.db.close();bancada=null;
+  contas=abrirContas();bancada=abrirConferencia();
+  const banco=contas.banco,motorLoop=new MotorLoopIntegradoSQLite({banco});
+  const auditoria=new AuditoriaOperacionalSQLite({banco,chaveAuditoria:randomBytes(32)});
+  const manutencao=new ManutencaoComercialSQLite({banco,auditoria});
+  const catalogo=new CatalogoMultiDistribuidoresSQLite({banco,auditoria,manutencao,distribuidorHomologado:()=>false});
+  const controle=new ControleEconomicoLojaSQLite({banco,auditoria,manutencao});
+  const sessoes=new SessaoAdminComercialSQLite({banco,chaveAdmin:randomBytes(32),
+   credencialAdmin:'CredencialAdministrativaIsolada2026!Teste'});
+  const key=path.join(pasta,'tls.key'),cert=path.join(pasta,'tls.pem');
+  execFileSync('openssl',['req','-x509','-nodes','-newkey','rsa:2048','-keyout',key,'-out',cert,
+   '-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
+  let app;
+  server=https.createServer({key:fs.readFileSync(key),cert:fs.readFileSync(cert)},(req,res)=>app(req,res));
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const base='https://127.0.0.1:'+server.address().port;
+  app=criarAppIdentidadeLoop({contas,motorLoop,origemHttps:base,
+   adminComercial:{catalogo,controle,sessoes,auditoria,manutencao,bancadaOperacional:bancada}});
+  browser=await chromium.launch({headless:true});
+  const dinheiro=centavos=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(centavos);
+  for(const [i,nick] of nicks.entries()){
+   const contexto=await browser.newContext({ignoreHTTPSErrors:true,
+    viewport:{width:i===1?390:1280,height:844},isMobile:i===1,hasTouch:i===1});
+   const pagina=await contexto.newPage();
+   const rota=base+'/api/financeiro/conferencia';
+   assert.equal((await contexto.request.get(rota)).status(),401);
+   await pagina.goto(base+'/escritorio');
+   await pagina.locator('#login').fill(nick);
+   await pagina.locator('#senha').fill(senha);
+   await pagina.locator('#formLogin button[type=submit]').click();
+   await pagina.locator('#painelConta').waitFor({state:'visible'});
+   if(i===1)await pagina.locator('#loop03MenuIntegrado').click();
+   const [resposta]=await Promise.all([
+    pagina.waitForResponse(r=>r.url()===rota&&r.status()===200),
+    pagina.locator('#abaFinanceiro').click()
+   ]);
+   const d=await resposta.json(),c=casos[i],quadro=pagina.locator('#finConferenciaTitular');
+   assert.equal(d.financeiroReal,false);
+   assert.equal(d.sacavel,false);
+   assert.deepEqual(d.posicoes.map(p=>p.numero),c?[c.posicao]:[]);
+   assert.equal(d.bonusCentavos,c?.bonus??0);
+   assert.equal(d.participacaoCentavos,c?.participacao??0);
+   if(c){
+    await quadro.waitFor({state:'visible'});
+    assert.equal(await quadro.textContent(),'Conferência · Bônus: '+dinheiro(c.bonus)+
+     ' · Distribuição: '+dinheiro(c.participacao)+' · Posição #'+c.posicao+': '+dinheiro(c.bonus+c.participacao));
+   }else await quadro.waitFor({state:'hidden'});
+   assert.equal(await pagina.locator('#finSaldoPosicoes').innerText(),'—');
+   await pagina.locator('#finEscolherPosicoes').click();
+   await pagina.locator('#finValorSaque').fill('25');
+   await pagina.locator('#finSolicitarSaque').click();
+   await pagina.locator('#finSaqueResposta').filter({hasText:/Saque indisponível no momento/}).waitFor();
+   await contexto.close();
+  }
+  console.log('FINANCEIRO_INDIVIDUAL_CHROMIUM_OK titulares=3 com_credito=2 sem_credito=1 sqlite_reaberto=1 saque_bloqueado=1');
+ }finally{
+  await browser?.close();
+  if(server?.listening)await new Promise(resolve=>server.close(resolve));
+  contas?.banco.close();bancada?.db.close();
+  fs.rmSync(pasta,{recursive:true,force:true});
+ }
+}
+
 async function main(){
+ if(process.argv.includes('--financeiro-individual'))return validarFinanceiroIndividual();
  const banco=new DatabaseSync(':memory:');
  banco.exec('PRAGMA foreign_keys=ON');
  const contas=new IdentidadeClienteLoopReal({
