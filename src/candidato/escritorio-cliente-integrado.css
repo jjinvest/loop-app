@@ -625,6 +625,9 @@ body.loop03-logado main>.mensagem-pagina{margin:0 0 .75rem}
  z-index:2;
 }
 .cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .tabuleiro-centro > .bola-tabuleiro-interior{
+ width:84%;height:84%;
+}
  .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .selo-posicao-demo{
  position:absolute;inset:24% 3% auto;display:block;width:94%;max-width:none;margin:0;
  font-size:clamp(9px,1.45vw,13px);line-height:1.05;text-align:center;

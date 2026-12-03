@@ -520,7 +520,7 @@
     },
     {
       "path": "src/candidato/escritorio-cliente-integrado.css",
-      "sha": "a6ab078d5e189264f47c1b4f9fb3923d926cf54c"
+      "sha": "31515a0389b6003d030d67bf4ecc1aaceae65f0e"
     },
     {
       "path": "src/candidato/operador-em-tela.js",
@@ -7405,6 +7405,13 @@
       "antes": "0b1a4dc32f8a8a7b716a6b1d27cae5854f875413",
       "depois": "89c71542179e778d8dca0550a24125424e95895b",
       "objetivo": "Atualizar a asserção estrutural para a regra que produz 78% medidos sobre o encaixe completo; validação geométrica adicional é feita em Chromium."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/candidato/escritorio-cliente-integrado.css",
+      "antes": "a6ab078d5e189264f47c1b4f9fb3923d926cf54c",
+      "depois": "31515a0389b6003d030d67bf4ecc1aaceae65f0e",
+      "objetivo": "Compensar a borda mais espessa do centro para manter a bola interna próxima de 78% do diâmetro externo também no celular."
     }
   ]
 }
