@@ -1,6 +1,6 @@
 # Documentação central — LOOP 3.0 / AKITEMM
 
-Entrada única para continuidade. A branch desenvolvimento é a única base de trabalho; main será a versão real após aprovação e migração controlada. O código publicado ainda está na branch anterior.
+Entrada única para continuidade. A branch desenvolvimento é a única base de trabalho; main será a versão real após aprovação e migração controlada. A última referência publicada registrada neste acervo pertence à branch anterior. Consulte [a política de aprovação e publicação](../AGENTS.md) antes de executar qualquer promoção.
 
 ## Fontes vigentes
 - [Índice vigente e decisões datadas](LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md)
@@ -8,6 +8,7 @@ Entrada única para continuidade. A branch desenvolvimento é a única base de t
 - [Comando mestre](COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md)
 - [CHANGELOG](../CHANGELOG.md)
 - [Inventário de branches](INVENTARIO_CONSOLIDACAO_BRANCHES_20261201.md)
+- [Conferência das 26 reservadas e preparação da promoção](limpeza-branches/REVISAO_RESERVADAS_20261203.md)
 
 ## Acervo recuperado de 26/11/2026
 Os guias abaixo são históricos, não ordens novas. Decisões posteriores e fontes vigentes prevalecem; não executar instruções operacionais antigas. Nenhum dado ou segredo deve ser copiado para o repositório.

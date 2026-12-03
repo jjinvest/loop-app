@@ -170,6 +170,8 @@ Auditoria de 01/12/2026. 185 branches. 159 candidatas, 26 reservadas. As candida
 
 ## Não excluir nesta etapa
 
+Consulte a [conferência individual de 03/12/2026](REVISAO_RESERVADAS_20261203.md) para os SHAs verificados, as decisões de preservação e as pendências de promoção.
+
 - `ajuste/conexoes-compartilhadas-20261125` — `8ce9cfcd4e94d4a38c580a4dba4a8f642da50869`
 - `ajuste/distribuicao-cartoes-ordem-20261124` — `bc463ea03d87b9ebec52bc316937efd29c356c14`
 - `ajuste/transicao-sessao-sem-piscada-20261125` — `296d1f0bb3bb1734e3ac3de747d457e8cfc072e1`

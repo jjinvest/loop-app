@@ -46,3 +46,10 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Recuperada ocultação temporária da entrada durante consulta de sessão (296d1f0), sem mudar autenticação.
 - Limitado índice do relógio às luzes planejadas (c8e933e), preservando modos e bloqueios atuais.
 - Adicionadas duas regressões e atualizados hashes candidatos. CI pendente; nenhuma promoção ou alteração de banco.
+
+## 2026-12-03 — Consolidação e auditoria de preservação
+
+- Recuperada de `0f9910b` a configuração auditada de cores da vitrine sem exigir chave de pedidos. A validação da cópia verifica o histórico da classificação, e a habilitação de pedidos continua separada. Checkout e regras financeiras reais permanecem bloqueados.
+- Atualizada a leitura vigente para trabalhar em desenvolvimento e aguardar aprovação explícita antes de promover para main e publicar no Railway. Incluída a [conferência das 26 reservadas](docs/limpeza-branches/REVISAO_RESERVADAS_20261203.md) com os 20 históricos divergentes, a conferência das 159 candidatas, o stash e os passos da futura promoção.
+- Node 24 no Termux: 52 testes direcionados passaram em três execuções, sem falhas. Cobertura de classificação, trava de base, sessão, relógio, caixa, espelhamento, banners e reinício do motor. A suíte geral no Termux encontrou restrição de hard links (`EACCES`) em restaurações. Validação integral do novo HEAD pelo CI Linux.
+- Pendentes: equivalência funcional das divergências indicadas na conferência, verificação do Railway produtivo e aprovação para promoção e limpeza.

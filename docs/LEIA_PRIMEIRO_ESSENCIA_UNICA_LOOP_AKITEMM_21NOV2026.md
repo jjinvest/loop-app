@@ -1,6 +1,6 @@
 # LEIA PRIMEIRO — ESSÊNCIA ÚNICA DO LOOP 3.0 / AKITEMM
 
-**Decisão do idealizador reconfirmada em 21/11/2026.** Documento de continuidade obrigatório para outra IA, desenvolvedor, auditor e operador. Fonte de trabalho: repositório `jjinvest/loop-app`, branch ativa `feature/unificar-escritorio-real-20261105`. Verifique o HEAD, as telas congeladas, o código publicado e os testes antes de editar. Não recomece o projeto. Documentos antigos são histórico; em caso de conflito, prevalece a última decisão explícita do proprietário. **Este documento não atesta dinheiro real liberado nem conformidade jurídica.**
+**Decisão do idealizador reconfirmada em 21/11/2026.** Documento de continuidade obrigatório para outra IA, desenvolvedor, auditor e operador. Fonte de trabalho: repositório `jjinvest/loop-app`, branch de trabalho `desenvolvimento`, conforme [política de integração e publicação](../AGENTS.md). Verifique o HEAD, as telas congeladas, o código publicado e os testes antes de editar. Não recomece o projeto. Documentos antigos são histórico; em caso de conflito, prevalece a última decisão explícita do proprietário. **Este documento não atesta dinheiro real liberado nem conformidade jurídica.**
 
 ## A essência em uma frase
 
