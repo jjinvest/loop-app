@@ -416,7 +416,7 @@
     },
     {
       "path": "scripts/testar-loja-mobile-browser.js",
-      "sha": "4a6ce87013f9c393e0a7d898e65ac03c1d97c44f"
+      "sha": "f47996ee65d3e8dea519773f8090e7dfd1fa48c0"
     },
     {
       "path": "scripts/validar-backup-offsite-checkout-staging.js",
@@ -6964,6 +6964,13 @@
       "antes": "2c4ce972d7b892d9127637d5d6a2f5d7aaecedb1",
       "depois": "4a6ce87013f9c393e0a7d898e65ac03c1d97c44f",
       "objetivo": "Jornada Chromium confirma o mesmo rótulo vigente EVENTO ESPECIAL no celular e no computador."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/testar-loja-mobile-browser.js",
+      "antes": "4a6ce87013f9c393e0a7d898e65ac03c1d97c44f",
+      "depois": "f47996ee65d3e8dea519773f8090e7dfd1fa48c0",
+      "objetivo": "Isolar o cadastro da dourada administrativa do cenário de ocupação da catraca no teste Chromium."
     }
   ]
 }

@@ -1240,21 +1240,42 @@ async function main(){
   await page.unroute(urlConcil);
   await page.locator('#atualizarCaixa2FinanceiroDemo').click();
   await page.getByText(/Configure o pré-lançamento fictício/).waitFor();
-  // A dourada manual é registrada na fila B sem consumir reserva nem gerar receita.
-  const [douradaManual]=await Promise.all([
-   page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/ponte-compras-convites-demo/douradas'&&
-    r.request().method()==='POST'),
-   page.locator('#criarDouradaManualDemo').click()
-  ]);
-  assert.equal(douradaManual.status(),200,await douradaManual.text());
-  const provaDourada=await douradaManual.json();
-  assert.equal(provaDourada.resultado.fila,'B');
-  assert.equal(provaDourada.resultado.reservaConsumidaCentavos,0);
-  assert.equal(provaDourada.resultado.receitaNovaCentavos,0);
-  assert.equal(provaDourada.aporteInternoDemonstrativo,false);
-  assert.equal(provaDourada.pagamentosReais,false);
-  await page.locator('#listaDouradasManuaisDemo li').getByText(
-   new RegExp('Posição #'+provaDourada.resultado.posicaoId+'\\b')).waitFor();
+  // O cadastro da dourada usa outro banco para manter a fixture da catraca independente.
+  const bancoDourada=new RepositorioCatalogoSQLite({caminho:':memory:'});
+  const servidorDourada=criarAppAdminLaboratorio({repositorio:bancoDourada,segredo:admin})
+   .listen(0,'127.0.0.1');
+  const contextoDourada=await browser.newContext({
+   viewport:{width:390,height:812},deviceScaleFactor:1,isMobile:true,hasTouch:true
+  });
+  try{
+   if(!servidorDourada.listening)await once(servidorDourada,'listening');
+   const paginaDourada=await contextoDourada.newPage();
+   paginaDourada.on('pageerror',erro=>erros.push('dourada: '+erro.message));
+   await paginaDourada.goto('http://127.0.0.1:'+servidorDourada.address().port+'/admin/financeiro-demo',
+    {waitUntil:'networkidle'});
+   await paginaDourada.locator('#chaveFinanceiroDemo').fill(admin);
+   await paginaDourada.locator('#abrirFinanceiroDemo').click();
+   await paginaDourada.locator('#dadosFinanceiroDemo').waitFor({state:'visible'});
+   // A dourada manual é registrada na fila B sem consumir reserva nem gerar receita.
+   const [douradaManual]=await Promise.all([
+    paginaDourada.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/ponte-compras-convites-demo/douradas'&&
+     r.request().method()==='POST'),
+    paginaDourada.locator('#criarDouradaManualDemo').click()
+   ]);
+   assert.equal(douradaManual.status(),200,await douradaManual.text());
+   const provaDourada=await douradaManual.json();
+   assert.equal(provaDourada.resultado.fila,'B');
+   assert.equal(provaDourada.resultado.reservaConsumidaCentavos,0);
+   assert.equal(provaDourada.resultado.receitaNovaCentavos,0);
+   assert.equal(provaDourada.aporteInternoDemonstrativo,false);
+   assert.equal(provaDourada.pagamentosReais,false);
+   await paginaDourada.locator('#listaDouradasManuaisDemo li').getByText(
+    new RegExp('Posição #'+provaDourada.resultado.posicaoId+'\\b')).waitFor();
+  }finally{
+   await contextoDourada.close();
+   await new Promise(resolve=>servidorDourada.close(resolve));
+   bancoDourada.fechar();
+  }
   await page.locator('#centroFinanceiroDemo').selectOption('dourado');
   await page.locator('#abrirFinanceiroDemo').click();
   await page.locator('#dadosFinanceiroDemo').waitFor({state:'visible'});
