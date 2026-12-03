@@ -440,7 +440,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "f6dce9d69bf23025a8cdc91d0ef93716e3e55894"
+      "sha": "0535e3c50047e0a3c459bfd3eb78b0f28a5f6ba9"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -7062,6 +7062,13 @@
       "antes": "99b3ce520c83d93626f44f2c3385374da5a13547",
       "depois": "fe828ab20673cae5aa3e2865182470c474219668",
       "objetivo": "Validar os lançamentos existentes por contas de teste autenticáveis em SQLite descartável."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/validar-identidade-real-navegador.js",
+      "antes": "f6dce9d69bf23025a8cdc91d0ef93716e3e55894",
+      "depois": "0535e3c50047e0a3c459bfd3eb78b0f28a5f6ba9",
+      "objetivo": "Aceitar as referências reais do lote de ensaio extraído em modo somente leitura."
     }
   ]
 }

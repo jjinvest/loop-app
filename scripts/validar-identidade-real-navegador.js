@@ -180,7 +180,7 @@ async function validarFinanceiroIndividual(){
   let bonusCount=0,participacaoCount=0;
   for(const l of fixture.lancamentos){
    const p=participantes.get(l.participante);
-   if(!p||p.posicao!==l.posicao||!/^pdf-teste-[1-9][0-9]*-[1-9][0-9]*$/.test(l.referencia)||
+   if(!p||p.posicao!==l.posicao||!/^(?:pdf-teste-[1-9][0-9]*-[1-9][0-9]*|indicacao-[1-9][0-9]*-[1-9][0-9]*)$/.test(l.referencia)||
       refs.has(l.referencia)||!Number.isSafeInteger(l.valor)||l.valor<=0||
       !Number.isSafeInteger(l.registradoEm)||l.registradoEm<=0||
       !['BONUS','LOOP_CENTRO'].includes(l.destino))
