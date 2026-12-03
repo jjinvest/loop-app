@@ -1240,15 +1240,21 @@ async function main(){
   await page.unroute(urlConcil);
   await page.locator('#atualizarCaixa2FinanceiroDemo').click();
   await page.getByText(/Configure o pré-lançamento fictício/).waitFor();
-  // Sem reserva demonstrativa, nem o ADMIN pode criar posicao gratuita.
-  await page.locator('#criarDouradaManualDemo').click();
-  await page.getByText(/Não foi possível criar:.*Configure o pré-lançamento e a reserva demonstrativa/).waitFor();
-  assert.equal(await page.locator('#listaDouradasManuaisDemo li').count(),0);
-  const douradaNegada=await fetch(base+'/api/admin/ponte-compras-convites-demo/douradas',{
-   method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+admin},
-   body:JSON.stringify({eventoId:'dourada-sem-reserva-browser'})
-  });
-  assert.equal(douradaNegada.status,409);
+  // A dourada manual é registrada na fila B sem consumir reserva nem gerar receita.
+  const [douradaManual]=await Promise.all([
+   page.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/ponte-compras-convites-demo/douradas'&&
+    r.request().method()==='POST'),
+   page.locator('#criarDouradaManualDemo').click()
+  ]);
+  assert.equal(douradaManual.status(),200,await douradaManual.text());
+  const provaDourada=await douradaManual.json();
+  assert.equal(provaDourada.resultado.fila,'B');
+  assert.equal(provaDourada.resultado.reservaConsumidaCentavos,0);
+  assert.equal(provaDourada.resultado.receitaNovaCentavos,0);
+  assert.equal(provaDourada.aporteInternoDemonstrativo,false);
+  assert.equal(provaDourada.pagamentosReais,false);
+  await page.locator('#listaDouradasManuaisDemo li').getByText(
+   new RegExp('Posição #'+provaDourada.resultado.posicaoId+'\\b')).waitFor();
   await page.locator('#centroFinanceiroDemo').selectOption('dourado');
   await page.locator('#abrirFinanceiroDemo').click();
   await page.locator('#dadosFinanceiroDemo').waitFor({state:'visible'});

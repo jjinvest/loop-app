@@ -253,14 +253,19 @@ class BancadaModulosLoopSQLite{
   if(!/^[a-f0-9]{64}$/.test(chaveTitular||''))falha('CONFERENCIA_TITULAR_INVALIDO');
   const {geracao}=this._linha('CATRACA');
   const posicoes=this.db.prepare([
-   "SELECT v.posicao AS numero,COALESCE(SUM(CASE WHEN l.destino='LOOP_CENTRO' THEN l.valor ELSE 0 END),0) AS participacaoCentavos,",
+   "SELECT v.posicao AS numero,v.registrado_em AS vinculadoEm,COALESCE(SUM(CASE WHEN l.destino='LOOP_CENTRO' THEN l.valor ELSE 0 END),0) AS participacaoCentavos,",
    "COALESCE(SUM(CASE WHEN l.destino='BONUS' THEN l.valor ELSE 0 END),0) AS bonusCentavos",
    'FROM loop_teste_fluxo_titulares v LEFT JOIN loop_teste_fluxo_lancamentos l ON l.geracao=v.geracao AND l.posicao=v.posicao',
    'WHERE v.geracao=? AND v.chave=? GROUP BY v.posicao ORDER BY v.posicao'
   ].join(' ')).all(geracao,chaveTitular);
+  const participacaoCentavos=posicoes.reduce((n,p)=>n+p.participacaoCentavos,0);
+  const bonusCentavos=posicoes.reduce((n,p)=>n+p.bonusCentavos,0);
+  if(![participacaoCentavos,bonusCentavos].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     posicoes.some(p=>![p.vinculadoEm,p.participacaoCentavos,p.bonusCentavos]
+      .every(n=>Number.isSafeInteger(n)&&n>=0)))
+   falha('CONFERENCIA_LANCAMENTO_DIVERGENTE');
   return {origem:'LIVRO_CONFERENCIA_ISOLADO',financeiroReal:false,sacavel:false,
-   posicoes,participacaoCentavos:posicoes.reduce((n,p)=>n+p.participacaoCentavos,0),
-   bonusCentavos:posicoes.reduce((n,p)=>n+p.bonusCentavos,0)};
+   geracao,posicoes,participacaoCentavos,bonusCentavos};
  }
  _prepararFluxo(row,sim,total=100){
   if(row.catraca_ativa===1)falha('BANCADA_CATRACA_ATIVA');

@@ -2533,23 +2533,26 @@
   if(modoOperadorAtual||!csrf||$('painelConta')?.hidden!==false||
      $('conteudoFinanceiro')?.hidden!==false||conferenciaFinanceiraConsultando)return;
   conferenciaFinanceiraConsultando=true;
-  const versao=versaoEntradaOperador,token=csrf;
-  const atual=()=>!modoOperadorAtual&&csrf===token&&versaoEntradaOperador===versao&&$('painelConta')?.hidden===false;
+  const atual=verificarConsultaFinanceira();
   try{
    const r=await fetch('/api/financeiro/conferencia',{credentials:'same-origin',cache:'no-store'});
    if(!r.ok)throw Error('CONFERENCIA_INDISPONIVEL');
    const d=await r.json();
    if(!atual())return;
    if(d.origem!=='LIVRO_CONFERENCIA_ISOLADO'||d.financeiroReal!==false||d.sacavel!==false||
+      !Number.isSafeInteger(d.geracao)||d.geracao<0||
       !Array.isArray(d.posicoes)||d.posicoes.length>10||
+      new Set(d.posicoes.map(p=>p?.numero)).size!==d.posicoes.length||
       ![d.bonusCentavos,d.participacaoCentavos].every(n=>Number.isSafeInteger(n)&&n>=0)||
-      d.posicoes.some(p=>!Number.isSafeInteger(p.numero)||p.numero<1||
-       ![p.bonusCentavos,p.participacaoCentavos].every(n=>Number.isSafeInteger(n)&&n>=0)))
+      d.posicoes.some(p=>!Number.isSafeInteger(p?.numero)||p.numero<1||
+       ![p.vinculadoEm,p.bonusCentavos,p.participacaoCentavos].every(n=>Number.isSafeInteger(n)&&n>=0))||
+      d.bonusCentavos!==d.posicoes.reduce((n,p)=>n+p.bonusCentavos,0)||
+      d.participacaoCentavos!==d.posicoes.reduce((n,p)=>n+p.participacaoCentavos,0))
     throw Error('CONFERENCIA_RESPOSTA_INVALIDA');
    if(!d.posicoes.length){$('finConferenciaTitular')?.remove();return;}
    let p=$('finConferenciaTitular');
    if(!p){p=document.createElement('p');p.id='finConferenciaTitular';p.setAttribute('role','status');$('estadoFinanceiro').after(p);}
-   p.textContent='CONFERÊNCIA · valores fictícios, não sacáveis. Bônus: '+formatarDinheiroReal(d.bonusCentavos)+
+   p.textContent='Conferência · Bônus: '+formatarDinheiroReal(d.bonusCentavos)+
     ' · Distribuição: '+formatarDinheiroReal(d.participacaoCentavos)+' · '+
     d.posicoes.map(x=>'Posição #'+x.numero+': '+formatarDinheiroReal(x.participacaoCentavos+x.bonusCentavos)).join(' | ');
   }catch{if(atual())$('finConferenciaTitular')?.remove();}

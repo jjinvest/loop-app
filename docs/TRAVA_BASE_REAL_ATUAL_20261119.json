@@ -416,7 +416,7 @@
     },
     {
       "path": "scripts/testar-loja-mobile-browser.js",
-      "sha": "cb1b9a352a7ff13ad0d829dd3839a32f4eaae640"
+      "sha": "2c4ce972d7b892d9127637d5d6a2f5d7aaecedb1"
     },
     {
       "path": "scripts/validar-backup-offsite-checkout-staging.js",
@@ -1352,7 +1352,7 @@
     },
     {
       "path": "src/producao/bancada-modulos-loop-sqlite.js",
-      "sha": "418e1fc582a7605a77f6481879932966fcd4df3c"
+      "sha": "4004c5b02d6290f317f00e66a09f1afab39df860"
     },
     {
       "path": "src/producao/banner-mosaico-sqlite.js",
@@ -1508,7 +1508,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "2735ff73fa2310d89a0276999c68060a49778752"
+      "sha": "03ef8dd2932fbc6ce5853a7cc16451cf9360cefa"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -2232,7 +2232,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "fa2b09c98863fdc041c05ce6038bfd3fb0d368f2"
+      "sha": "451440e88cf10663cd778817ccedbf3826b0b40b"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -2480,7 +2480,7 @@
     },
     {
       "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
-      "sha": "4f24c7dd6dd26ac6d7c0ac93de14ce0b28d0ecf9"
+      "sha": "4119b2f6b57962f46f62872ca6c4cee777cd7737"
     },
     {
       "path": "test/conta-unica-login-concorrente-regressao.test.js",
@@ -6922,6 +6922,41 @@
       "antes": "b46d18d5cc578992f0f5e7f9b4714a3316ebbfcf",
       "depois": "cb1b9a352a7ff13ad0d829dd3839a32f4eaae640",
       "objetivo": "Prova focada de endereço no Chromium e confirmação de pré-pedido pela API autenticada em laboratório."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/testar-loja-mobile-browser.js",
+      "antes": "cb1b9a352a7ff13ad0d829dd3839a32f4eaae640",
+      "depois": "2c4ce972d7b892d9127637d5d6a2f5d7aaecedb1",
+      "objetivo": "Validação direcionada de jornada AKITEMM e consistência da conferência individual, em desenvolvimento."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/bancada-modulos-loop-sqlite.js",
+      "antes": "418e1fc582a7605a77f6481879932966fcd4df3c",
+      "depois": "4004c5b02d6290f317f00e66a09f1afab39df860",
+      "objetivo": "Validação direcionada de jornada AKITEMM e consistência da conferência individual, em desenvolvimento."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "2735ff73fa2310d89a0276999c68060a49778752",
+      "depois": "03ef8dd2932fbc6ce5853a7cc16451cf9360cefa",
+      "objetivo": "Validação direcionada de jornada AKITEMM e consistência da conferência individual, em desenvolvimento."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "fa2b09c98863fdc041c05ce6038bfd3fb0d368f2",
+      "depois": "451440e88cf10663cd778817ccedbf3826b0b40b",
+      "objetivo": "Validação direcionada de jornada AKITEMM e consistência da conferência individual, em desenvolvimento."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
+      "antes": "4f24c7dd6dd26ac6d7c0ac93de14ce0b28d0ecf9",
+      "depois": "4119b2f6b57962f46f62872ca6c4cee777cd7737",
+      "objetivo": "Validação direcionada de jornada AKITEMM e consistência da conferência individual, em desenvolvimento."
     }
   ]
 }

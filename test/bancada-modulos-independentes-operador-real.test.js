@@ -3,10 +3,12 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {DatabaseSync}=require('node:sqlite');
 const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
 const {BancadaModulosLoopSQLite}=
  require('../src/producao/bancada-modulos-loop-sqlite');
-function contexto(modo='MANUAL'){
- const db=new DatabaseSync(':memory:');
+function contexto(modo='MANUAL',arquivo=':memory:'){
+ const db=new DatabaseSync(arquivo);
  let ts=Date.parse('2026-11-23T12:00:00Z');
  const agenda={modo,metaCentrosDia:1,metaDataAlvo:null,
   janelaInicio:'09:00',janelaFim:'18:00'};
@@ -624,7 +626,12 @@ test('PDF pago individual alimenta caixa, produto e comprador distinto, posiçã
 });
 
 test('titular explicitamente vinculado lê somente créditos fictícios de sua posição, sem saque nem reatribuição',t=>{
- const c=contexto();t.after(()=>c.db.close());c.agenda.metaCentrosDia=0;c.acao('CATRACA_PREPARAR_100');
+ const pasta=fs.mkdtempSync(path.join(os.tmpdir(),'loop-vinculo-'));
+ const arquivo=path.join(pasta,'conferencia.sqlite');
+ const c=contexto('MANUAL',arquivo);
+ let aberto=c.db;
+ t.after(()=>{aberto?.close();fs.rmSync(pasta,{recursive:true,force:true});});
+ c.agenda.metaCentrosDia=0;c.acao('CATRACA_PREPARAR_100');
  const {chaveTitularConferencia}=require('../src/producao/bancada-modulos-loop-sqlite');
  const chave=Buffer.alloc(32,7),a=chaveTitularConferencia(chave,'conta-a'),b=chaveTitularConferencia(chave,'conta-b');
  const p=c.teste.consultar().catraca.filaA[0].id;
@@ -643,11 +650,23 @@ test('titular explicitamente vinculado lê somente créditos fictícios de sua p
  const x=c.teste.consultarTitularConferencia(a);
  assert.equal(x.participacaoCentavos,75000);assert.equal(x.financeiroReal,false);assert.equal(x.sacavel,false);
  assert.equal(x.posicoes.length,1);assert.equal(x.posicoes[0].numero,p);
- assert.equal(x.bonusCentavos,c.db.prepare("SELECT COALESCE(SUM(valor),0) n FROM loop_teste_fluxo_lancamentos WHERE destino='BONUS' AND posicao=?").get(p).n);
+ const vinculo=c.db.prepare('SELECT geracao,registrado_em FROM loop_teste_fluxo_titulares WHERE posicao=?').get(p);
+ assert.equal(x.geracao,vinculo.geracao);
+ assert.equal(x.posicoes[0].vinculadoEm,vinculo.registrado_em);
+ for(const [destino,campo] of [['LOOP_CENTRO','participacaoCentavos'],['BONUS','bonusCentavos']]){
+  const {n}=c.db.prepare('SELECT COALESCE(SUM(valor),0) n FROM loop_teste_fluxo_lancamentos WHERE destino=? AND posicao=? AND geracao=?').get(destino,p,x.geracao);
+  assert.equal(x[campo],n);
+  assert.equal(x.posicoes[0][campo],n);
+ }
  assert.deepEqual(c.teste.consultarTitularConferencia(b).posicoes,[]);
- const reiniciado=new BancadaModulosLoopSQLite({banco:c.db,consultarAgenda:()=>c.agenda});
+ assert.equal(JSON.stringify(x).includes(a),false);
+ aberto.close();
+ aberto=null;
+ aberto=new DatabaseSync(arquivo);
+ const reiniciado=new BancadaModulosLoopSQLite({banco:aberto,consultarAgenda:()=>c.agenda});
  assert.deepEqual(reiniciado.consultarTitularConferencia(a),x);
- assert.equal(c.db.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'loop_real_%'").get().n,0);
+ assert.deepEqual(reiniciado.consultarTitularConferencia(b).posicoes,[]);
+ assert.equal(aberto.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'loop_real_%'").get().n,0);
 });
 
 test('START repetido no lote mantém a próxima luz e a continuidade na virada do dia',t=>{

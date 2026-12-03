@@ -94,3 +94,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Consolidado o estado das seis missões e a distinção entre testes autenticados e verificações públicas de produção.
 - A jornada móvel passou pela gravação e releitura do endereço e revelou outra expectativa textual antiga. O passo seguinte passa a conferir o pré-pedido exato no SQLite e o estado vigente sem cobrança Pix.
 - Adicionada prova isolada no Chromium para salvar o endereço e reabrir a página no celular. A jornada ampla verifica o estado do pré-pedido pela API e o identificador renderizado, pois a lista usa linguagem de laboratório distinta do contrato do Sandbox.
+
+### Conexões internas e jornada AKITEMM — 03/12/2026
+- A conferência individual informa a geração do lote e a data do vínculo persistido. O Financeiro valida os totais contra as posições e a visibilidade da sessão antes de exibir a consulta.
+- A jornada de navegador confere a inclusão da posição dourada manual na fila B, com reserva consumida e receita nova em zero, conforme o contrato vigente.
+- Aprovaram localmente quatro testes direcionados de isolamento entre titulares, reabertura do SQLite, espelhamento autenticado, consistência do painel e trava dos 24 arquivos visuais. Publicação sujeita a aprovação.
