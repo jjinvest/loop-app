@@ -190,7 +190,11 @@ async function iniciar(ambiente=process.env,opcoes={}){
    bancadaOperacional.comandar({idOperacao:'bonus-confirmados-1000-20261126',
     acao:'CATRACA_CONCILIAR_BONUS'});
    const x=bancadaOperacional.consultar().catraca;
+   const fluxo=bancadaOperacional.projetarDistribuicao(x).agenda.fluxoControlado;
    const resumo={posicoes:x.filaA.length+x.filaB.length,
+    dataBrasilia:fluxo.dataHoje,metaLuzesDia:fluxo.metaCentrosDia*6,
+    eventosHoje:fluxo.contadores.eventosHoje,ciclosHoje:fluxo.contadores.ciclosHoje,
+    eventosNoCiclo:fluxo.eventos,
     amarelas:x.filaA.length,douradas:x.filaB.filter(p=>p.dourada).length,
     azuis:x.filaB.filter(p=>p.pendente).length,
     brancas:x.filaB.filter(p=>!p.dourada&&!p.pendente).length,

@@ -288,7 +288,7 @@
     },
     {
       "path": "scripts/iniciar-identidade-real-loop.js",
-      "sha": "27d40e0cd782301ea32a307d263c9e0ce5053551"
+      "sha": "c3384d1f4516f04a6f07634e3074c533c7c4dfa6"
     },
     {
       "path": "scripts/iniciar-identidade-real-preparacao.js",
@@ -6880,6 +6880,13 @@
       "antes": "cd094925d218037cd315e8bb7c9bac80e9dfaed7",
       "depois": "db5394e773dce87fe3232c7eac347a952c1a9fbb",
       "objetivo": "Entrada pública permite somente GET do espelho autenticado da Distribuição."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/iniciar-identidade-real-loop.js",
+      "antes": "27d40e0cd782301ea32a307d263c9e0ce5053551",
+      "depois": "c3384d1f4516f04a6f07634e3074c533c7c4dfa6",
+      "objetivo": "Registro de inicialização comprova a projeção compartilhada do dia sem dados de titulares."
     }
   ]
 }
