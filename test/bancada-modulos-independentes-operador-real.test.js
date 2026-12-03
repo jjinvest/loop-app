@@ -384,7 +384,9 @@ test('saldos do lote são compartilhados por projeção única, sem prova bancá
  assert.throws(()=>ctx.conferirSaldoCompartilhado({...f,financeiroReal:true}),/SALDOS_DIVERGENTES/);
  assert.ok(office.includes('if(x.financeiro)aplicarSaldoCompartilhado(x.financeiro)'));
  assert.ok(office.includes("if(!nick&&visualTesteModulo==='CATRACA')"));
- assert.ok(office.includes("if(visualTesteModulo==='CATRACA')aplicarSaldoCompartilhado(await consultarSaldoCompartilhado())"));
+ const douradas=office.slice(office.indexOf('  async function lerDouradas('),
+  office.indexOf("  $('adminDouradasAtualizar')"));
+ assert.match(douradas,/if\(visualTesteModulo==='CATRACA'\)\{\s*const saldo=await consultarSaldoCompartilhado\(\);\s*if\(!atual\(\)\)return;\s*aplicarSaldoCompartilhado\(saldo\);/);
 });
 
 test('mil posições: composição autorizada, geração anterior preservada e nenhum START',t=>{

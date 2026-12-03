@@ -2224,7 +2224,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "989838a99241f900156cbea31050ed3b47956e5c"
+      "sha": "0c378025b7fdf0a0c3e7218f615f075c41a49b73"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -6655,6 +6655,13 @@
       "antes": "1be378cab0fa4019adbbd0922f57c5b3dbc21add",
       "depois": "989838a99241f900156cbea31050ed3b47956e5c",
       "objetivo": "Recupera de 8ce9cfcd a prova dos contadores diários e históricos no teste dos 100 PDFs."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "989838a99241f900156cbea31050ed3b47956e5c",
+      "depois": "0c378025b7fdf0a0c3e7218f615f075c41a49b73",
+      "objetivo": "Prova da projeção compartilhada das douradas inclui a nova barreira de sessão entre consulta e atualização."
     }
   ]
 }
