@@ -18,21 +18,20 @@ function carregarConfiguracao(ambiente){
    throw Error('RECUPERACAO_DR_SEGREDO_AUSENTE');
   return Buffer.from(value,'hex');
  };
- const nome=ambiente.LOOP_DR_MANIFESTO_ARQUIVO;
- const nomeChavePublica=ambiente.LOOP_DR_CHAVE_PUBLICA_MANIFESTO_ARQUIVO;
- if(typeof nomeChavePublica!=='string'||!path.isAbsolute(nomeChavePublica)||
-    /^(\/dados-reais\/|\/dados-preview\/)/.test(nomeChavePublica)||
-    !fs.existsSync(nomeChavePublica)||
-    !fs.lstatSync(nomeChavePublica).isFile()||
-    fs.lstatSync(nomeChavePublica).isSymbolicLink()||
-    fs.statSync(nomeChavePublica).size>8192)
-  throw Error('RECUPERACAO_DR_CHAVE_PUBLICA_NAO_CONFIGURADA');
- if(typeof nome!=='string'||!path.isAbsolute(nome)||
-    /^(\/dados-reais\/|\/dados-preview\/)/.test(nome)||
-    !fs.existsSync(nome)||!fs.lstatSync(nome).isFile()||
-    fs.lstatSync(nome).isSymbolicLink()||
-    fs.statSync(nome).size>8192)
-  throw Error('RECUPERACAO_DR_MANIFESTO_FORA_DA_ORIGEM_OBRIGATORIO');
+ const verificarArquivo=(nome,codigo)=>{
+  if(typeof nome!=='string'||!path.isAbsolute(nome))
+   throw Error(codigo);
+  const stat=fs.lstatSync(nome,{throwIfNoEntry:false});
+  if(!stat?.isFile()||stat.size>8192)throw Error(codigo);
+  const real=fs.realpathSync(nome);
+  if(/^\/(dados-reais|dados-preview)(?:\/|$)/.test(real))
+   throw Error(codigo);
+  return real;
+ };
+ const nome=verificarArquivo(ambiente.LOOP_DR_MANIFESTO_ARQUIVO,
+  'RECUPERACAO_DR_MANIFESTO_FORA_DA_ORIGEM_OBRIGATORIO');
+ const nomeChavePublica=verificarArquivo(ambiente.LOOP_DR_CHAVE_PUBLICA_MANIFESTO_ARQUIVO,
+  'RECUPERACAO_DR_CHAVE_PUBLICA_NAO_CONFIGURADA');
  let atestacaoManifesto;
  try{atestacaoManifesto=JSON.parse(fs.readFileSync(nome,'utf8'));}
  catch{throw Error('RECUPERACAO_DR_MANIFESTO_INVALIDO');}

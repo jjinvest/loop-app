@@ -79,8 +79,11 @@ function validarAcervoMidia(arquivo){
   }
   const tv='akitemm_video_produto_versoes_real',ta='akitemm_video_produto_atual_real';
   if(tabelas.has(tv)!==tabelas.has(ta))falha('BACKUP_MIDIA_VIDEO_ESQUEMA_INCOMPLETO');
+  let videosAtuais=0,versoesVideos=0;
   if(tabelas.has(tv)){
+   videosAtuais=count(ta);
    for(const v of db.prepare('SELECT sha256,bytes,conteudo FROM '+tv).iterate()){
+    versoesVideos++;
     if(!(v.conteudo instanceof Uint8Array)||v.bytes!==v.conteudo.length||createHash('sha256').update(v.conteudo).digest('hex')!==v.sha256)falha('BACKUP_MIDIA_VIDEO_CORROMPIDO');
    }
    if(db.prepare('SELECT COUNT(*) AS n FROM '+ta+' a LEFT JOIN '+tv+' v ON a.produto_id=v.produto_id AND a.versao=v.versao WHERE v.produto_id IS NULL').get().n)falha('BACKUP_MIDIA_VIDEO_VERSAO_AUSENTE');
@@ -95,7 +98,7 @@ function validarAcervoMidia(arquivo){
     falha('BACKUP_MIDIA_BANNER_CORROMPIDO');
   }
   return Object.freeze({produtos,fotosAtuais,versoesFotos,
-   pdfsAtuais,versoesPdfs,banners,integridadeSQLite:'ok'});
+   pdfsAtuais,versoesPdfs,videosAtuais,versoesVideos,banners,integridadeSQLite:'ok'});
  }finally{db.close();}
 }
 async function baixarRestaurarMidia({get,buscar,tamanho,sha256Cifrado,

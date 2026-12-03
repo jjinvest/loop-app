@@ -37,7 +37,12 @@ function fixture(t){
   'FOREIGN KEY(produto_id,versao) REFERENCES',
   'akitemm_curso_pdf_versoes_real(produto_id,versao));',
   'CREATE TABLE admin_akitemm_banner_arquivos_v1(',
-  'id TEXT PRIMARY KEY,mime TEXT,imagem BLOB);'
+  'id TEXT PRIMARY KEY,mime TEXT,imagem BLOB);',
+  'CREATE TABLE akitemm_video_produto_versoes_real(',
+  'produto_id TEXT,versao INTEGER,sha256 TEXT,bytes INTEGER,conteudo BLOB,',
+  'PRIMARY KEY(produto_id,versao));',
+  'CREATE TABLE akitemm_video_produto_atual_real(',
+  'produto_id TEXT PRIMARY KEY,versao INTEGER);'
  ].join(' '));
  db.exec("INSERT INTO catalogo_produtos VALUES('tenis-preto');");
  const foto=Buffer.from('imagem-sem-dados-pessoais-conteudo-para-verificar-hash');
@@ -51,6 +56,10 @@ function fixture(t){
  db.exec("INSERT INTO akitemm_curso_pdf_atual_real VALUES('curso-livre',1);");
  db.prepare('INSERT INTO admin_akitemm_banner_arquivos_v1 VALUES(?,?,?)')
   .run('a'.repeat(32),'image/png',Buffer.alloc(50,11));
+ const video=Buffer.from('conteudo de video para prova de integridade');
+ db.prepare('INSERT INTO akitemm_video_produto_versoes_real VALUES(?,1,?,?,?)')
+  .run('tenis-preto',hash(video),video.length,video);
+ db.exec("INSERT INTO akitemm_video_produto_atual_real VALUES('tenis-preto',1);");
  t.after(()=>db.close());
  return {arquivo,db,chaveBackup:randomBytes(32)};
 }
@@ -159,6 +168,8 @@ test('DR de mídia autentica o manifesto antes do GET e restaura sem o banco de 
  assert.equal(r.fotosAtuais,1);
  assert.equal(r.banners,1);
  assert.equal(r.restauracaoIsoladaConfirmada,true);
+ assert.equal(r.videosAtuais,1);
+ assert.equal(r.versoesVideos,1);
  assert.equal(r.recuperacaoOutraRegiaoComprovada,false);
  assert.equal(fs.existsSync(f.arquivo),false);
 });

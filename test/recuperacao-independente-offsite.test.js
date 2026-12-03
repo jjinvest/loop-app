@@ -213,3 +213,17 @@ test('custodiante externo gera envelope sem expor chave e nao sobrepoe arquivo',
  assert.throws(()=>criarAtestacaoOffline({...env,LOOP_DR_CUSTODIANTE_AUTORIZADO:'NAO'}),
   {codigo:'DR_CUSTODIANTE_NAO_AUTORIZADO'});
 });
+
+test('executor DR recusa manifesto resolvido dentro de um volume ativo',t=>{
+ const {carregarConfiguracao}=require('../scripts/provar-recuperacao-independente-identidade');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'loop-dr-caminho-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const manifesto=path.join(dir,'manifesto.json');
+ fs.writeFileSync(manifesto,'{}');
+ const original=fs.realpathSync;
+ t.mock.method(fs,'realpathSync',nome=>nome===manifesto?
+  '/dados-reais/manifesto.json':original(nome));
+ assert.throws(()=>carregarConfiguracao({
+  LOOP_DR_EXECUCAO_AUTORIZADA:'SIM',LOOP_DR_MANIFESTO_ARQUIVO:manifesto
+ }),/RECUPERACAO_DR_MANIFESTO_FORA_DA_ORIGEM_OBRIGATORIO/);
+});

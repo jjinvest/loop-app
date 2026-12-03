@@ -273,7 +273,7 @@ test('100 PDFs: posições classificadas, caixa separado, START explícito e 100
  assert.equal(estado.financeiro.saldoCentavos,0);
  assert.equal(estado.financeiro.eventos,100);
  assert.deepEqual(estado.financeiro.contadores,{
-  eventosHistorico:100,eventosHoje:100,eventos24h:100,ciclosHoje:16,ciclosHistorico:16
+  eventosHistorico:100,eventosHoje:100,eventos24h:100,ciclosHoje:16,ciclos24h:16,ciclosHistorico:16
  });
  assert.equal(estado.tabuleiro.giros,16);
  assert.equal(estado.tabuleiro.eventosNoCiclo,4);
@@ -683,4 +683,9 @@ test('START repetido no lote mantém a próxima luz e a continuidade na virada d
  assert.equal(catraca.tabuleiro.eventosNoCiclo,0);
  assert.equal(catraca.financeiro.contadores.ciclosHoje,1);
  assert.equal(catraca.financeiro.eventos,6);
+ assert.equal(catraca.financeiro.contadores.ciclos24h,1);
+ c.mudarTempo(novo+3*60000+86400000);
+ const seguinte=c.teste.consultar().catraca.financeiro.contadores;
+ assert.equal(seguinte.ciclos24h,0);
+ assert.equal(seguinte.ciclosHistorico,1);
 });

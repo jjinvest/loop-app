@@ -74,3 +74,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - O backup de mídia inclui manifesto para custódia externa. O recuperador verifica o envelope assinado antes de fazer GET, confere tamanho e SHA-256 e restaura o catálogo em diretório temporário. A prova usou dados de teste e o arquivo original fora do caminho.
 - Passaram 33 testes direcionados de mídia, catálogo, autenticação pelo gateway, fotos, banners, filas e espelhamento. Mantidas as variantes visuais e comerciais que divergem das regras vigentes.
 - O catálogo de PDFs é informativo. O tipo PDF permanece fora do carrinho e frete físicos, com validação da API autenticada e o mesmo componente de detalhe da vitrine.
+
+### Fechamento da janela móvel e da prova de mídia
+- Recuperado das conexões compartilhadas o número de ciclos concluídos nas últimas 24 h. A contagem usa a data persistida de conclusão do centro e mantém separados dia civil e histórico. A regressão cobre o limite exato da janela.
+- A prova independente de mídia valida e informa vídeos ativos e suas versões. O executor recusa manifesto e chave pública resolvidos em volume ativo.
+- A suíte direcionada confirmou cinco provas de mídia, duas regressões de cadência e contagem e uma prova de isolamento do manifesto.

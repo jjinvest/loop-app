@@ -344,7 +344,7 @@
     },
     {
       "path": "scripts/provar-recuperacao-independente-identidade.js",
-      "sha": "f9b51a64c3cf2456c7170eeb1108437b48aebd93"
+      "sha": "8caeb20005a884b402706aa7e9c94414e9ebd21f"
     },
     {
       "path": "scripts/provar-replay-webhook-asaas-preview.js",
@@ -1340,11 +1340,11 @@
     },
     {
       "path": "src/producao/backup-midia-real-offsite.js",
-      "sha": "88b3c4970956fcd29b98386d570899ab04c5a971"
+      "sha": "8730319041a648a3e4b7a5ca7821d64442187e4d"
     },
     {
       "path": "src/producao/bancada-modulos-loop-sqlite.js",
-      "sha": "f5249e0dc1e9adca4a9d707faf7e881af0ba5ddc"
+      "sha": "73f0a928ea75fcce836814ec8464cb3fe9f853e9"
     },
     {
       "path": "src/producao/banner-mosaico-sqlite.js",
@@ -2212,7 +2212,7 @@
     },
     {
       "path": "test/backup-midia-real-offsite.test.js",
-      "sha": "52201d27c20aa9bbb6405b2ca47d1a762648a94f"
+      "sha": "41de22f85b6c8064f5f5c59e085005fe06b12c60"
     },
     {
       "path": "test/backup-offsite-checkout-staging.test.js",
@@ -2224,7 +2224,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "0c378025b7fdf0a0c3e7218f615f075c41a49b73"
+      "sha": "437a029d4346ad30b3a4a10f4e38b04047d74520"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -3484,7 +3484,7 @@
     },
     {
       "path": "test/recuperacao-independente-offsite.test.js",
-      "sha": "c24b978b3a6bc7bf7e0861d95a2c0148bfcec70d"
+      "sha": "5981931af180d3786dada167881a4ca8d3a28c1e"
     },
     {
       "path": "test/recuperacao-reservas-psp-paginacao.test.js",
@@ -6732,6 +6732,48 @@
       "antes": "8bbe7cd7beaf8357680623042d0db8d06958e6e3",
       "depois": "df1cd22fcf31024d6c8c3ca35825a092a3601f22",
       "objetivo": "PDF público é informativo e fica fora do fluxo de carrinho e frete físicos."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/provar-recuperacao-independente-identidade.js",
+      "antes": "f9b51a64c3cf2456c7170eeb1108437b48aebd93",
+      "depois": "8caeb20005a884b402706aa7e9c94414e9ebd21f",
+      "objetivo": "Consolidação de ciclos persistidos em janela móvel e prova de mídia com vídeos e isolamento do manifesto."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/backup-midia-real-offsite.js",
+      "antes": "88b3c4970956fcd29b98386d570899ab04c5a971",
+      "depois": "8730319041a648a3e4b7a5ca7821d64442187e4d",
+      "objetivo": "Consolidação de ciclos persistidos em janela móvel e prova de mídia com vídeos e isolamento do manifesto."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/bancada-modulos-loop-sqlite.js",
+      "antes": "f5249e0dc1e9adca4a9d707faf7e881af0ba5ddc",
+      "depois": "73f0a928ea75fcce836814ec8464cb3fe9f853e9",
+      "objetivo": "Consolidação de ciclos persistidos em janela móvel e prova de mídia com vídeos e isolamento do manifesto."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/backup-midia-real-offsite.test.js",
+      "antes": "52201d27c20aa9bbb6405b2ca47d1a762648a94f",
+      "depois": "41de22f85b6c8064f5f5c59e085005fe06b12c60",
+      "objetivo": "Consolidação de ciclos persistidos em janela móvel e prova de mídia com vídeos e isolamento do manifesto."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "0c378025b7fdf0a0c3e7218f615f075c41a49b73",
+      "depois": "437a029d4346ad30b3a4a10f4e38b04047d74520",
+      "objetivo": "Consolidação de ciclos persistidos em janela móvel e prova de mídia com vídeos e isolamento do manifesto."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/recuperacao-independente-offsite.test.js",
+      "antes": "c24b978b3a6bc7bf7e0861d95a2c0148bfcec70d",
+      "depois": "5981931af180d3786dada167881a4ca8d3a28c1e",
+      "objetivo": "Consolidação de ciclos persistidos em janela móvel e prova de mídia com vídeos e isolamento do manifesto."
     }
   ]
 }
