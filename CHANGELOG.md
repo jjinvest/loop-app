@@ -94,3 +94,14 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Consolidado o estado das seis missões e a distinção entre testes autenticados e verificações públicas de produção.
 - A jornada móvel passou pela gravação e releitura do endereço e revelou outra expectativa textual antiga. O passo seguinte passa a conferir o pré-pedido exato no SQLite e o estado vigente sem cobrança Pix.
 - Adicionada prova isolada no Chromium para salvar o endereço e reabrir a página no celular. A jornada ampla verifica o estado do pré-pedido pela API e o identificador renderizado, pois a lista usa linguagem de laboratório distinta do contrato do Sandbox.
+
+### Conexões internas e jornada AKITEMM — 03/12/2026
+- A conferência individual informa a geração do lote e a data do vínculo persistido. O Financeiro valida os totais contra as posições e a visibilidade da sessão antes de exibir a consulta.
+- A jornada de navegador confere a inclusão da posição dourada manual na fila B, com reserva consumida e receita nova em zero, conforme o contrato vigente.
+- Aprovaram localmente quatro testes direcionados de isolamento entre titulares, reabertura do SQLite, espelhamento autenticado, consistência do painel e trava dos 24 arquivos visuais. Publicação sujeita a aprovação.
+
+### Prova autenticada do Financeiro de conferência — 03/12/2026
+- Prova Chromium direcionada com três contas descartáveis, dois créditos representativos já gravados, reabertura dos dois bancos, leitura individual isolada e tentativa de saque bloqueada. A execução por workflow usa apenas os bancos temporários do próprio teste.
+
+### Prova autenticada dos lançamentos do lote — 03/12/2026
+- A prova direcionada aprovada no CI [47151936651](https://github.com/jjinvest/loop-app/actions/runs/47151936651), commit 6f327112: 100 contas autenticadas consultaram 230 bônus (R$ 5.750,00) e 69 participações (R$ 17.250,00), total de R$ 23.000,00. Reabertura do SQLite preservou os registros; a interface exibiu os casos mistos e de bônus; o titular sem crédito não recebeu registros; parâmetros de titular alheio foram rejeitados; tentativas de saque mantiveram HTTP 503. Fixture e contas ficaram em bancos descartáveis. Nenhum dado de produção foi escrito.

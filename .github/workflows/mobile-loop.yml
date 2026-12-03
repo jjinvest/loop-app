@@ -51,7 +51,7 @@ jobs:
             TABULEIRO_REAL_POSICAO_A_CELULAR_390_SEM_CORTE.png
             MINHAS_POSICOES_ATUAL_MEUS_LINKS_ABERTOS_CELULAR_390.png
             MINHA_REDE_QUATRO_STATUS_CELULAR_390.png
-            AKITEMM_GRADE_3_FILEIRAS_X_4_PC_TESTE_REAL.png
+            AKITEMM_VITRINE_HORIZONTAL_PC_TESTE_REAL.png
           )
           presentes=0
           for arquivo in "${capturas[@]}"; do

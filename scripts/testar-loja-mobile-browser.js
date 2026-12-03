@@ -1240,15 +1240,42 @@ async function main(){
   await page.unroute(urlConcil);
   await page.locator('#atualizarCaixa2FinanceiroDemo').click();
   await page.getByText(/Configure o pré-lançamento fictício/).waitFor();
-  // Sem reserva demonstrativa, nem o ADMIN pode criar posicao gratuita.
-  await page.locator('#criarDouradaManualDemo').click();
-  await page.getByText(/Não foi possível criar:.*Configure o pré-lançamento e a reserva demonstrativa/).waitFor();
-  assert.equal(await page.locator('#listaDouradasManuaisDemo li').count(),0);
-  const douradaNegada=await fetch(base+'/api/admin/ponte-compras-convites-demo/douradas',{
-   method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+admin},
-   body:JSON.stringify({eventoId:'dourada-sem-reserva-browser'})
+  // O cadastro da dourada usa outro banco para manter a fixture da catraca independente.
+  const bancoDourada=new RepositorioCatalogoSQLite({caminho:':memory:'});
+  const servidorDourada=criarAppAdminLaboratorio({repositorio:bancoDourada,segredo:admin})
+   .listen(0,'127.0.0.1');
+  const contextoDourada=await browser.newContext({
+   viewport:{width:390,height:812},deviceScaleFactor:1,isMobile:true,hasTouch:true
   });
-  assert.equal(douradaNegada.status,409);
+  try{
+   if(!servidorDourada.listening)await once(servidorDourada,'listening');
+   const paginaDourada=await contextoDourada.newPage();
+   paginaDourada.on('pageerror',erro=>erros.push('dourada: '+erro.message));
+   await paginaDourada.goto('http://127.0.0.1:'+servidorDourada.address().port+'/admin/financeiro-demo',
+    {waitUntil:'networkidle'});
+   await paginaDourada.locator('#chaveFinanceiroDemo').fill(admin);
+   await paginaDourada.locator('#abrirFinanceiroDemo').click();
+   await paginaDourada.locator('#dadosFinanceiroDemo').waitFor({state:'visible'});
+   // A dourada manual é registrada na fila B sem consumir reserva nem gerar receita.
+   const [douradaManual]=await Promise.all([
+    paginaDourada.waitForResponse(r=>new URL(r.url()).pathname==='/api/admin/ponte-compras-convites-demo/douradas'&&
+     r.request().method()==='POST'),
+    paginaDourada.locator('#criarDouradaManualDemo').click()
+   ]);
+   assert.equal(douradaManual.status(),200,await douradaManual.text());
+   const provaDourada=await douradaManual.json();
+   assert.equal(provaDourada.resultado.fila,'B');
+   assert.equal(provaDourada.resultado.reservaConsumidaCentavos,0);
+   assert.equal(provaDourada.resultado.receitaNovaCentavos,0);
+   assert.equal(provaDourada.aporteInternoDemonstrativo,false);
+   assert.equal(provaDourada.pagamentosReais,false);
+   await paginaDourada.locator('#listaDouradasManuaisDemo li').getByText(
+    new RegExp('Posição #'+provaDourada.resultado.posicaoId+'\\b')).waitFor();
+  }finally{
+   await contextoDourada.close();
+   await new Promise(resolve=>servidorDourada.close(resolve));
+   bancoDourada.fechar();
+  }
   await page.locator('#centroFinanceiroDemo').selectOption('dourado');
   await page.locator('#abrirFinanceiroDemo').click();
   await page.locator('#dadosFinanceiroDemo').waitFor({state:'visible'});
@@ -1321,7 +1348,7 @@ async function main(){
   assert.equal(await desktop.locator('.produto-loja-loop-elegivel').count(),2);
   assert.equal(await desktop.locator('.produto-loja-loop-nao-elegivel').count(),1);
   assert.equal(await desktop.locator('.produto-loja-loop-especial .tarja-promocao-especial-loop').innerText(),
-   'PROMOÇÃO ESPECIAL');
+   'EVENTO ESPECIAL');
   const desktopBordas=await desktop.evaluate(()=>({
    verde:getComputedStyle(document.querySelector('.produto-loja-loop-elegivel'),'::before').animationName,
    especial:getComputedStyle(document.querySelector('.produto-loja-loop-especial'),'::before').animationName,
@@ -2035,9 +2062,8 @@ async function main(){
   }
 
 
-  // Fotografia do layout 2x4 com DADOS FICTÍCIOS DO TESTE, sem produtos
-  // inventados no catálogo real da empresa. Evita confundir prévia e produção.
-  for(let i=1;i<=9;i++){
+  // A vitrine horizontal monta duas fileiras de dez espaços e expande para quatro.
+  for(let i=1;i<=25;i++){
    const n=String(i).padStart(2,'0');
    banco.salvar({
     produto:curso('amostra-vitrine-'+n,'Amostra fictícia da vitrine '+n,9900+i*100),
@@ -2047,35 +2073,35 @@ async function main(){
   await page.setViewportSize({width:1366,height:850});
   await page.goto(base+'/laboratorio/loja',{waitUntil:'networkidle'});
   await page.locator('#conteudoLojaLoop').waitFor({state:'visible'});
-  assert.equal(await page.locator('#catalogoLojaLoop .produto-loja-loop').count(),8);
-  assert.equal(await page.locator('#akitemmCarregarMais').isVisible(),true);
-  const grade=await page.locator('#catalogoLojaLoop').evaluate(x=>{
-   const cs=getComputedStyle(x);
-   return {colunas:cs.gridTemplateColumns.split(' ').length,
-    primeiro:x.firstElementChild.querySelector('.akitemm-imagem-produto').offsetHeight,
-    ultimo:x.children[5].querySelector('.akitemm-imagem-produto').offsetHeight};
-  });
-  assert.equal(grade.colunas,4);
-  assert.ok(grade.primeiro<grade.ultimo,'Primeira fileira levemente mais compacta');
+  const faixas=page.locator('#catalogoLojaLoop .ak-faixa-horizontal');
+  const cards=page.locator('#catalogoLojaLoop .produto-loja-loop:not(.akitemm-slot-vazio)');
+  const expandir=page.locator('#akitemmCarregarMais');
+  const tamanhos=()=>faixas.evaluateAll(linhas=>linhas.map(linha=>linha.children.length));
+  assert.deepEqual(await tamanhos(),[10,10]);
+  assert.equal(await cards.count(),20);
+  assert.equal(await page.locator('#akitemmAbasProdutos button').count(),10);
+  assert.equal(await expandir.isVisible(),true);
   await page.screenshot({
-   path:path.join(pasta,'AKITEMM_GRADE_2_FILEIRAS_X_4_PC_TESTE_REAL.png'),fullPage:true
+   path:path.join(pasta,'AKITEMM_VITRINE_HORIZONTAL_PC_TESTE_REAL.png'),fullPage:true
   });
   const totais=await page.evaluate(async()=>{
    const r=await fetch('/api/laboratorio/participante/loja/catalogo',{credentials:'same-origin'});
    return (await r.json()).produtos.length;
   });
-  assert.ok(totais>=13,'Catálogo de laboratório preparado com ao menos 13 itens');
-  await page.locator('#akitemmCarregarMais').click();
-  assert.equal(await page.locator('.produto-loja-loop').count(),totais);
-  assert.equal(await page.locator('#akitemmCarregarMais').isVisible(),false);
+  assert.ok(totais>20,'O catálogo precisa de produtos além das duas primeiras fileiras');
+  await expandir.click();
+  assert.deepEqual(await tamanhos(),[10,10,10,10]);
+  assert.equal(await cards.count(),Math.min(totais,40));
   await page.setViewportSize({width:390,height:850});
   const larguraTeste=await page.evaluate(()=>({
    janela:innerWidth,conteudo:document.documentElement.scrollWidth
   }));
   assert.ok(larguraTeste.conteudo<=larguraTeste.janela+1);
   await page.screenshot({
-   path:path.join(pasta,'AKITEMM_GRADE_13_PRODUTOS_CELULAR_TESTE_REAL.png'),fullPage:true
+   path:path.join(pasta,'AKITEMM_VITRINE_HORIZONTAL_CELULAR_TESTE_REAL.png'),fullPage:true
   });
+  await expandir.click();
+  assert.deepEqual(await tamanhos(),[10,10]);
 
 
   // Jornada completa de avaliação: produto físico fictício, pedido, confirmação
@@ -2155,30 +2181,34 @@ async function main(){
   await page.reload({waitUntil:'networkidle'});
   await page.locator('#conteudoLojaLoop').waitFor({state:'visible'});
   await page.locator('#akitemmBusca').fill('Produto físico para avaliação de teste');
-  await page.locator('.produto-loja-loop').first().click({position:{x:32,y:28}});
-  await page.locator('#akitemmDetalhesConteudo').getByText(/Entrega fictícia recebida em teste/).waitFor();
-  assert.equal(await page.locator('#akitemmDetalhesConteudo .akitemm-midia-depoimento img').count(),3);
-  await page.waitForFunction(()=>[...document.querySelectorAll(
-   '#akitemmDetalhesConteudo .akitemm-midia-depoimento img'
-  )].every(img=>img.complete&&img.naturalWidth>0));
-  assert.equal(await page.locator('#akitemmDetalhesConteudo .akitemm-detalhe-miniaturas').count(),0,
-   'Sem fotos cadastradas, não inventar imagens');
+  await page.locator('.produto-loja-loop').filter({hasText:'Produto físico para avaliação de teste'})
+   .getByRole('button',{name:'Ver detalhes'}).click();
+  const detalhes=page.locator('#akitemmProdutoInlineConteudo');
+  const depoimento=detalhes.getByText(/Entrega fictícia recebida em teste/);
+  await depoimento.waitFor();
+  const imagens=detalhes.locator('.akitemm-midia-depoimento img');
+  assert.equal(await imagens.count(),3);
   await page.setViewportSize({width:390,height:812});
+  for(const img of await imagens.all()){
+   await img.scrollIntoViewIfNeeded();
+   assert.ok(await img.evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
+  }
+  assert.equal(await detalhes.locator('.akitemm-detalhe-miniaturas').count(),0,
+   'A galeria do produto continua vazia quando só há fotos da avaliação');
   await page.screenshot({
    path:path.join(pasta,'AKITEMM_PRODUTO_AVALIACAO_APROVADA_CELULAR_REAL_DE_TESTE.png'),fullPage:true
   });
-  const rolagemDetalhe=await page.locator('#akitemmModalDetalhes').evaluate(el=>{
-   const sobra=el.scrollHeight-el.clientHeight;
-   el.scrollTop=el.scrollHeight;
-   return {sobra,topo:el.scrollTop};
-  });
-  assert.ok(rolagemDetalhe.sobra>0&&rolagemDetalhe.topo>0,
-   'Janela do produto deve rolar para mostrar avaliações e fotos');
+  await depoimento.scrollIntoViewIfNeeded();
+  assert.equal(await depoimento.evaluate(el=>{
+   const {top,bottom}=el.getBoundingClientRect();
+   return window.scrollY>0&&bottom>0&&top<window.innerHeight;
+  }),true,'A avaliação pode ser alcançada pela rolagem da página');
   await page.screenshot({
-   path:path.join(pasta,'AKITEMM_DEPOIMENTO_APROVADO_JANELA_ROLADA_CELULAR_REAL.png'),
+   path:path.join(pasta,'AKITEMM_DEPOIMENTO_APROVADO_PAGINA_ROLADA_CELULAR_REAL.png'),
    fullPage:false
   });
-  await page.locator('#akitemmModalDetalhes .akitemm-modal-fechar').click();
+  await page.locator('#akitemmVoltarProdutos').click();
+  assert.equal(await detalhes.isVisible(),false);
 
 
   // TESTE GERAL DE CLIENTE: exatamente os dois produtos de referência,

@@ -120,7 +120,196 @@ async function conferirFiltrosAkitemmResponsivos(page){
   }
  }finally{await page.setViewportSize(tamanho);}
 }
+
+async function validarFinanceiroIndividual(){
+ const fixture=JSON.parse(process.env.LOOP_FINANCEIRO_FIXTURE_JSON||'null');
+ if(!fixture||!Number.isSafeInteger(fixture.geracao)||!Array.isArray(fixture.participantes)||
+    fixture.participantes.length!==100||!Array.isArray(fixture.lancamentos)||
+    fixture.lancamentos.length!==299)throw Error('FIXTURE_FINANCEIRA_INVALIDA');
+ const {BancadaModulosLoopSQLite,chaveTitularConferencia}=
+  require('../src/producao/bancada-modulos-loop-sqlite');
+ const pasta=fs.mkdtempSync(path.join(os.tmpdir(),'loop-financeiro-browser-'));
+ const segredo={chaveEmail:randomBytes(32),chaveCifra:randomBytes(32),chaveCodigo:randomBytes(32)};
+ const senha='SenhaFinanceiroEnsaio2026!';
+ const nicks=fixture.participantes.map((_,i)=>'Teste'+String.fromCharCode(65+Math.floor(i/26),65+i%26));
+ const abrirContas=()=>new IdentidadeClienteLoopReal({
+  banco:new DatabaseSync(path.join(pasta,'contas.sqlite')),...segredo,
+  termos:{versao:'LOOP-TERMO-2026',texto:TEXTO},
+  privacidade:{versao:'LOOP-PRIVACIDADE-2026',texto:TEXTO},enviarEmail:async()=>true
+ });
+ const abrirConferencia=()=>new BancadaModulosLoopSQLite({
+  banco:new DatabaseSync(path.join(pasta,'conferencia.sqlite')),
+  consultarAgenda:()=>({modo:'MANUAL',janelaInicio:'09:00',janelaFim:'18:00',metaCentrosDia:0})
+ });
+ let contas,bancada,server,browser;
+ try{
+  contas=abrirContas();bancada=abrirConferencia();
+  const docs=contas.documentos(),titulares=[];
+  for(const [i,p] of fixture.participantes.entries()){
+   if(typeof p.participante!=='string'||!/^participante-teste-[1-9][0-9]*$/.test(p.participante)||
+      !Number.isSafeInteger(p.posicao)||p.posicao<1||p.posicao>1000||
+      !Number.isSafeInteger(p.bonusCentavos)||p.bonusCentavos<0||
+      !Number.isSafeInteger(p.participacaoCentavos)||p.participacaoCentavos<0||
+      i&&fixture.participantes.slice(0,i).some(x=>x.participante===p.participante||x.posicao===p.posicao))
+    throw Error('FIXTURE_PARTICIPANTE_INVALIDO');
+   const novo=await contas.cadastrar({nome:'Participante de Ensaio',nick:nicks[i],
+    email:nicks[i].toLowerCase()+'@example.invalid',senha,aceiteTermos:true,aceitePrivacidade:true,
+    versaoTermos:docs.termos.versao,hashTermos:docs.termos.hash,
+    versaoPrivacidade:docs.privacidade.versao,hashPrivacidade:docs.privacidade.hash});
+   contas.banco.prepare('UPDATE loop_real_contas SET email_confirmado_em=? WHERE id=?')
+    .run(Date.now(),novo.titularId);
+   titulares.push(novo.titularId);
+  }
+  const geracao=fixture.geracao,porPosicao=new Map(
+   fixture.participantes.map(p=>[p.posicao,p.participante]));
+  const sim=bancada._novo(),maxPosicao=Math.max(...fixture.participantes.map(p=>p.posicao));
+  for(let posicao=1;posicao<=maxPosicao;posicao++){
+   const participante=porPosicao.get(posicao)||'participante-teste-sem-credito-'+posicao;
+   sim.registrarPosicaoSimulada({nome:'P'+String(posicao).padStart(3,'0'),
+    participanteId:participante,vendaId:'lote-fixture-'+geracao+'-'+posicao});
+  }
+  bancada.db.prepare('UPDATE loop_teste_modulos_estado SET snapshot=?,geracao=? WHERE modulo=?')
+   .run(JSON.stringify(sim.exportarSnapshot()),geracao,'CATRACA');
+  bancada.db.prepare('INSERT INTO loop_teste_fluxo_lotes VALUES(?,?)').run(geracao,Date.now());
+  const receber=bancada.db.prepare('INSERT INTO loop_teste_fluxo_recebimentos VALUES(?,?,?,?,?,?)');
+  for(const [i,p] of fixture.participantes.entries())
+   receber.run(geracao,p.posicao,'lote-fixture-'+geracao+'-'+p.posicao,25000,
+    Date.now()-i,'CONFIRMADA');
+  const participantes=new Map(fixture.participantes.map((p,i)=>[p.participante,{...p,i}]));
+  const refs=new Set(),posPorParticipante=new Set();
+  let bonusCount=0,participacaoCount=0;
+  for(const l of fixture.lancamentos){
+   const p=participantes.get(l.participante);
+   if(!p||p.posicao!==l.posicao||!/^(?:pdf-teste-[1-9][0-9]*-[1-9][0-9]*|indicacao-[1-9][0-9]*-[1-9][0-9]*)$/.test(l.referencia)||
+      refs.has(l.referencia)||!Number.isSafeInteger(l.valor)||l.valor<=0||
+      !Number.isSafeInteger(l.registradoEm)||l.registradoEm<=0||
+      !['BONUS','LOOP_CENTRO'].includes(l.destino))
+    throw Error('FIXTURE_LANCAMENTO_INVALIDO');
+   refs.add(l.referencia);
+   if(l.destino==='BONUS')bonusCount++;else participacaoCount++;
+  }
+  if(bonusCount!==230||participacaoCount!==69)throw Error('FIXTURE_CONTAGEM_DIVERGENTE');
+  for(const [i,p] of fixture.participantes.entries()){
+   if(posPorParticipante.has(p.posicao))throw Error('FIXTURE_POSICAO_DUPLICADA');
+   posPorParticipante.add(p.posicao);
+   bancada.vincularTitularConferencia({
+    idOperacao:'vinculo-fixture-'+String(p.posicao).padStart(4,'0'),
+    posicaoId:p.posicao,chaveTitular:chaveTitularConferencia(segredo.chaveCodigo,titulares[i])
+   });
+  }
+  const lancar=bancada.db.prepare('INSERT INTO loop_teste_fluxo_lancamentos VALUES(?,?,?,?,?,?)');
+  for(const l of fixture.lancamentos)
+   lancar.run(geracao,l.referencia,l.destino,l.valor,l.posicao,l.registradoEm);
+  contas.banco.close();contas=null;bancada.db.close();bancada=null;
+  contas=abrirContas();bancada=abrirConferencia();
+  const banco=contas.banco,motorLoop=new MotorLoopIntegradoSQLite({banco});
+  const auditoria=new AuditoriaOperacionalSQLite({banco,chaveAuditoria:randomBytes(32)});
+  const manutencao=new ManutencaoComercialSQLite({banco,auditoria});
+  const catalogo=new CatalogoMultiDistribuidoresSQLite({banco,auditoria,manutencao,distribuidorHomologado:()=>false});
+  const controle=new ControleEconomicoLojaSQLite({banco,auditoria,manutencao});
+  const sessoes=new SessaoAdminComercialSQLite({banco,chaveAdmin:randomBytes(32),
+   credencialAdmin:'CredencialAdministrativaIsolada2026!Teste'});
+  const key=path.join(pasta,'tls.key'),cert=path.join(pasta,'tls.pem');
+  execFileSync('openssl',['req','-x509','-nodes','-newkey','rsa:2048','-keyout',key,'-out',cert,
+   '-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'});
+  let app;
+  server=https.createServer({key:fs.readFileSync(key),cert:fs.readFileSync(cert)},(req,res)=>app(req,res));
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const base='https://127.0.0.1:'+server.address().port;
+  app=criarAppIdentidadeLoop({contas,motorLoop,origemHttps:base,
+   adminComercial:{catalogo,controle,sessoes,auditoria,manutencao,bancadaOperacional:bancada}});
+  browser=await chromium.launch({headless:true});
+  let totalBonus=0,totalParticipacao=0;
+  for(const [i,nick] of nicks.entries()){
+   const apiCtx=await browser.newContext({ignoreHTTPSErrors:true});
+   try{
+    const login=await apiCtx.request.post(base+'/api/contas/entrar',{
+     headers:{Origin:base},data:{nick,senha}});
+    assert.equal(login.status(),200,'Autenticação de teste '+(i+1));
+    const cookie=login.headers()['set-cookie'].split(';')[0];
+    const response=await apiCtx.request.get(base+'/api/financeiro/conferencia',{headers:{Cookie:cookie}});
+    assert.equal(response.status(),200);
+    const d=await response.json(),p=fixture.participantes[i];
+    assert.equal(d.financeiroReal,false);assert.equal(d.sacavel,false);
+    assert.equal(d.origem,'LIVRO_CONFERENCIA_ISOLADO');
+    assert.deepEqual(d.posicoes.map(x=>x.numero),[p.posicao]);
+    assert.equal(d.bonusCentavos,p.bonusCentavos);
+    assert.equal(d.participacaoCentavos,p.participacaoCentavos);
+    assert.equal(d.posicoes[0].bonusCentavos,p.bonusCentavos);
+    assert.equal(d.posicoes[0].participacaoCentavos,p.participacaoCentavos);
+    totalBonus+=d.bonusCentavos;totalParticipacao+=d.participacaoCentavos;
+    const tentativaCruzar=await apiCtx.request.get(
+     base+'/api/financeiro/conferencia?titularId='+encodeURIComponent(titulares[(i+1)%titulares.length]),
+     {headers:{Cookie:cookie}});
+    assert.equal(tentativaCruzar.status(),400);
+   }finally{await apiCtx.close();}
+  }
+  assert.equal(totalBonus,575000);assert.equal(totalParticipacao,1725000);
+  const titularSemCredito=await contas.cadastrar({nome:'Participante sem créditos',
+   nick:'SemCredito',email:'semcredito@example.invalid',senha,aceiteTermos:true,
+   aceitePrivacidade:true,versaoTermos:contas.documentos().termos.versao,
+   hashTermos:contas.documentos().termos.hash,
+   versaoPrivacidade:contas.documentos().privacidade.versao,
+   hashPrivacidade:contas.documentos().privacidade.hash});
+  contas.banco.prepare('UPDATE loop_real_contas SET email_confirmado_em=? WHERE id=?')
+   .run(Date.now(),titularSemCredito.titularId);
+  const dinheiro=centavos=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(centavos/100);
+  const indicesUI=[
+   fixture.participantes.findIndex(p=>p.bonusCentavos>0&&p.participacaoCentavos>0),
+   fixture.participantes.findIndex(p=>p.bonusCentavos>0&&p.participacaoCentavos===0),
+   -1
+  ];
+  assert.ok(indicesUI[0]>=0&&indicesUI[1]>=0);
+  for(const i of indicesUI){
+   const nick=i<0?'SemCredito':nicks[i],contexto=await browser.newContext({
+    ignoreHTTPSErrors:true,viewport:{width:i===0?390:1280,height:844},
+    isMobile:i===0,hasTouch:i===0
+   });
+   try{
+    const pagina=await contexto.newPage();pagina.setDefaultTimeout(12000);
+    await pagina.goto(base+'/escritorio');
+    await pagina.locator('#login').fill(nick);await pagina.locator('#senha').fill(senha);
+    await pagina.locator('#formLogin button[type=submit]').click();
+    await pagina.locator('#painelConta').waitFor({state:'visible'});
+    if(i===0)await pagina.locator('#loop03MenuIntegrado').click();
+    const rota=base+'/api/financeiro/conferencia';
+    const [response]=await Promise.all([
+     pagina.waitForResponse(r=>r.url()===rota&&r.status()===200),
+     pagina.locator('#abaFinanceiro').click()
+    ]);
+    const d=await response.json(),p=i<0?null:fixture.participantes[i];
+    const quadro=pagina.locator('#finConferenciaTitular');
+    if(p){
+     await quadro.waitFor({state:'visible'});
+     assert.equal(await quadro.textContent(),'Conferência · Bônus: '+dinheiro(p.bonusCentavos)+
+      ' · Distribuição: '+dinheiro(p.participacaoCentavos)+' · Posição #'+p.posicao+': '+
+      dinheiro(p.bonusCentavos+p.participacaoCentavos));
+    }else{
+     assert.equal(d.posicoes.length,0);await quadro.waitFor({state:'hidden'});
+    }
+    assert.equal(d.financeiroReal,false);assert.equal(d.sacavel,false);
+    assert.equal(await pagina.locator('#finSaldoPosicoes').innerText(),'—');
+    const sessao=await contexto.request.get(base+'/api/contas/me');
+    assert.equal(sessao.status(),200);
+    const {csrf}=await sessao.json();
+    const saque=await contexto.request.post(base+'/api/financeiro/saques',{
+     headers:{Origin:base,'X-Loop-Csrf':csrf},data:{origem:'POSICOES',valorCentavos:2500}
+    });
+    assert.equal(saque.status(),503);
+    assert.equal((await saque.json()).erro,'SAQUE_REAL_NAO_HOMOLOGADO');
+   }finally{await contexto.close();}
+  }
+  console.log('FINANCEIRO_299_CHROMIUM_OK geracao='+fixture.geracao+
+   ' participantes=100 bonus=230 participacoes=69 total=2300000-centavos');
+ }finally{
+  await browser?.close();
+  if(server?.listening){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+  contas?.banco.close();bancada?.db.close();fs.rmSync(pasta,{recursive:true,force:true});
+ }
+}
+
 async function main(){
+ if(process.argv.includes('--financeiro-individual'))return validarFinanceiroIndividual();
  const banco=new DatabaseSync(':memory:');
  banco.exec('PRAGMA foreign_keys=ON');
  const contas=new IdentidadeClienteLoopReal({

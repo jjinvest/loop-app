@@ -77,3 +77,39 @@ test('cofres e distribuição descartam respostas de uma visita anterior ao cen�
  assert.deepEqual(saldos,['saldo atual']);
  assert.equal(painel.textContent,'');
 });
+
+test('conferência no Financeiro rejeita totais que divergem das posições',async()=>{
+ const vm=require('node:vm');
+ const fonte=fs.readFileSync(path.join(__dirname,'../src/producao/interface-aprovada-contas.js'),'utf8');
+ const inicio=fonte.indexOf(' let conferenciaFinanceiraConsultando=false;');
+ const fim=fonte.indexOf(' async function carregarFinanceiroReal(',inicio);
+ assert.ok(inicio>=0&&fim>inicio);
+ const elementos=new Map([
+  ['painelConta',{hidden:false}],
+  ['conteudoFinanceiro',{hidden:false}],
+  ['estadoFinanceiro',{after:p=>elementos.set(p.id,p)}]
+ ]);
+ const resposta={origem:'LIVRO_CONFERENCIA_ISOLADO',financeiroReal:false,sacavel:false,
+  geracao:1,participacaoCentavos:100,bonusCentavos:30,
+  posicoes:[{numero:7,vinculadoEm:1764000000000,participacaoCentavos:100,bonusCentavos:30}]};
+ const contexto=vm.createContext({
+  modoOperadorAtual:false,csrf:'ensaio',versaoEntradaOperador:1,
+  $:nome=>elementos.get(nome),fetch:async()=>({ok:true,json:async()=>resposta}),
+  formatarDinheiroReal:String,
+  document:{createElement:()=>({setAttribute(){},remove(){elementos.delete(this.id);}})}
+ });
+ const consultar=vm.runInContext(fonte.slice(inicio,fim)+';carregarConferenciaTitular',contexto);
+ await consultar();
+ assert.match(elementos.get('finConferenciaTitular').textContent,/Posição #7: 130/);
+ resposta.bonusCentavos=31;
+ await consultar();
+ assert.equal(elementos.has('finConferenciaTitular'),false);
+ resposta.bonusCentavos=30;
+ await consultar();
+ assert.equal(elementos.has('finConferenciaTitular'),true);
+ resposta.posicoes.push({...resposta.posicoes[0]});
+ resposta.participacaoCentavos*=2;
+ resposta.bonusCentavos*=2;
+ await consultar();
+ assert.equal(elementos.has('finConferenciaTitular'),false);
+});
