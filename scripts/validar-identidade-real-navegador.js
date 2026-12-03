@@ -182,7 +182,7 @@ async function validarFinanceiroIndividual(){
   app=criarAppIdentidadeLoop({contas,motorLoop,origemHttps:base,
    adminComercial:{catalogo,controle,sessoes,auditoria,manutencao,bancadaOperacional:bancada}});
   browser=await chromium.launch({headless:true});
-  const dinheiro=centavos=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(centavos);
+  const dinheiro=centavos=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(centavos/100);
   for(const [i,nick] of nicks.entries()){
    const contexto=await browser.newContext({ignoreHTTPSErrors:true,
     viewport:{width:i===1?390:1280,height:844},isMobile:i===1,hasTouch:i===1});
@@ -213,7 +213,12 @@ async function validarFinanceiroIndividual(){
    assert.equal(await pagina.locator('#finSaldoPosicoes').innerText(),'—');
    await pagina.locator('#finEscolherPosicoes').click();
    await pagina.locator('#finValorSaque').fill('25');
-   await pagina.locator('#finSolicitarSaque').click();
+   const [saque]=await Promise.all([
+    pagina.waitForResponse(r=>r.url()===base+'/api/financeiro/saques'&&r.request().method()==='POST'),
+    pagina.locator('#finSolicitarSaque').click()
+   ]);
+   assert.equal(saque.status(),503);
+   assert.equal((await saque.json()).erro,'SAQUE_REAL_NAO_HOMOLOGADO');
    await pagina.locator('#finSaqueResposta').filter({hasText:/Saque indisponível no momento/}).waitFor();
    await contexto.close();
   }
