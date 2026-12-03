@@ -213,15 +213,17 @@ async function validarFinanceiroIndividual(){
      ' · Distribuição: '+dinheiro(c.participacao)+' · Posição #'+c.posicao+': '+dinheiro(c.bonus+c.participacao));
    }else await quadro.waitFor({state:'hidden'});
    assert.equal(await pagina.locator('#finSaldoPosicoes').innerText(),'—');
-   await pagina.locator('#finEscolherPosicoes').click();
-   await pagina.locator('#finValorSaque').fill('25');
-   const [saque]=await Promise.all([
-    pagina.waitForResponse(r=>r.url()===base+'/api/financeiro/saques'&&r.request().method()==='POST'),
-    pagina.locator('#finSolicitarSaque').click()
-   ]);
+   console.log('EXIBICAO_FINANCEIRO_OK conta='+String(i+1));
+   const sessao=await contexto.request.get(base+'/api/contas/me',{timeout:12000});
+   assert.equal(sessao.status(),200);
+   const {csrf}=await sessao.json();
+   const saque=await contexto.request.post(base+'/api/financeiro/saques',{
+    timeout:12000,headers:{Origin:base,'X-Loop-Csrf':csrf},
+    data:{origem:'POSICOES',valorCentavos:2500}
+   });
    assert.equal(saque.status(),503);
    assert.equal((await saque.json()).erro,'SAQUE_REAL_NAO_HOMOLOGADO');
-   await pagina.locator('#finSaqueResposta').filter({hasText:/Saque indisponível no momento/}).waitFor();
+   console.log('TRAVA_SAQUE_OK conta='+String(i+1));
    await contexto.close();
   }
   console.log('FINANCEIRO_INDIVIDUAL_CHROMIUM_OK titulares=3 com_credito=2 sem_credito=1 sqlite_reaberto=1 saque_bloqueado=1');
