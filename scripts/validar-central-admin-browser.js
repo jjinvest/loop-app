@@ -17,7 +17,7 @@ const {criarAppIdentidadeLoop}=require('../src/producao/servidor-identidade-loop
 const password='CredencialAdministrativaIsolada2026!Teste';
 async function main(){
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
- const terms={versao:'BROWSER-TEST',texto:'Este documento descreve exclusivamente um ambiente fictício de ensaio da Central Administrativa. Nenhum cadastro, pedido, saldo, pagamento ou operação real é criado, autorizado ou movimentado durante a validação automatizada.'};
+ const terms={versao:'LOOP-BROWSER-TEST',texto:'Este documento descreve exclusivamente um ambiente fictício de ensaio da Central Administrativa. Nenhum cadastro, pedido, saldo, pagamento ou operação real é criado, autorizado ou movimentado durante a validação automatizada.'};
  const contas=new IdentidadeClienteLoopReal({banco:db,chaveEmail:randomBytes(32),chaveCifra:randomBytes(32),chaveCodigo:randomBytes(32),termos:terms,privacidade:terms,enviarEmail:async()=>true});
  const auditoria=new AuditoriaOperacionalSQLite({banco:db,chaveAuditoria:randomBytes(32)});
  const manutencao=new ManutencaoComercialSQLite({banco:db,auditoria});
