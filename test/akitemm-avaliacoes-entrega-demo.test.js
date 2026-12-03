@@ -157,3 +157,57 @@ test('AKITEMM: só comprador de produto entregue ficticiamente avalia; moderaç�
  const pend=await call(prefix+'/avaliacoes/pendentes',{cookie:cookieA});
  assert.equal(pend.data.itens[0].statusAvaliacao,'APROVADA');
 });
+
+test('endereço da AKITEMM permanece no SQLite após reinício e isolado por conta',async t=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const pasta=fs.mkdtempSync(path.join(os.tmpdir(),'akitemm-endereco-'));
+ const caminho=path.join(pasta,'laboratorio.sqlite');
+ const prefixo='/api/laboratorio/participante';
+ const senha='senha-ficticia-endereco-2026';
+ const nomes=['Titular Endereço','Outra Conta'];
+ let repo,server;
+ async function abrir(){
+  repo=new RepositorioCatalogoSQLite({caminho});
+  server=criarAppAdminLaboratorio({repositorio:repo,
+   segredo:'segredo-endereco-laboratorio-1234567890'}).listen(0,'127.0.0.1');
+  await once(server,'listening');
+ }
+ async function fechar(){
+  if(server?.listening)await new Promise(resolve=>server.close(resolve));
+  if(repo){repo.fechar();repo=null;}
+ }
+ t.after(async()=>{await fechar();fs.rmSync(pasta,{recursive:true,force:true});});
+ const requisitar=(rota,{cookie,body}={})=>fetch(
+  'http://127.0.0.1:'+server.address().port+prefixo+rota,{
+   method:body?'POST':'GET',
+   headers:{...(cookie?{Cookie:cookie}:{}),
+    ...(body?{'Content-Type':'application/json','X-LOOP-LAB':'participante'}:{})},
+   ...(body?{body:JSON.stringify(body)}:{})
+  });
+ const entrar=async nome=>{
+  const r=await requisitar('/entrar',{body:{nome,senha}});
+  assert.equal(r.status,200);
+  return r.headers.get('set-cookie').split(';')[0];
+ };
+ const endereco={destinatario:'Titular fictício',cep:'27260000',logradouro:'Rua Exemplo',
+  numero:'15',complemento:'',bairro:'Centro',cidade:'Volta Redonda',uf:'RJ',
+  telefone:'21999999999',referencia:''};
+ const rota='/loja/entrega';
+ await abrir();
+ const contas=new ContasParticipantesDemoSQLite({banco:repo.banco});
+ for(const [i,nome] of nomes.entries())contas.cadastrar({
+  nome,email:'endereco-'+i+'@exemplo.invalid',senha
+ });
+ const gravacao=await requisitar(rota,{cookie:await entrar(nomes[0]),body:endereco});
+ assert.equal(gravacao.status,200);
+ assert.deepEqual(await gravacao.json(),{entrega:endereco,registrado:true,entregaReal:false});
+ await fechar();
+ await abrir();
+ assert.equal((await requisitar(rota)).status,401);
+ const r=await requisitar(rota,{cookie:await entrar(nomes[0])});
+ assert.equal(r.status,200);
+ assert.deepEqual((await r.json()).entrega,endereco);
+ const outra=await requisitar(rota,{cookie:await entrar(nomes[1])});
+ assert.equal(outra.status,200);
+ assert.equal((await outra.json()).entrega,null);
+});

@@ -416,7 +416,7 @@
     },
     {
       "path": "scripts/testar-loja-mobile-browser.js",
-      "sha": "e1d6917a83393d214075e2bfcec123103736da5d"
+      "sha": "6dcf930cd6cf50733eb10ae6bfd2860189dd9b2c"
     },
     {
       "path": "scripts/validar-backup-offsite-checkout-staging.js",
@@ -1952,7 +1952,7 @@
     },
     {
       "path": "test/akitemm-avaliacoes-entrega-demo.test.js",
-      "sha": "6fd796c28e9c2f4781edb48591c8f66da536a365"
+      "sha": "b8868b08e9e4f77ee033eee1b0c9275fcb5d46a4"
     },
     {
       "path": "test/akitemm-aviso-automatico-e-visoes-real.test.js",
@@ -6887,6 +6887,20 @@
       "antes": "27d40e0cd782301ea32a307d263c9e0ce5053551",
       "depois": "c3384d1f4516f04a6f07634e3074c533c7c4dfa6",
       "objetivo": "Registro de inicialização comprova a projeção compartilhada do dia sem dados de titulares."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/testar-loja-mobile-browser.js",
+      "antes": "e1d6917a83393d214075e2bfcec123103736da5d",
+      "depois": "6dcf930cd6cf50733eb10ae6bfd2860189dd9b2c",
+      "objetivo": "Validação móvel do endereço no laboratório confirma resposta, releitura SQLite e persistência após reinício. Sem alteração das telas ou da API produtiva."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/akitemm-avaliacoes-entrega-demo.test.js",
+      "antes": "6fd796c28e9c2f4781edb48591c8f66da536a365",
+      "depois": "b8868b08e9e4f77ee033eee1b0c9275fcb5d46a4",
+      "objetivo": "Validação móvel do endereço no laboratório confirma resposta, releitura SQLite e persistência após reinício. Sem alteração das telas ou da API produtiva."
     }
   ]
 }

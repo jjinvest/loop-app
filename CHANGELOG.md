@@ -87,3 +87,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - As regressões cobrem virada diária, nova agenda, eventos preservados, projeções HTTP iguais nas duas sessões e atualização dos dois painéis com as sete vagas.
 - O gateway encaminha apenas GET da rota exata de espelhamento para a identidade, que continua exigindo sessão. Regressão cobre rejeição de POST e distinção entre cliente sem sessão e conferência indisponível.
 - A verificação de inicialização registra data de Brasília, meta diária, eventos do dia e posição do ciclo pelo mesmo DTO exibido, sem incluir identidades.
+
+### Prova de endereço móvel e fechamento de pendências
+- Corrigida a espera da jornada móvel. O formulário de laboratório já gravava o endereço e exibia a confirmação de gravação, enquanto o teste aguardava o texto de carregamento de um endereço existente.
+- A prova confere o POST, a confirmação visual e a leitura dos campos persistidos. A regressão de API reabre o SQLite com o mesmo arquivo e verifica isolamento entre titulares.
+- Consolidado o estado das seis missões e a distinção entre testes autenticados e verificações públicas de produção.

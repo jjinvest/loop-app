@@ -68,6 +68,26 @@ async function conferirLargura(page,largura,rotulo,{captura=false}={}){
   path:path.join(pasta,rotulo+'-'+largura+'px.png'),fullPage:false
  });
 }
+async function salvarEConferirEndereco(page,form){
+ const rota='/api/laboratorio/participante/loja/entrega';
+ const esperado=await form.evaluate(el=>Object.fromEntries(new FormData(el)));
+ const [gravacao]=await Promise.all([
+  page.waitForResponse(r=>new URL(r.url()).pathname===rota&&r.request().method()==='POST'),
+  form.locator('button[type=submit]').click()
+ ]);
+ assert.equal(gravacao.status(),200,await gravacao.text());
+ const salvo=await gravacao.json();
+ assert.equal(salvo.registrado,true);
+ assert.equal(salvo.entregaReal,false);
+ assert.deepEqual(salvo.entrega,esperado);
+ await page.locator('#akitemmStatusEntrega').getByText(/Endereço de ensaio gravado/).waitFor();
+ const persistido=await page.evaluate(async url=>{
+  const r=await fetch(url,{credentials:'same-origin',cache:'no-store'});
+  return {status:r.status,corpo:await r.json()};
+ },rota);
+ assert.equal(persistido.status,200);
+ assert.deepEqual(persistido.corpo.entrega,esperado);
+}
 async function main(){
  let banco,servidor,browser,page;
  let arquivoBannerTeste=null;
@@ -431,13 +451,7 @@ async function main(){
   await entrega.locator('[name="cidade"]').fill('Volta Redonda');
   await entrega.locator('[name="uf"]').selectOption('RJ');
   await entrega.locator('[name="telefone"]').fill('21999999999');
-  await entrega.getByRole('button',{name:'Salvar dados para este pedido'}).click();
-  await page.locator('#akitemmStatusEntrega').getByText(/Endereço salvo/).waitFor();
-  const consultaEntrega=await page.evaluate(async()=>{
-   const r=await fetch('/api/laboratorio/participante/loja/entrega',{credentials:'same-origin'});
-   return r.json();
-  });
-  assert.equal(consultaEntrega.entrega.cep,'27260000');
+  await salvarEConferirEndereco(page,entrega);
   await page.locator('#akitemmEntrega summary').click();
   // CINZA sem posicoes; VERDE acumula ate 1; DOURADO+ROXO apenas no evento.
   const cinzaCard=page.locator('.produto-loja-loop').filter({hasText:'Curso Cinza Comum'});
@@ -2200,8 +2214,7 @@ async function main(){
      cidade:'Volta Redonda',telefone:'21999999999'
     }))await tela.locator('#akitemmFormEntrega [name="'+campo+'"]').fill(valor);
     await tela.locator('#akitemmFormEntrega [name="uf"]').selectOption('RJ');
-    await tela.locator('#akitemmFormEntrega button[type=submit]').click();
-    await tela.locator('#akitemmStatusEntrega').getByText(/Endereço salvo/).waitFor();
+    await salvarEConferirEndereco(tela,tela.locator('#akitemmFormEntrega'));
    }
    if(geraPosicao){
     assert.equal(await tela.locator('#akitemmEscolhaLoop').isVisible(),true);

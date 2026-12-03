@@ -65,3 +65,16 @@ A configuração de `loop-identidade-real` confirmou o repositório, a branch an
 A janela móvel de ciclos foi recuperada de `8ce9cfcd` com a hora real de conclusão do centro e teste no limite exato das 24 h. O dia civil e o histórico acumulado continuam disponíveis. A atualização é aditiva e não altera o visor. Os demais trechos de contagem daquele ramo já estão cobertos pela projeção atual. As variantes de cartões, duas esferas e cabeçalho ficam preservadas como alternativas de apresentação. Os fluxos de afiliados e as variantes de laboratório ficam preservados pelas regras comerciais e pela separação do serviço publicado.
 
 A recuperação independente de mídia restaurou fotos, PDF, banner e vídeo em banco temporário com fixture. O executor resolve o caminho real do manifesto e da chave pública para barrar volumes ativos mesmo em caminhos indiretos. Nesta sessão não foram encontrados manifesto custodiado atual, credencial independente de DR ou sessão autorizada do domínio oficial. A prova com os dados produtivos continua aberta.
+
+### Estado das seis missões após a publicação
+
+| Missão | Evidência e estado |
+|---|---|
+| Consolidar alterações válidas | Correções úteis de classificação, sessão, relógio e catálogo integradas. Variantes visuais e comerciais incompatíveis permanecem preservadas. |
+| Centralizar documentação | Índice e política de trabalho e promoção unificados, com o histórico mantido nos documentos de origem. |
+| Validar funções e espelhamento | Virada, contadores, filas e sete vagas testados por HTTP e por projeção de interface. Em produção, o log confirmou a data e a meta diária e a rota protegida devolveu 401 sem sessão. Conferência autenticada dessa revisão no domínio continua dependendo de sessões autorizadas. |
+| Organizar desenvolvimento, main e Railway | Promoção na primeira revisão `f766dec` e publicação da virada e do espelho em `7b9f37f`. Volumes e âncoras de proteção preservados e conferidos. |
+| Revisar 20 divergentes | Revisão individual e simulações no material de preservação local, com adaptações úteis incorporadas e variantes restantes justificadas no inventário. |
+| Conferir 26 reservadas | Referências auditadas e preservadas. Cópia local dos 185 heads e stash passou em fsck estrito. A recuperação produtiva de backups externos foi adiada pelo proprietário. |
+
+O teste móvel usava a mensagem de preenchimento de um endereço existente para aguardar a resposta de gravação. A prova agora confere o POST, a confirmação exibida e a releitura do endereço inteiro. Um teste da mesma rota fecha e reabre o SQLite e verifica o isolamento entre contas.
