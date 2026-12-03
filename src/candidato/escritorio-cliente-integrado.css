@@ -563,7 +563,7 @@ body.loop03-logado main>.mensagem-pagina{margin:0 0 .75rem}
 /* A exceção dourada é a ÚLTIMA regra de cor e tem precedência sobre
    branco, vermelho, verde, azul, posição própria e estado de aceite. */
 .cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo:has(> .selo-posicao-demo.posicao-dourado){
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo:has(> .bola-tabuleiro-interior > .selo-posicao-demo.posicao-dourado){
  background:radial-gradient(circle at 28% 17%,#fff2b5 0%,#ebc35d 43%,#d29d28 76%,#8b570e 100%);
  border:3px solid #fff0ae;color:#573a0b;
  box-shadow:0 4px 14px #0008,inset -5px -8px 13px #8b570d70;
@@ -580,35 +580,87 @@ body.loop03-logado main>.mensagem-pagina{margin:0 0 .75rem}
  color:#fff;
 }
 .cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo:has(> .selo-posicao-demo.posicao-dourado) > .titulo-espaco-tabuleiro-demo{
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo:has(> .bola-tabuleiro-interior > .selo-posicao-demo.posicao-dourado) > .titulo-espaco-tabuleiro-demo{
  color:#573a0b;
 }
 .cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .selo-posicao-demo{
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .selo-posicao-demo{
  display:block;max-width:92%;
  font-size:clamp(10px,1.8vw,15px);line-height:1.05;
  color:#283a4a;text-align:center;white-space:pre-line;
  overflow-wrap:anywhere;
 }
 .cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-6 > .selo-posicao-demo{color:white}
+ .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-6 > .bola-tabuleiro-interior > .selo-posicao-demo{color:white}
 .cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-centro > .selo-posicao-demo{color:#321451}
+ .mapa-tabuleiro-posicoes-demo > .tabuleiro-centro > .bola-tabuleiro-interior > .selo-posicao-demo{color:#321451}
 .cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .selo-posicao-demo.posicao-dourado{color:#573a0b}
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .selo-posicao-demo.posicao-dourado{color:#573a0b}
 .cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .nick-posicao-tabuleiro{
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .nick-posicao-tabuleiro{
  position:absolute;bottom:12%;left:3%;right:3%;
  min-height:1.05em;font-size:clamp(8px,1.5vw,11px);
  font-weight:650;line-height:1.05;text-align:center;
  color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 
+/* Encaixe externo preserva a cor e a borda da vaga; a bola interna carrega a identidade da posição. */
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo{
+ overflow:visible!important;isolation:isolate;
+}
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .titulo-espaco-tabuleiro-demo{
+ position:absolute;left:-18%;right:-18%;top:-22%;transform:none;
+ z-index:4;text-align:center;white-space:nowrap;pointer-events:none;
+ text-shadow:0 1px 3px #080d16,0 0 5px #080d16;
+}
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior{
+ position:absolute;left:50%;top:50%;width:78%;height:78%;transform:translate(-50%,-50%);
+ display:flex;align-items:center;justify-content:center;border-radius:50%;
+ border:1px solid rgba(255,255,255,.82);box-sizing:border-box;overflow:hidden;
+ box-shadow:inset 0 2px 5px #fff7,inset 0 -5px 9px #0006,0 2px 6px #0009;
+ z-index:2;
+}
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .selo-posicao-demo{
+ position:absolute;inset:24% 3% auto;display:block;width:94%;max-width:none;margin:0;
+ font-size:clamp(9px,1.45vw,13px);line-height:1.05;text-align:center;
+ white-space:pre-line;overflow-wrap:anywhere;z-index:1;
+}
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .nick-posicao-tabuleiro{
+ position:absolute;left:4%;right:4%;bottom:20%;min-height:1em;margin:0;
+ font-size:clamp(7px,1.15vw,10px);line-height:1.05;text-align:center;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1;
+}
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior:has(> .selo-posicao-demo.posicao-dourado) > .selo-posicao-demo,
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior:has(> .selo-posicao-demo.posicao-dourado) > .nick-posicao-tabuleiro{
+ color:#573a0b!important;
+}
+@media(max-width:590px){
+ .cliente-integrado #conteudoTabuleiro .loop03-roda
+  .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .titulo-espaco-tabuleiro-demo{
+  top:-25%;font-size:clamp(8px,2.2vw,10px)
+ }
+ .cliente-integrado #conteudoTabuleiro .loop03-roda
+  .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .selo-posicao-demo{
+  font-size:clamp(8px,2vw,11px)
+ }
+ .cliente-integrado #conteudoTabuleiro .loop03-roda
+  .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo > .bola-tabuleiro-interior > .nick-posicao-tabuleiro{
+  font-size:clamp(6px,1.8vw,8px)
+ }
+}
+
 /* Evitar que o sinal vazio (#0000 ou travessão) ocupe a esfera;
    os números 1 a 6 continuam visíveis no topo. */
 .cliente-integrado #conteudoTabuleiro
  .mapa-tabuleiro-posicoes-demo > .espaco-tabuleiro-demo
- > .selo-posicao-demo.posicao-vazia{
+ > .bola-tabuleiro-interior > .selo-posicao-demo.posicao-vazia{
  visibility:hidden!important;
 }
 
@@ -1290,3 +1342,25 @@ body:not(.loop03-logado) > .cabecalho .marca.loop03-marca-entrada .loop03-marca-
 .cliente-integrado #conteudoTabuleiro .loop03-referencia-distribuicao-nick{
  font-size:clamp(7px,.9vw,10px);font-weight:750;white-space:nowrap;color:#111827;
 }
+
+.cliente-integrado #formAlterarNick{
+ display:grid;gap:8px;margin:12px 0;padding:14px;
+ border:1px solid rgba(225,190,116,.35);border-radius:18px;
+ background:linear-gradient(145deg,#17232e,#0c151e);
+}
+.cliente-integrado #formAlterarNick label{font-size:.85rem;font-weight:700;color:#f2d9a3}
+.cliente-integrado #formAlterarNick input{
+ width:100%;min-height:44px;padding:10px;border:1px solid #947b53;
+ border-radius:12px;background:#101821;color:#fff;box-sizing:border-box;
+}
+.cliente-integrado #formAlterarNick button{
+ min-height:44px;border-radius:999px;border:1px solid #b8ffd2;
+ background:var(--loop-green-metal);color:#092516;font-weight:800;
+}
+.cliente-integrado #estadoAlterarNick{min-height:1.3em;margin:0;color:#d7eedc}
+
+.cliente-integrado .loop03-detalhe-bola-publico{
+ max-width:min(88vw,380px);padding:20px;border:1px solid #d6c08b;
+ border-radius:20px;background:#111923;color:#fff;box-shadow:0 18px 60px #000b;
+}
+.cliente-integrado .loop03-detalhe-bola-publico::backdrop{background:#03070bb8}

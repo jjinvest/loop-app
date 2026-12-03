@@ -3,6 +3,7 @@
 Entrada única para continuidade. A branch desenvolvimento é a única base de trabalho; main será a versão real após aprovação e migração controlada. A última referência publicada registrada neste acervo pertence à branch anterior. Consulte [a política de aprovação e publicação](../AGENTS.md) antes de executar qualquer promoção.
 
 ## Fontes vigentes
+- [Ajustes finais da Distribuição e espelhamento — 03/12/2026](AJUSTES_FINAIS_DISTRIBUICAO_ESPELHAMENTO_03DEZ2026.md)
 - [Índice vigente e decisões datadas](LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md)
 - [Essência única](LEIA_PRIMEIRO_ESSENCIA_UNICA_LOOP_AKITEMM_21NOV2026.md)
 - [Comando mestre](COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md)

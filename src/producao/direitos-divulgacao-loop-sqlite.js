@@ -145,7 +145,7 @@ function verificarNickDivulgador({banco,nick,titularInstitucionalId=null}={}){
  if(typeof nick!=='string'||!/^[a-zA-Z]{1,12}$/.test(nick))
   erro('DIVULGACAO_NICK_INVALIDO');
  const id=banco.prepare(
-  'SELECT id FROM loop_real_contas WHERE nick=?'
+  'SELECT id FROM loop_real_contas WHERE nick=? COLLATE BINARY'
  ).get(nick)?.id;
  return id?consultarDivulgacao({banco,titularId:id,titularInstitucionalId}).linkLiberado:false;
 }

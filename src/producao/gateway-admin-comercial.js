@@ -325,7 +325,7 @@ function montarGatewayAdminComercial(app,{
     let posicoesAtivas=null;
     if(motorLoop&&motorLoop.banco===contas.banco){
      const titular=contas.banco.prepare(
-      'SELECT id FROM loop_real_contas WHERE nick=? COLLATE NOCASE'
+      'SELECT id FROM loop_real_contas WHERE nick=? COLLATE BINARY'
      ).get(cadastro.nick);
      if(!titular)erro('CADASTRO_NAO_LOCALIZADO');
      const estado=motorLoop.consultar({titularId:titular.id});
@@ -627,7 +627,7 @@ function montarGatewayAdminComercial(app,{
    const banco=contas.banco;
    let titular=null;
    if(nick!==undefined){
-    titular=banco.prepare('SELECT id FROM loop_real_contas WHERE nick=? COLLATE NOCASE').get(nick);
+    titular=banco.prepare('SELECT id FROM loop_real_contas WHERE nick=? COLLATE BINARY').get(nick);
     if(!titular)return res.status(404).json({erro:'CADASTRO_NAO_LOCALIZADO'});
    }
    const total=banco.prepare([
@@ -673,8 +673,34 @@ function montarGatewayAdminComercial(app,{
   if(!catraca)return res.status(503).json({erro:'CATRACA_MOTOR_INDISPONIVEL'});
   try{
    const controle=catraca.consultar();
+   let caixaConferencia=null,estadoConferencia=null;
+   try{
+    const estado=bancadaOperacional?.consultar()?.catraca;
+    const financeiroConferencia=estado?.financeiro;
+    if(financeiroConferencia?.origem==='RECEBIMENTOS_FICTICIOS_SQLITE'&&
+       financeiroConferencia.financeiroReal===false&&
+       Number.isSafeInteger(financeiroConferencia.saldoCentavos)&&
+       financeiroConferencia.saldoCentavos>=0&&
+       Number.isSafeInteger(financeiroConferencia.valorEventoCentavos)&&
+       financeiroConferencia.valorEventoCentavos>0){
+     const eventosCobertos=Math.floor(financeiroConferencia.saldoCentavos/
+      financeiroConferencia.valorEventoCentavos);
+     caixaConferencia={saldoCentavos:financeiroConferencia.saldoCentavos,
+      eventosCobertos,ciclosCobertos:Math.floor(eventosCobertos/6),
+      fonte:'CONFERENCIA_ISOLADA',somenteLeitura:true,
+      autorizaGiros:false,financeiroReal:false};
+     const eventosHoje=financeiroConferencia.contadores?.eventosHoje;
+     const ciclosHoje=financeiroConferencia.contadores?.ciclosHoje;
+     if(Number.isSafeInteger(eventosHoje)&&Number.isSafeInteger(ciclosHoje)&&
+        eventosHoje>=0&&ciclosHoje>=0&&eventosHoje%6===0&&eventosHoje/6===ciclosHoje)
+      estadoConferencia={modo:estado.catracaAtiva?estado.relogio.modo:'PAUSADA',
+       girosHoje:ciclosHoje,metaCentrosDia:estado.relogio.metaCentrosDia,
+       eventosHoje,origem:'CONFERENCIA_ISOLADA',financeiroReal:false};
+    }
+   }catch{/* A indisponibilidade da conferência não interrompe a leitura do controle. */}
    return res.set('Cache-Control','private, no-store').json({
-    ...controle,agenda:projetarAgendaTabuleiroCompartilhada(controle)
+    ...controle,caixaConferencia,estadoConferencia,
+    agenda:projetarAgendaTabuleiroCompartilhada(controle)
    });
   }catch{return res.status(503).json({erro:'CATRACA_CONSULTA_INDISPONIVEL'});}
  });
@@ -762,10 +788,10 @@ function montarGatewayAdminComercial(app,{
     const {nome:nick,posicaoId,idOperacao}=req.body;
     if(!contas||typeof nick!=='string'||!/^[A-Za-z]{1,12}$/.test(nick))
      erro('CONFERENCIA_NICK_INVALIDO');
-    const titular=contas.banco.prepare('SELECT id FROM loop_real_contas WHERE nick=? COLLATE NOCASE').get(nick);
+    const titular=contas.titularPorNick(nick);
     if(!titular)erro('CONFERENCIA_TITULAR_NAO_ENCONTRADO');
     return res.set('Cache-Control','private, no-store').json(bancadaOperacional.vincularTitularConferencia({
-     idOperacao,posicaoId,chaveTitular:chaveTitularConferencia(contas.keyCodigo,titular.id)
+     idOperacao,posicaoId,chaveTitular:chaveTitularConferencia(contas.keyCodigo,titular.titularId)
     }));
    }
    return res.set('Cache-Control','private, no-store').json(bancadaOperacional.comandar(req.body));}

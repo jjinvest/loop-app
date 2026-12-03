@@ -2,6 +2,13 @@
 
 Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
 
+## [Em desenvolvimento] — 2026-12-03 — Ajustes da Distribuição LOOP
+
+- O resumo financeiro agora prioriza o controle ativo da catraca para modo, giros e meta; caixa fictício permanece informativo e sem autorização de giros.
+- O tabuleiro preserva a identidade numérica/nick da posição dentro da bola interna de 78%; títulos ficam externos, sem contadores de indicação na roda. A fila conserva as indicações.
+- Nicks passam a comparar caixa de letras, a troca exige sessão, CSRF, senha atual e confirmação de CPF, e aliases mantêm links anteriores. A migração NOCASE preserva dados e FKs; o backup cifrado valida e cobre aliases.
+- Testes direcionados de identidade, API, motor, caixa e renderer aprovados conforme [relatório desta revisão](docs/AJUSTES_FINAIS_DISTRIBUICAO_ESPELHAMENTO_03DEZ2026.md). Validação visual em navegador, superfície de visitante e restauração no Termux permanecem pendentes; nenhuma promoção ou publicação executada.
+
 ## [Em desenvolvimento] — 2026-12-01
 
 ### Organização

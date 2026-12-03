@@ -36,7 +36,7 @@ function validaEmail(s){
 }
 function validaNick(s){
  if(typeof s!=='string'||!NICK.test(s))erro('NICK_INVALIDO');
- return s.toLowerCase();
+ return s;
 }
 function hex(a){return createHash('sha256').update(a).digest('hex');}
 function assinar(key,prefix,s){return createHmac('sha256',key).update(prefix+':'+s).digest('hex');}
@@ -180,7 +180,7 @@ function prepararEstruturaIdentidadeReal({
   banco.exec('PRAGMA foreign_keys=ON;');
   banco.exec([
    'CREATE TABLE IF NOT EXISTS loop_real_contas(',
-   'id TEXT PRIMARY KEY,nick TEXT UNIQUE NOT NULL COLLATE NOCASE,',
+   'id TEXT PRIMARY KEY,nick TEXT UNIQUE NOT NULL COLLATE BINARY,',
    'email_hmac TEXT NOT NULL UNIQUE,',
    'nome_iv TEXT NOT NULL,nome_ct TEXT NOT NULL,nome_tag TEXT NOT NULL,',
    'email_iv TEXT NOT NULL,email_ct TEXT NOT NULL,email_tag TEXT NOT NULL,',
@@ -278,8 +278,15 @@ function prepararEstruturaIdentidadeReal({
    'chave TEXT PRIMARY KEY,janela_inicio INTEGER NOT NULL,',
    'usos INTEGER NOT NULL CHECK(usos>0));',
    'CREATE INDEX IF NOT EXISTS idx_loop_real_limites_janela',
-   'ON loop_real_limites(janela_inicio);'
+   'ON loop_real_limites(janela_inicio);',
+   'CREATE TABLE IF NOT EXISTS loop_real_nick_aliases(',
+   'nick TEXT PRIMARY KEY COLLATE BINARY,',
+   'titular_id TEXT NOT NULL REFERENCES loop_real_contas(id) ON DELETE RESTRICT,',
+   'criado_em INTEGER NOT NULL CHECK(criado_em>0));',
+   'CREATE INDEX IF NOT EXISTS idx_loop_real_nick_aliases_titular',
+   'ON loop_real_nick_aliases(titular_id,criado_em)'
   ].join(' '));
+  migrarNickUnicoPorMaiusculasMinusculas(banco);
   // Impossibilita reabrir banco existente com uma chave diferente.
   const provas=[chaveEmail,chaveCifra,chaveCodigo]
    .map((k,i)=>assinar(k,'LOOP-REAL-CUSTODIA-'+i,'VERSAO-1'));
@@ -296,6 +303,44 @@ function prepararEstruturaIdentidadeReal({
    ].join(' ')).run(...provas);
   }
  return {tabelasPreparadas:true,semCadastro:true};
+}
+function migrarNickUnicoPorMaiusculasMinusculas(banco){
+ const atual=banco.prepare("SELECT sql FROM sqlite_schema WHERE type='table' AND name='loop_real_contas'").get()?.sql;
+ if(typeof atual!=='string')erro('ESTRUTURA_CONTAS_INVALIDA');
+ if(!/nick\s+TEXT\s+UNIQUE\s+NOT\s+NULL\s+COLLATE\s+NOCASE/i.test(atual)){
+  if(!/nick\s+TEXT\s+UNIQUE\s+NOT\s+NULL\s+COLLATE\s+BINARY/i.test(atual))
+   erro('COLLATION_NICK_INCOMPATIVEL');
+  return false;
+ }
+ const fk=banco.prepare('PRAGMA foreign_keys').get().foreign_keys===1;
+ const objetos=banco.prepare([
+  "SELECT type,name,sql FROM sqlite_schema WHERE tbl_name='loop_real_contas'",
+  "AND type IN ('index','trigger') AND sql IS NOT NULL ORDER BY type,name"
+ ].join(' ')).all();
+ if(fk)banco.exec('PRAGMA foreign_keys=OFF');
+ try{
+  banco.exec('BEGIN IMMEDIATE');
+  const novo=atual.replace(/^(CREATE TABLE(?: IF NOT EXISTS)?\s+)([\"`\[]?loop_real_contas[\"`\]]?)/i,
+   '$1loop_real_contas_nick_v2').replace(
+   /nick\s+TEXT\s+UNIQUE\s+NOT\s+NULL\s+COLLATE\s+NOCASE/i,
+   'nick TEXT UNIQUE NOT NULL COLLATE BINARY');
+  if(novo===atual)erro('MIGRACAO_NICK_INCOMPATIVEL');
+  banco.exec(novo);
+  const colunas=banco.prepare('PRAGMA table_info(loop_real_contas)').all()
+   .map(c=>'"'+c.name.replaceAll('"','""')+'"').join(',');
+  banco.exec('INSERT INTO loop_real_contas_nick_v2 ('+colunas+') SELECT '+
+   colunas+' FROM loop_real_contas');
+  banco.exec('DROP TABLE loop_real_contas');
+  banco.exec('ALTER TABLE loop_real_contas_nick_v2 RENAME TO loop_real_contas');
+  for(const o of objetos)banco.exec(o.sql);
+  banco.exec('COMMIT');
+  if(banco.prepare('PRAGMA foreign_key_check').all().length)
+   erro('MIGRACAO_NICK_VIOLA_REFERENCIAS');
+  return true;
+ }catch(e){
+  if(banco.isTransaction)banco.exec('ROLLBACK');
+  throw e;
+ }finally{if(fk)banco.exec('PRAGMA foreign_keys=ON');}
 }
 class IdentidadeClienteLoopReal{
  constructor({banco,chaveEmail,chaveCifra,chaveCodigo,termos,privacidade,
@@ -352,6 +397,32 @@ class IdentidadeClienteLoopReal{
   if(!permitido)erro('ACESSO_TEMPORARIAMENTE_LIMITADO');
   return true;
  }
+ _contaPorNick(nick){
+  const exata=this.banco.prepare('SELECT * FROM loop_real_contas WHERE nick=? COLLATE BINARY').get(nick);
+  if(exata)return exata;
+  // Links e logins antigos acompanham o titular após a troca do nick.
+  const alias=this.banco.prepare([
+   'SELECT c.* FROM loop_real_nick_aliases a',
+   'JOIN loop_real_contas c ON c.id=a.titular_id',
+   'WHERE a.nick=? COLLATE BINARY'
+  ].join(' ')).get(nick);
+  if(alias)return alias;
+  const legadas=this.banco.prepare('SELECT * FROM loop_real_contas WHERE nick=? COLLATE NOCASE LIMIT 2').all(nick);
+  return legadas.length===1?legadas[0]:null;
+ }
+ titularPorNick(nick){
+  if(typeof nick!=='string'||!NICK.test(nick))return null;
+  const exata=this.banco.prepare('SELECT id AS titularId,nick FROM loop_real_contas WHERE nick=? COLLATE BINARY').get(nick);
+  if(exata)return {...exata,atual:true};
+  const alias=this.banco.prepare([
+   'SELECT a.titular_id AS titularId,c.nick FROM loop_real_nick_aliases a',
+   'JOIN loop_real_contas c ON c.id=a.titular_id',
+   'WHERE a.nick=? COLLATE BINARY'
+  ].join(' ')).get(nick);
+  if(alias)return {...alias,atual:false};
+  const legado=this.banco.prepare('SELECT id AS titularId,nick FROM loop_real_contas WHERE nick=? COLLATE NOCASE LIMIT 2').all(nick);
+  return legado.length===1?{...legado[0],atual:true}:null;
+ }
  documentos(){return {termos:this.termos,privacidade:this.privacidade,financeiroReal:false};}
  async cadastrar({nome,nick,email,senha,cpf=null,telefone=null,aceiteTermos=false,
   aceitePrivacidade=false,versaoTermos,hashTermos,
@@ -384,9 +455,9 @@ class IdentidadeClienteLoopReal{
   const id='titular-'+randomUUID(),ts=this._agora();
   this.banco.exec('BEGIN IMMEDIATE');
   try{
-   const contaIndicadora=indicador?this.banco.prepare(
-    'SELECT id FROM loop_real_contas WHERE nick=?'
-   ).get(indicador):null;
+   if(this.banco.prepare('SELECT 1 FROM loop_real_nick_aliases WHERE nick=? COLLATE BINARY').get(n))
+    erro('NICK_RESERVADO_POR_LINK_ANTERIOR');
+   const contaIndicadora=indicador?this._contaPorNick(indicador):null;
    if(indicador&&!contaIndicadora)erro('INDICADOR_NAO_ENCONTRADO');
    this.banco.prepare([
     'INSERT INTO loop_real_contas(',
@@ -424,13 +495,13 @@ class IdentidadeClienteLoopReal{
   let n;try{n=validaNick(nick);}catch{erro('CREDENCIAIS_INVALIDAS');}
   if(typeof senha!=='string'||senha.length>128||senha.length<1)
    erro('CREDENCIAIS_INVALIDAS');
-  const anterior=this.banco.prepare('SELECT * FROM loop_real_contas WHERE nick=?').get(n);
+  const anterior=this._contaPorNick(n);
   const hash=await hashSenha(senha,anterior?.senha_salt||'abcdabcdabcdabcdabcdabcdabcdabcd');
   const token=randomBytes(32).toString('hex');
   let usuario=null,motivo='CREDENCIAIS_INVALIDAS';
   this.banco.exec('BEGIN IMMEDIATE');
   try{
-   const atual=this.banco.prepare('SELECT * FROM loop_real_contas WHERE nick=?').get(n);
+   const atual=this._contaPorNick(n);
    const ts=this._agora();
    if(anterior&&atual&&anterior.id===atual.id&&
       anterior.senha_hash===atual.senha_hash){
@@ -481,7 +552,58 @@ class IdentidadeClienteLoopReal{
   return this.banco.prepare('DELETE FROM loop_real_sessoes WHERE token_hash=?')
    .run(hex(token)).changes===1;
  }
+ async alterarNick({titularId,novoNick,senhaAtual,cpf}={}){
+  if(typeof titularId!=='string'||!/^titular-[a-f0-9-]{36}$/.test(titularId))erro('LOGIN_OBRIGATORIO');
+  const novo=validaNick(novoNick);
+  if(typeof senhaAtual!=='string'||senhaAtual.length<1||senhaAtual.length>128)erro('SENHA_ATUAL_INCORRETA');
+  const cpfNormal=validarCpfCadastro(cpf);
+  const anterior=this.banco.prepare([
+   'SELECT id,nick,senha_salt,senha_hash,tentativas,bloqueado_ate',
+   'FROM loop_real_contas WHERE id=?'
+  ].join(' ')).get(titularId);
+  if(!anterior)erro('LOGIN_OBRIGATORIO');
+  const cpfAnterior=this.banco.prepare(
+   'SELECT cpf_hmac FROM loop_real_contatos_cadastro WHERE titular_id=?'
+  ).get(titularId);
+  const validada=igual(await hashSenha(senhaAtual,anterior.senha_salt),anterior.senha_hash);
+  const cpfHmac=assinar(this.keyEmail,'CPF-CADASTRO',cpfNormal);
+  if(!validada||!cpfAnterior||!igual(cpfHmac,cpfAnterior.cpf_hmac)){
+   this.banco.exec('BEGIN IMMEDIATE');
+   let aberto=true;
+   try{
+    const atual=this.banco.prepare('SELECT senha_hash,tentativas,bloqueado_ate FROM loop_real_contas WHERE id=?').get(titularId);
+    if(!atual||atual.senha_hash!==anterior.senha_hash)erro('CREDENCIAL_ALTERADA_CONCORRENTEMENTE');
+    const ts=this._agora();if(atual.bloqueado_ate>ts)erro('CONTA_BLOQUEADA');
+    const n=atual.tentativas+1;
+    this.banco.prepare('UPDATE loop_real_contas SET tentativas=?,bloqueado_ate=? WHERE id=?')
+     .run(Math.min(n,5),n>=5?ts+BLOQUEIO:0,titularId);
+    this.banco.exec('COMMIT');aberto=false;
+   }catch(e){if(aberto&&this.banco.isTransaction)this.banco.exec('ROLLBACK');throw e;}
+   erro('CONFIRMACAO_TITULAR_INVALIDA');
+  }
+  this.banco.exec('BEGIN IMMEDIATE');let aberto=true;
+  try{
+   const atual=this.banco.prepare('SELECT nick,senha_hash,bloqueado_ate FROM loop_real_contas WHERE id=?').get(titularId);
+   const cpfAtual=this.banco.prepare('SELECT cpf_hmac FROM loop_real_contatos_cadastro WHERE titular_id=?').get(titularId);
+   if(!atual||atual.senha_hash!==anterior.senha_hash||atual.bloqueado_ate>this._agora()||
+      !cpfAtual||!igual(cpfHmac,cpfAtual.cpf_hmac))erro('CREDENCIAL_ALTERADA_CONCORRENTEMENTE');
+   if(atual.nick===novo){this.banco.exec('COMMIT');aberto=false;return {nick:novo,alterado:false,linksAnterioresPreservados:true,financeiroReal:false};}
+   const ocupante=this.banco.prepare('SELECT id FROM loop_real_contas WHERE nick=? COLLATE BINARY').get(novo);
+   const alias=this.banco.prepare('SELECT titular_id FROM loop_real_nick_aliases WHERE nick=? COLLATE BINARY').get(novo);
+   if(ocupante&&ocupante.id!==titularId||alias&&alias.titular_id!==titularId)erro('NICK_JA_EM_USO');
+   const ts=this._agora();
+   this.banco.prepare('INSERT INTO loop_real_nick_aliases(nick,titular_id,criado_em) VALUES(?,?,?) ON CONFLICT(nick) DO NOTHING')
+    .run(atual.nick,titularId,ts);
+   this.banco.prepare('UPDATE loop_real_contas SET nick=?,tentativas=0,bloqueado_ate=0 WHERE id=?')
+    .run(novo,titularId);
+   this.banco.exec('COMMIT');aberto=false;
+   return {nick:novo,alterado:true,linksAnterioresPreservados:true,financeiroReal:false};
+  }catch(e){if(aberto&&this.banco.isTransaction)this.banco.exec('ROLLBACK');
+   if(/SQLITE_CONSTRAINT|UNIQUE constraint failed/i.test(String(e.code||'')+String(e.message||'')))erro('NICK_JA_EM_USO');
+   throw e;}
+ }
  async trocarSenha({titularId,senhaAtual,novaSenha}={}){
+
   if(typeof titularId!=='string'||!/^titular-[a-f0-9-]{36}$/.test(titularId))
    erro('LOGIN_OBRIGATORIO');
   if(!senhaValida(novaSenha))erro('SENHA_INVALIDA');
@@ -966,7 +1088,7 @@ class IdentidadeClienteLoopReal{
  // Nunca disponibilizar senhas, tokens, dados de outros clientes sem controle.
  consultarCadastroOperador({nick}={}){
   const n=validaNick(nick);
-  const row=this.banco.prepare('SELECT * FROM loop_real_contas WHERE nick=?').get(n);
+  const row=this._contaPorNick(n);
   if(!row)erro('CADASTRO_NAO_LOCALIZADO');
   const contato=this.banco.prepare(
    'SELECT * FROM loop_real_contatos_cadastro WHERE titular_id=?'
