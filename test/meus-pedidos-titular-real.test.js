@@ -81,17 +81,17 @@ test('Meus Pedidos usa o ID da sessão e nunca aceita pedido de outro titular',a
  assert.equal(dadosAna.fonte,'PEDIDOS_COMERCIAIS_DO_TITULAR');
  assert.equal(dadosAna.checkoutRealHabilitadoPorEstaConsulta,false);
  assert.equal(dadosAna.pedidos.length,1);
- assert.equal(dadosAna.pedidos[0].pedidoId,'PEDIDO_ana');
+ assert.equal(dadosAna.pedidos[0].pedidoId,'PEDIDO_Ana');
  assert.equal(dadosAna.pedidos[0].remessas.length,2);
  assert.equal(dadosAna.pedidos[0].remessas[0].estado,'ENVIADO');
  assert.equal(dadosAna.pedidos[0].remessas[1].estado,'PENDENTE');
  assert.equal(JSON.stringify(dadosAna).includes('example.invalid'),false);
- const bia=await fetch(base+'/api/loja/pedidos?pedidoId=PEDIDO_ana',{
+ const bia=await fetch(base+'/api/loja/pedidos?pedidoId=PEDIDO_Ana',{
   headers:{Cookie:cookies.Bia}
  });
  assert.equal(bia.status,200);
  const dadosBia=await bia.json();
- assert.equal(dadosBia.pedidos[0].pedidoId,'PEDIDO_bia');
+ assert.equal(dadosBia.pedidos[0].pedidoId,'PEDIDO_Bia');
  assert.deepEqual(spy,[
   {titularId:clientes.Ana.titularId,limite:20},
   {titularId:clientes.Bia.titularId,limite:20}

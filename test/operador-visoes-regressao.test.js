@@ -37,14 +37,14 @@ test('correcao administrativa altera somente nome e telefone com auditoria',asyn
   versaoPrivacidade:docs.privacidade.versao,
   hashPrivacidade:docs.privacidade.hash
  });
- const antes=contas.consultarCadastroOperador({nick:'ANA'});
+ const antes=contas.consultarCadastroOperador({nick:'Ana'});
  assert.equal(antes.nome,'Nome Original');
  assert.equal(antes.telefone,'11987654321');
  assert.throws(()=>contas.corrigirCadastroOperador({
-  nick:'ANA',nome:'Nome Ajustado',telefone:'11991234567',motivo:'curto'
+  nick:'Ana',nome:'Nome Ajustado',telefone:'11991234567',motivo:'curto'
  }),{codigo:'MOTIVO_CORRECAO_OBRIGATORIO'});
  const x=contas.corrigirCadastroOperador({
-  nick:'ANA',nome:'Nome Ajustado',telefone:'11991234567',
+  nick:'Ana',nome:'Nome Ajustado',telefone:'11991234567',
   motivo:'Correcao solicitada pelo atendimento'
  });
  assert.equal(x.corrigido,true);
@@ -54,7 +54,7 @@ test('correcao administrativa altera somente nome e telefone com auditoria',asyn
  assert.equal(x.cadastro.cpfExibicao,antes.cpfExibicao);
  assert.equal(banco.prepare('SELECT COUNT(*) AS n FROM loop_real_auditoria_cadastros_operador').get().n,1);
  assert.throws(()=>contas.corrigirCadastroOperador({
-  nick:'ANA',nome:'Nome Ajustado',telefone:'11991234567',
+  nick:'Ana',nome:'Nome Ajustado',telefone:'11991234567',
   motivo:'Tentativa de repetir a mesma correcao'
  }),{codigo:'NENHUMA_ALTERACAO'});
  assert.equal(banco.prepare('SELECT COUNT(*) AS n FROM loop_real_auditoria_cadastros_operador').get().n,1);

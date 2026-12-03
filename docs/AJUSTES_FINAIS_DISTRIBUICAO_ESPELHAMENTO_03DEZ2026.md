@@ -27,3 +27,11 @@ Implementação local em `desenvolvimento`, sem promoção para `main`, publica�
 - Os testes de restauração de backup conseguem validar e decifrar o arquivo, mas falham na etapa final de hard link, com `EACCES` no filesystem do Termux. O destino ativo continua protegido; a recuperação deve ser confirmada em um runner Linux compatível antes da promoção.
 
 A restauração de backup no Termux e a inspeção visual em navegador continuam como limites de ambiente. Esta revisão permanece somente em `desenvolvimento`; não houve publicação ou alteração de banco ativo.
+
+## Reconciliação do CI em desenvolvimento
+
+- As expectativas antigas de testes de links, convites, nicks, pedidos e relatórios foram alinhadas à grafia exata preservada pela conta. Os testes de igualdade de nick permanecem case-sensitive; a consulta de um titular com outra grafia não foi tornada permissiva.
+- O contrato visual mantém exatamente 24 arquivos. Somente os SHA Git-blob do HTML das vagas e do CSS dos encaixes foram atualizados após aprovação específica do proprietário; a verificação confirma que os outros 22 continuam iguais.
+- A diferença de 934 para 938 era de inventário de arquivos: três testes adicionados no commit `0712a6e9` e `src/producao/distribuicao-visitante-loop.js` no commit `9d72f395`. Não são linhas de banco nem registros de participantes. Foram rastreados e adicionados ao inventário integral. A validação desta missão ainda acrescenta de forma explícita o workflow Chromium, seu script e a folha de estilo independente da identidade, chegando a 941 arquivos.
+- `node scripts/trava-base-real.js` confirma 941 arquivos e `test/trava-base-real.test.js` mantém as provas de bloqueio para edição, inclusão e remoção não autorizadas. `docs/TRAVA_BASE_REAL_ATUAL_20261119.json` recebeu hashes e trilha de origem somente para o candidato de desenvolvimento. Nenhuma âncora externa Railway ou serviço foi alterado; por isso isso não habilita publicação.
+- O workflow `.github/workflows/validar-distribuicao-loop-visual.yml` usa Chromium headless e fixtures inventadas para verificar Operador, Cliente e Visitante em computador e celular, proporção do encaixe, posição externa dos rótulos, identidade ao mover, indicações nas filas autenticadas, clique acessível e ausência de overflow. Ele salva seis capturas como artefato da execução.

@@ -476,7 +476,7 @@ test('vínculo de convite e giro interno sobrevivem ao backup cifrado sem abrir 
   motor=new MotorLoopIntegradoSQLite({banco:recuperado});
   assert.equal(contas.sessao(login.token),null);
   assert.equal(contas.listarIndicados(alpha.titularId).total,1);
-  assert.equal(contas.listarIndicados(alpha.titularId).indicados[0].nick,'bravo');
+  assert.equal(contas.listarIndicados(alpha.titularId).indicados[0].nick,'Bravo');
   assert.equal(motor.verificar().compras,2);
   assert.equal(motor.registrarIndicacaoEnsaio(vinculo).repetida,true);
   assert.equal(recuperado.prepare(

@@ -13,6 +13,7 @@ const ARQUIVOS=Object.freeze({
  '/identidade/assets/cliente.css':'../laboratorio/checkout-staging-ui.css',
  '/identidade/assets/loop03-aprovado.css':'../laboratorio/loop-03-shell.css',
  '/identidade/assets/cliente-integrado.css':'../candidato/escritorio-cliente-integrado.css',
+ '/identidade/assets/identidade-visual-nick.css':'./identidade-visual-nick.css',
  '/identidade/assets/botoes-real.css':'./acabamento-botoes-real.css',
  '/identidade/assets/catraca-visor.js':'../shared/visor-catraca.js',
  '/identidade/assets/tabuleiro-visual.js':'../shared/tabuleiro-visual-loop.js',
@@ -58,7 +59,8 @@ function renderizarInterfaceAprovada(){
  }
  html=trocarExato(html,'</head>',
   '<link rel="stylesheet" href="/identidade/assets/botoes-real.css">'+
-  '<link rel="stylesheet" href="/identidade/assets/harmonia-toque-real.css"></head>');
+  '<link rel="stylesheet" href="/identidade/assets/harmonia-toque-real.css">'+
+  '<link rel="stylesheet" href="/identidade/assets/identidade-visual-nick.css"></head>');
  // O + da tela aprovada vai à administração protegida original,
  // nunca a um segundo Escritório nem ao serviço de homologação.
  html=trocarExato(html,

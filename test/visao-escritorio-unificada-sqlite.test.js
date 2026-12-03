@@ -98,13 +98,13 @@ test('Uma leitura une posição, compra, fila e indicação do mesmo titular sem
   titularId:x.ana.titularId,limite:1,cursor:primeira.proximoCursor
  });
  assert.equal(seguinte.indicados.length,1);
- assert.equal(seguinte.indicados[0].nick,'caio');
+ assert.equal(seguinte.indicados[0].nick,'Caio');
  assert.equal(seguinte.indicados[0].numeroCadastro,2);
  assert.equal(seguinte.proximoCursor,null);
  const direta=x.contas.listarIndicados(x.ana.titularId,{limite:1});
  assert.equal(x.contas.listarIndicados(x.ana.titularId,{
   cursor:direta.proximoCursor,limite:1
- }).indicados[0].nick,'caio');
+ }).indicados[0].nick,'Caio');
  assert.throws(()=>x.visao.listarRede({
   titularId:x.vera.titularId,cursor:primeira.proximoCursor
  }),{codigo:'REDE_CURSOR_INVALIDO'});
@@ -160,7 +160,7 @@ test('HTTP mesmo Escritório: sessão de outra conta não lê pedidos ou equipe 
   headers:{Cookie:cookies[0]}
  })).json();
  assert.equal(lista.total,2);
- assert.deepEqual(lista.indicados.map(i=>i.nick),['bia','caio']);
+ assert.deepEqual(lista.indicados.map(i=>i.nick),['Bia','Caio']);
  assert.equal(lista.resumo.qualificadasEmEnsaio,1);
  assert.equal(lista.indicados[0].posicaoDestinoEnsaio,1);
  assert.equal(lista.indicados[0].telefone,'11987654321');
@@ -184,7 +184,7 @@ test('HTTP mesmo Escritório: sessão de outra conta não lê pedidos ou equipe 
   headers:{Cookie:cookies[1]}
  })).json();
  assert.equal(vazia.total,0);
- assert.equal(JSON.stringify(vazia).includes('bia'),false);
+ assert.equal(JSON.stringify(vazia).includes('Bia'),false);
  assert.equal(JSON.stringify(vazia).includes('11987654321'),false);
  assert.equal((await fetch(base+'/api/loop/registrar-compra',{
   method:'POST',headers:{Cookie:cookies[0],Origin:ORIGEM,

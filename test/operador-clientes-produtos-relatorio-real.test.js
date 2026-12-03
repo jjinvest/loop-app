@@ -48,7 +48,7 @@ test('um cadastro e um cliente; vendas somam unidades aprovadas, nunca posiçõe
  assert.equal(d.registroComercialDisponivel,true);
  assert.equal(d.contabilizaPosicoesComoProduto,false);
  assert.equal(d.somenteLeitura,true);
- const alpha=relatorio.comprasDoCadastro({nick:'ALPHA'});
+ const alpha=relatorio.comprasDoCadastro({nick:'alpha'});
  assert.equal(alpha.totalUnidades,3);
  assert.equal(alpha.totalLinhas,2);
  assert.equal(alpha.itens.length,2);

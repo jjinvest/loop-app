@@ -123,3 +123,9 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Adicionada a tela pública somente de leitura `/distribuicao`, usando o mesmo renderer do tabuleiro, encaixes, bolas e cores da visão autenticada. A projeção fornece apenas números, nicks públicos, origem/estado visual e totais das filas; não fornece identificadores de titular, dados pessoais ou dados financeiros.
 - A rota pública e o endpoint GET foram autorizados explicitamente no gateway. Atualização do quadro a cada 2,5 segundos; motor e movimentação não foram modificados.
 - Cobertura de integração valida o gateway, a tela visitante e o formato sanitizado da API.
+
+### Reconciliação da trava e prova Chromium da distribuição — 03/12/2026
+- Testes antigos agora usam a grafia exata de nicks e referências de pedido; não houve normalização de caixa nem relaxamento das consultas.
+- O contrato de 24 arquivos visuais foi mantido. Somente os hashes do HTML e do CSS da catraca foram reconciliados com o encaixe aprovado; as demais 22 referências seguem idênticas.
+- O inventário da trava REAL identificou as quatro entradas ausentes como arquivos de teste/código: três criadas em `0712a6e9` e o cliente da visão Visitante em `9d72f395`. Nenhuma representa registro de banco ou dado de produção. O inventário versionado agora valida 941 arquivos, incluindo a prova Chromium e seu workflow. A âncora externa Railway não foi alterada.
+- Workflow Chromium em desenvolvimento mede os encaixes e títulos e registra capturas de Operador, Cliente e Visitante em 1365×900 e 390×844, usando somente fixtures fictícias.
