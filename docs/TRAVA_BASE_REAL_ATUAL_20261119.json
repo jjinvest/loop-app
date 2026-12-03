@@ -1480,7 +1480,7 @@
     },
     {
       "path": "src/producao/gateway-admin-comercial.js",
-      "sha": "808fe5744d35189d7ae506ab7c7fd51f00dd9243"
+      "sha": "c885bf597889b0e8f11ca61c45071102051501a5"
     },
     {
       "path": "src/producao/harmonia-toque-real.css",
@@ -1900,7 +1900,7 @@
     },
     {
       "path": "test/admin-comercial-integracao-operacional.test.js",
-      "sha": "8f5d463e97ab6dc748344d794182612f75b01b03"
+      "sha": "7885ab1633cb1f38cf71832be13f47465766fb0e"
     },
     {
       "path": "test/admin-economia-privado-akitemm.test.js",
@@ -7076,6 +7076,20 @@
       "antes": "0535e3c50047e0a3c459bfd3eb78b0f28a5f6ba9",
       "depois": "1743b5d6aa06718675940937903c0d1b1e971a2c",
       "objetivo": "Gerar nicks válidos e exclusivos para as 100 contas descartáveis do lote."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/gateway-admin-comercial.js",
+      "antes": "808fe5744d35189d7ae506ab7c7fd51f00dd9243",
+      "depois": "c885bf597889b0e8f11ca61c45071102051501a5",
+      "objetivo": "Garantir classificador explícito no mesmo banco do catálogo quando o gateway não recebe a instância; classificação continua sem atribuição automática."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/admin-comercial-integracao-operacional.test.js",
+      "antes": "8f5d463e97ab6dc748344d794182612f75b01b03",
+      "depois": "7885ab1633cb1f38cf71832be13f47465766fb0e",
+      "objetivo": "Cobrir API autenticada, persistência e publicação bloqueada até configuração manual."
     }
   ]
 }

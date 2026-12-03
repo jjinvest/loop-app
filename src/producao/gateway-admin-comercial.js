@@ -20,6 +20,8 @@ const {BannersLojaAkitemmRealSQLite}=
 const {consultarCofresOperador}=
  require('./cofres-operador-readonly');
 const {DouradasOperadorSQLite}=require('./douradas-operador-sqlite');
+const {ClassificacaoComercialLoopSQLite}=
+ require('./classificacao-comercial-loop-sqlite');
 const {criarRelatorioClientesProdutosOperador}=
  require('./relatorio-clientes-produtos-operador');
 function erro(c){const e=new Error(c);e.codigo=c;throw e;}
@@ -44,6 +46,16 @@ function montarGatewayAdminComercial(app,{
     (process.env.NODE_ENV==='production'&&
      (auditoria===null||manutencao===null)))
   erro('ADMIN_REAL_SEM_CUSTODIA');
+ // A classificação da vitrine acompanha o catálogo no mesmo SQLite. Não
+ // criar regra para produto algum: sem linha explícita, a publicação segue
+ // bloqueada até o operador escolher e salvar uma classificação.
+ const classificacaoProdutos=classificacaoLoop||(
+  catalogo?.db?new ClassificacaoComercialLoopSQLite({
+   banco:catalogo.db,auditoria,manutencao,somenteCatalogo:true
+  }):null);
+ if(classificacaoProdutos&&catalogo?.db&&
+    classificacaoProdutos.db!==catalogo.db)
+  erro('CLASSIFICACAO_ADMIN_BANCO_DIVERGENTE');
  let origem;
  try{
   const u=new URL(origemHttps);
@@ -446,7 +458,7 @@ function montarGatewayAdminComercial(app,{
  // fonte comercial persistente, sem criar permissao paralela ou pagina nova.
  if(catalogoMidia!==null)montarRotasCatalogoMidiaOperador({
   app,catalogoMidia,catalogoPrincipal:catalogo,posicoesVitrine,
-  anunciosManuais,entregaLocal,classificacaoLoop,
+  anunciosManuais,entregaLocal,classificacaoLoop:classificacaoProdutos,
   autorizarOperador:proteger,validarCsrf
  });
  app.get('/administrador/entrar',(req,res)=>{
@@ -571,7 +583,7 @@ function montarGatewayAdminComercial(app,{
   res.set('Cache-Control','no-store');
   if(!motorLoop)return res.status(503).json({erro:'MOTOR_INTERNO_INDISPONIVEL'});
   try{return res.json(analisarQualificacaoPedidosReal({
-   banco:motorLoop.banco,motorLoop,classificacaoLoop
+   banco:motorLoop.banco,motorLoop,classificacaoLoop:classificacaoProdutos
   }));}
   catch{return res.status(503).json({erro:'QUALIFICACAO_REAL_CONSULTA_INDISPONIVEL'});}
  });
@@ -841,7 +853,8 @@ function montarGatewayAdminComercial(app,{
   return res.json({sessaoAdminEncerrada:true});
  });
  montarAdminComercialAprovado(app,{
-  controle,catalogo,auditoria,manutencao,pedidosComerciais,classificacaoLoop,
+  controle,catalogo,auditoria,manutencao,pedidosComerciais,
+  classificacaoLoop:classificacaoProdutos,
   autorizarAdministrador:proteger,
   validarCsrfAdmin:validarCsrf,
   obterCsrfAdmin:req=>req.operador?.csrf,

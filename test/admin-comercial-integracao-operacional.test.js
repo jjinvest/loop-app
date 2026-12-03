@@ -26,7 +26,7 @@ const ORIGEM='https://loja.example.invalid';
 const SENHA_OPERADOR='CredencialPrivadaSomenteTeste2026!Segredo';
 const DOC='Termos técnicos de ensaio para as contas do LOOP e Loja AKITEMM. '+
  'Nenhuma cobrança ou comissão está ativa nesta fase de desenvolvimento.';
-function preparar(t){
+function preparar(t,{semClassificacao=false,comMidia=false}={}){
  const banco=new DatabaseSync(':memory:');
  banco.exec('PRAGMA foreign_keys=ON');
  t.after(()=>banco.close());
@@ -48,18 +48,30 @@ function preparar(t){
  new PedidosComerciaisSQLite({banco,chavePedidos:randomBytes(32),
   consultarCotacaoConfiavel:async()=>null,
   consultarPagamentoPsp:async()=>null});
- const classificacaoLoop=new ClassificacaoComercialLoopSQLite({
-  banco,auditoria,manutencao
- });
+ const classificacaoLoop=semClassificacao?null:
+  new ClassificacaoComercialLoopSQLite({banco,auditoria,manutencao});
  const sessoes=new SessaoAdminComercialSQLite({
   banco,chaveAdmin:randomBytes(32),credencialAdmin:SENHA_OPERADOR
  });
+ const fotosMidia=[];
+ const catalogoMidia=comMidia?{
+  repo:{banco,buscar:()=>null,buscarRegistro:()=>null,listar:()=>[]},
+  fotos:{banco,salvar:async()=>({versao:1}),listar:()=>({fotos:fotosMidia}),
+   abrir:()=>({mime:'image/png',dados:Buffer.from('capa')})}
+ }:null;
+ const adminComercial={catalogo,controle,sessoes,auditoria,manutencao};
+ if(classificacaoLoop)adminComercial.classificacaoLoop=classificacaoLoop;
+ if(catalogoMidia){
+  adminComercial.catalogoMidia=catalogoMidia;
+  adminComercial.anunciosManuais={consultar:()=>({precoCentavos:10000})};
+ }
  const app=criarAppIdentidadeLoop({
   contas,origemHttps:ORIGEM,permitirCadastro:true,
-  adminComercial:{catalogo,controle,sessoes,auditoria,manutencao,classificacaoLoop}
+  catalogoVitrine:comMidia?{banco,listarVitrinePreparacao:()=>[]}:null,
+  adminComercial
  });
  return {banco,app,contas,catalogo,controle,sessoes,auditoria,manutencao,
-  classificacaoLoop};
+  classificacaoLoop,catalogoMidia,fotosMidia};
 }
 async function servir(t,app){
  const server=app.listen(0,'127.0.0.1');await once(server,'listening');
@@ -349,6 +361,62 @@ test('credencial do cliente não é administrativa e falhas de login são limita
  for(let i=0;i<5;i++)assert.equal((await form('senha_errada')).status,401);
  assert.equal((await form(SENHA_OPERADOR)).status,429);
  assert.equal((await fetch(base+'/api/admin/comercial/sessao')).status,401);
+});
+
+
+test('classificação ausente na composição é ligada ao catálogo, escolhida pelo operador e validada na publicação',async t=>{
+ const x=preparar(t,{semClassificacao:true,comMidia:true}),base=await servir(t,x.app);
+ const api='/api/admin/comercial';
+ const login=await fetch(base+'/administrador/entrar',{method:'POST',
+  redirect:'manual',headers:{Origin:ORIGEM,'Content-Type':'application/x-www-form-urlencoded'},
+  body:new URLSearchParams({senha:SENHA_OPERADOR})});
+ assert.equal(login.status,303);
+ const cookie=login.headers.get('set-cookie').split(';')[0];
+ const sessao=await (await fetch(base+api+'/sessao',{headers:{Cookie:cookie}})).json();
+ const headers={Cookie:cookie,Origin:ORIGEM,'Content-Type':'application/json',
+  'X-Loop-Admin-Csrf':sessao.csrfToken};
+ const post=(path,body)=>fetch(base+api+path,{method:'POST',headers,body:JSON.stringify(body)});
+ assert.equal((await post('/produtos-cadastrar',{produtoId:'produto-1',
+  titulo:'Produto de classificação manual',descricao:'Cadastro de conferência'})).status,201);
+ const inexistente=x.banco.prepare('SELECT COUNT(*) AS n FROM loop_real_regras_cor').get().n;
+ assert.equal(inexistente,0,'inicialização não atribui classificação automaticamente');
+ const publicar=()=>fetch(base+'/api/admin/catalogo-midia/produtos/produto-1/publicacao',{
+  method:'POST',headers,body:'{"ativo":true}'});
+ let resposta=await publicar();
+ assert.equal(resposta.status,409);
+ assert.deepEqual((await resposta.json()).campos,['classificacao']);
+ const inicial=await (await fetch(base+api+'/classificacoes',{headers:{Cookie:cookie}})).json();
+ assert.equal(inicial.produtos[0].regraExplicita,false);
+ const escolhida=await post('/classificacoes/produto-1',{
+  cor:'VERDE',minimo:2,roxasPorUnidade:0,revisaoEsperada:0});
+ assert.equal(escolhida.status,200);
+ const linha=x.banco.prepare('SELECT cor,minimo,revisao FROM loop_real_regras_cor WHERE produto_id=?').get('produto-1');
+ assert.deepEqual({...linha},{cor:'VERDE',minimo:2,revisao:1});
+ const historico=x.banco.prepare('SELECT cor,minimo,revisao FROM loop_real_regras_cor_historico WHERE produto_id=?').get('produto-1');
+ assert.deepEqual({...historico},{cor:'VERDE',minimo:2,revisao:1});
+ resposta=await publicar();
+ assert.equal(resposta.status,409);
+ assert.deepEqual((await resposta.json()).campos,['fotoCapa']);
+ x.fotosMidia.push({posicao:1,versao:1,mime:'image/png',bytes:4});
+ const anuncio=await fetch(base+'/api/admin/catalogo-midia/produtos/produto-1/anuncio',
+  {method:'POST',headers,body:JSON.stringify({origem:'PROPRIO',categoria:'Calçados',
+   marca:'AKITEMM',corDescricao:'Azul',precoCentavos:10000,
+   promocaoCentavos:null,quantidade:7,revisaoEsperada:0})});
+ assert.equal(anuncio.status,200,JSON.stringify(await anuncio.clone().json()));
+ assert.equal((await anuncio.json()).precoCentavos,10000);
+ resposta=await publicar();
+ assert.equal(resposta.status,200,JSON.stringify(await resposta.clone().json()));
+ assert.deepEqual(await resposta.json(),{produtoId:'produto-1',ativo:true,
+  checkoutReal:false,financeiroReal:false,compravel:false});
+ assert.equal(x.catalogo.buscarProdutoAdministrativo({produtoId:'produto-1'}).ativo,true);
+ const estoque=x.banco.prepare('SELECT quantidade FROM loja_real_anuncios_operador WHERE produto_id=?').get('produto-1');
+ assert.equal(estoque.quantidade,7);
+ const regra=(await (await fetch(base+api+'/classificacoes',{headers:{Cookie:cookie}})).json()).produtos[0];
+ assert.deepEqual({cor:regra.cor,minimo:regra.minimo,revisao:regra.revisao,
+  regraExplicita:regra.regraExplicita},{cor:'VERDE',minimo:2,revisao:1,regraExplicita:true});
+ assert.equal(x.banco.prepare('SELECT COUNT(*) AS n FROM loja_real_pedidos').get().n,0);
+ assert.equal(x.auditoria.verificar().integra,true);
+ assert.deepEqual(x.banco.prepare('PRAGMA foreign_key_check').all(),[]);
 });
 
 test('classificação comercial exige administrador, CSRF, revisão e auditoria; manutenção bloqueia',async t=>{
