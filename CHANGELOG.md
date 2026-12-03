@@ -92,3 +92,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Corrigida a espera da jornada móvel. O formulário de laboratório já gravava o endereço e exibia a confirmação de gravação, enquanto o teste aguardava o texto de carregamento de um endereço existente.
 - A prova confere o POST, a confirmação visual e a leitura dos campos persistidos. A regressão de API reabre o SQLite com o mesmo arquivo e verifica isolamento entre titulares.
 - Consolidado o estado das seis missões e a distinção entre testes autenticados e verificações públicas de produção.
+- A jornada móvel passou pela gravação e releitura do endereço e revelou outra expectativa textual antiga. O passo seguinte passa a conferir o pré-pedido exato no SQLite e o estado vigente sem cobrança Pix.

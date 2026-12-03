@@ -416,7 +416,7 @@
     },
     {
       "path": "scripts/testar-loja-mobile-browser.js",
-      "sha": "6dcf930cd6cf50733eb10ae6bfd2860189dd9b2c"
+      "sha": "b46d18d5cc578992f0f5e7f9b4714a3316ebbfcf"
     },
     {
       "path": "scripts/validar-backup-offsite-checkout-staging.js",
@@ -6901,6 +6901,13 @@
       "antes": "6fd796c28e9c2f4781edb48591c8f66da536a365",
       "depois": "b8868b08e9e4f77ee033eee1b0c9275fcb5d46a4",
       "objetivo": "Validação móvel do endereço no laboratório confirma resposta, releitura SQLite e persistência após reinício. Sem alteração das telas ou da API produtiva."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/testar-loja-mobile-browser.js",
+      "antes": "6dcf930cd6cf50733eb10ae6bfd2860189dd9b2c",
+      "depois": "b46d18d5cc578992f0f5e7f9b4714a3316ebbfcf",
+      "objetivo": "Prova móvel do pré-pedido usa o estado vigente sem cobrança e identifica o registro SQLite exato."
     }
   ]
 }

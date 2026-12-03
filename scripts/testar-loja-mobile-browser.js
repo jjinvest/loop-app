@@ -526,15 +526,13 @@ async function main(){
   await page.locator('#statusPedidoLoja').getByText(/Escolha sim ou não/).waitFor();
   await page.locator('input[name="akitemmParticiparLoop"][value="sim"]').check();
   await page.locator('#registrarPedidoLoja').click();
-  // A lista inclui um texto vazio inicial; aguardar especificamente
-  // o pedido criado evita a condicao de corrida da atualizacao da tela.
-  await page.locator('#pedidosLojaLoop li')
-   .filter({hasText:'Aguardando confirmação fictícia'}).first().waitFor();
-  assert.match(await page.locator('#pedidosLojaLoop').innerText(),/Aguardando confirmação fictícia/);
+  await page.locator('#statusPedidoLoja').getByText(/Pré-pedido salvo sem cobrança/).waitFor();
   const registro=banco.banco.prepare(
    'SELECT pedido_id AS id,total_centavos AS total FROM admin_carrinho_loop_demo LIMIT 1'
   ).get();
   assert.equal(registro.total,25000);
+  const linhaPedido=page.locator('#pedidosLojaLoop li').filter({hasText:registro.id});
+  await linhaPedido.getByText('Pré-pedido preparado. Sem cobrança Pix registrada.',{exact:true}).waitFor();
   let pedidoStatus=await fetch(base+'/api/admin/carrinho-loop-demo/'+registro.id+'/eventos',{
    method:'POST',
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+admin},
