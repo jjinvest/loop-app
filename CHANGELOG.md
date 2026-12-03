@@ -102,3 +102,6 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 
 ### Prova autenticada do Financeiro de conferência — 03/12/2026
 - Prova Chromium direcionada com três contas descartáveis, dois créditos representativos já gravados, reabertura dos dois bancos, leitura individual isolada e tentativa de saque bloqueada. A execução por workflow usa apenas os bancos temporários do próprio teste.
+
+### Prova autenticada dos lançamentos do lote — 03/12/2026
+- A etapa direcionada do Financeiro recebe um extrato sintético sem dados pessoais, cria contas de teste isoladas, restaura os 299 lançamentos no SQLite temporário, reabre os bancos e consulta os 100 titulares autenticados. A interface Chromium confere exemplos com bônus e participação, mantém a consulta sem crédito vazia e verifica a trava de saque.

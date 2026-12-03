@@ -116,7 +116,7 @@
     },
     {
       "path": ".github/workflows/navegador-real-integrado.yml",
-      "sha": "99b3ce520c83d93626f44f2c3385374da5a13547"
+      "sha": "fe828ab20673cae5aa3e2865182470c474219668"
     },
     {
       "path": ".github/workflows/portal-real-pos-corte-readonly.yml",
@@ -440,7 +440,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "748cb60d4ce700f39aaeaaded57752d3d3a374b8"
+      "sha": "f6dce9d69bf23025a8cdc91d0ef93716e3e55894"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -7048,6 +7048,20 @@
       "antes": "6a094029bf9abf39be254849c7ac201d2dee8622",
       "depois": "748cb60d4ce700f39aaeaaded57752d3d3a374b8",
       "objetivo": "Consultar a trava de saque pela API real usando a sessão autenticada no Chromium."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/validar-identidade-real-navegador.js",
+      "antes": "748cb60d4ce700f39aaeaaded57752d3d3a374b8",
+      "depois": "f6dce9d69bf23025a8cdc91d0ef93716e3e55894",
+      "objetivo": "Validar os lançamentos existentes por contas de teste autenticáveis em SQLite descartável."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/navegador-real-integrado.yml",
+      "antes": "99b3ce520c83d93626f44f2c3385374da5a13547",
+      "depois": "fe828ab20673cae5aa3e2865182470c474219668",
+      "objetivo": "Validar os lançamentos existentes por contas de teste autenticáveis em SQLite descartável."
     }
   ]
 }
