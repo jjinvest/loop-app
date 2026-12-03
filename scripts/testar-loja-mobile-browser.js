@@ -2062,9 +2062,8 @@ async function main(){
   }
 
 
-  // Fotografia do layout 2x4 com DADOS FICTÍCIOS DO TESTE, sem produtos
-  // inventados no catálogo real da empresa. Evita confundir prévia e produção.
-  for(let i=1;i<=9;i++){
+  // A vitrine horizontal monta duas fileiras de dez espaços e expande para quatro.
+  for(let i=1;i<=25;i++){
    const n=String(i).padStart(2,'0');
    banco.salvar({
     produto:curso('amostra-vitrine-'+n,'Amostra fictícia da vitrine '+n,9900+i*100),
@@ -2074,35 +2073,35 @@ async function main(){
   await page.setViewportSize({width:1366,height:850});
   await page.goto(base+'/laboratorio/loja',{waitUntil:'networkidle'});
   await page.locator('#conteudoLojaLoop').waitFor({state:'visible'});
-  assert.equal(await page.locator('#catalogoLojaLoop .produto-loja-loop').count(),8);
-  assert.equal(await page.locator('#akitemmCarregarMais').isVisible(),true);
-  const grade=await page.locator('#catalogoLojaLoop').evaluate(x=>{
-   const cs=getComputedStyle(x);
-   return {colunas:cs.gridTemplateColumns.split(' ').length,
-    primeiro:x.firstElementChild.querySelector('.akitemm-imagem-produto').offsetHeight,
-    ultimo:x.children[5].querySelector('.akitemm-imagem-produto').offsetHeight};
-  });
-  assert.equal(grade.colunas,4);
-  assert.ok(grade.primeiro<grade.ultimo,'Primeira fileira levemente mais compacta');
+  const faixas=page.locator('#catalogoLojaLoop .ak-faixa-horizontal');
+  const cards=page.locator('#catalogoLojaLoop .produto-loja-loop:not(.akitemm-slot-vazio)');
+  const expandir=page.locator('#akitemmCarregarMais');
+  const tamanhos=()=>faixas.evaluateAll(linhas=>linhas.map(linha=>linha.children.length));
+  assert.deepEqual(await tamanhos(),[10,10]);
+  assert.equal(await cards.count(),20);
+  assert.equal(await page.locator('#akitemmAbasProdutos button').count(),10);
+  assert.equal(await expandir.isVisible(),true);
   await page.screenshot({
-   path:path.join(pasta,'AKITEMM_GRADE_2_FILEIRAS_X_4_PC_TESTE_REAL.png'),fullPage:true
+   path:path.join(pasta,'AKITEMM_VITRINE_HORIZONTAL_PC_TESTE_REAL.png'),fullPage:true
   });
   const totais=await page.evaluate(async()=>{
    const r=await fetch('/api/laboratorio/participante/loja/catalogo',{credentials:'same-origin'});
    return (await r.json()).produtos.length;
   });
-  assert.ok(totais>=13,'Catálogo de laboratório preparado com ao menos 13 itens');
-  await page.locator('#akitemmCarregarMais').click();
-  assert.equal(await page.locator('.produto-loja-loop').count(),totais);
-  assert.equal(await page.locator('#akitemmCarregarMais').isVisible(),false);
+  assert.ok(totais>20,'O catálogo precisa de produtos além das duas primeiras fileiras');
+  await expandir.click();
+  assert.deepEqual(await tamanhos(),[10,10,10,10]);
+  assert.equal(await cards.count(),Math.min(totais,40));
   await page.setViewportSize({width:390,height:850});
   const larguraTeste=await page.evaluate(()=>({
    janela:innerWidth,conteudo:document.documentElement.scrollWidth
   }));
   assert.ok(larguraTeste.conteudo<=larguraTeste.janela+1);
   await page.screenshot({
-   path:path.join(pasta,'AKITEMM_GRADE_13_PRODUTOS_CELULAR_TESTE_REAL.png'),fullPage:true
+   path:path.join(pasta,'AKITEMM_VITRINE_HORIZONTAL_CELULAR_TESTE_REAL.png'),fullPage:true
   });
+  await expandir.click();
+  assert.deepEqual(await tamanhos(),[10,10]);
 
 
   // Jornada completa de avaliação: produto físico fictício, pedido, confirmação

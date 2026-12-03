@@ -112,7 +112,7 @@
     },
     {
       "path": ".github/workflows/mobile-loop.yml",
-      "sha": "71061d74c1ccc0f75f72cf16228a9f03a690e367"
+      "sha": "2feb4053162a7538b38c51cb05b5983f350617a0"
     },
     {
       "path": ".github/workflows/navegador-real-integrado.yml",
@@ -416,7 +416,7 @@
     },
     {
       "path": "scripts/testar-loja-mobile-browser.js",
-      "sha": "f47996ee65d3e8dea519773f8090e7dfd1fa48c0"
+      "sha": "68da6de2d17f87dfeaa45d85fa59f89ea9019340"
     },
     {
       "path": "scripts/validar-backup-offsite-checkout-staging.js",
@@ -6971,6 +6971,20 @@
       "antes": "4a6ce87013f9c393e0a7d898e65ac03c1d97c44f",
       "depois": "f47996ee65d3e8dea519773f8090e7dfd1fa48c0",
       "objetivo": "Isolar o cadastro da dourada administrativa do cenário de ocupação da catraca no teste Chromium."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/testar-loja-mobile-browser.js",
+      "antes": "f47996ee65d3e8dea519773f8090e7dfd1fa48c0",
+      "depois": "68da6de2d17f87dfeaa45d85fa59f89ea9019340",
+      "objetivo": "Prova da vitrine horizontal vigente, expansão e captura Chromium da AKITEMM."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/mobile-loop.yml",
+      "antes": "71061d74c1ccc0f75f72cf16228a9f03a690e367",
+      "depois": "2feb4053162a7538b38c51cb05b5983f350617a0",
+      "objetivo": "Prova da vitrine horizontal vigente, expansão e captura Chromium da AKITEMM."
     }
   ]
 }
