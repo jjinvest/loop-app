@@ -93,3 +93,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - A prova confere o POST, a confirmação visual e a leitura dos campos persistidos. A regressão de API reabre o SQLite com o mesmo arquivo e verifica isolamento entre titulares.
 - Consolidado o estado das seis missões e a distinção entre testes autenticados e verificações públicas de produção.
 - A jornada móvel passou pela gravação e releitura do endereço e revelou outra expectativa textual antiga. O passo seguinte passa a conferir o pré-pedido exato no SQLite e o estado vigente sem cobrança Pix.
+- Adicionada prova isolada no Chromium para salvar o endereço e reabrir a página no celular. A jornada ampla verifica o estado do pré-pedido pela API e o identificador renderizado, pois a lista usa linguagem de laboratório distinta do contrato do Sandbox.

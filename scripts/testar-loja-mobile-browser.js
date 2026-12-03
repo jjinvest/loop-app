@@ -88,6 +88,25 @@ async function salvarEConferirEndereco(page,form){
  assert.equal(persistido.status,200);
  assert.deepEqual(persistido.corpo.entrega,esperado);
 }
+async function validarEnderecoMobile(page,base){
+ await page.goto(base+'/laboratorio/loja',{waitUntil:'networkidle'});
+ const abrir=()=>page.locator('#akitemmEntrega summary').click();
+ await abrir();
+ const form=page.locator('#akitemmFormEntrega');
+ const campos={
+  destinatario:'Destinatário Fictício',cep:'27260000',logradouro:'Rua do Laboratório',
+  numero:'15',bairro:'Centro de Testes',cidade:'Volta Redonda',telefone:'21999999999'
+ };
+ for(const [campo,valor] of Object.entries(campos))
+  await form.locator('[name="'+campo+'"]').fill(valor);
+ await form.locator('[name="uf"]').selectOption('RJ');
+ await salvarEConferirEndereco(page,form);
+ await page.reload({waitUntil:'networkidle'});
+ await abrir();
+ for(const [campo,valor] of Object.entries({...campos,uf:'RJ'}))
+  assert.equal(await form.locator('[name="'+campo+'"]').inputValue(),valor,campo);
+ console.log('LOOP_ENDERECO_MOBILE_GRAVADO_E_RECARREGADO');
+}
 async function main(){
  let banco,servidor,browser,page;
  let arquivoBannerTeste=null;
@@ -118,6 +137,10 @@ async function main(){
   await page.locator('#senhaParticipante').fill(senha);
   await page.locator('#botaoEntrarParticipante').click();
   await page.locator('#conteudoParticipante').waitFor({state:'visible'});
+  if(process.argv.includes('--somente-endereco')){
+   await validarEnderecoMobile(page,base);
+   return;
+  }
   // Captura REAL de filas A e B vazias antes de qualquer compra, sem pessoas falsas.
   const ctxFilasVazias=await browser.newContext({viewport:{width:1254,height:1254},deviceScaleFactor:1});
   const telaFilasVazias=await ctxFilasVazias.newPage();
@@ -532,7 +555,16 @@ async function main(){
   ).get();
   assert.equal(registro.total,25000);
   const linhaPedido=page.locator('#pedidosLojaLoop li').filter({hasText:registro.id});
-  await linhaPedido.getByText('Pré-pedido preparado. Sem cobrança Pix registrada.',{exact:true}).waitFor();
+  await linhaPedido.waitFor();
+  const pendente=await page.evaluate(async id=>{
+   const r=await fetch('/api/laboratorio/participante/loja/pedidos/'+id,
+    {credentials:'same-origin',cache:'no-store'});
+   if(!r.ok)throw Error('PRE_PEDIDO_HTTP_'+r.status);
+   return (await r.json()).pedido;
+  },registro.id);
+  assert.equal(pendente.situacaoPagamentoFicticio,'AGUARDANDO_FICTICIO');
+  assert.equal(pendente.situacaoPagamentoSandbox,null);
+  assert.equal(pendente.posicaoCriada,false);
   let pedidoStatus=await fetch(base+'/api/admin/carrinho-loop-demo/'+registro.id+'/eventos',{
    method:'POST',
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+admin},

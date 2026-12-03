@@ -112,7 +112,7 @@
     },
     {
       "path": ".github/workflows/mobile-loop.yml",
-      "sha": "c54a83d251b819ea98f8e2831ade5ee1de0ee62a"
+      "sha": "71061d74c1ccc0f75f72cf16228a9f03a690e367"
     },
     {
       "path": ".github/workflows/navegador-real-integrado.yml",
@@ -416,7 +416,7 @@
     },
     {
       "path": "scripts/testar-loja-mobile-browser.js",
-      "sha": "b46d18d5cc578992f0f5e7f9b4714a3316ebbfcf"
+      "sha": "cb1b9a352a7ff13ad0d829dd3839a32f4eaae640"
     },
     {
       "path": "scripts/validar-backup-offsite-checkout-staging.js",
@@ -6908,6 +6908,20 @@
       "antes": "6dcf930cd6cf50733eb10ae6bfd2860189dd9b2c",
       "depois": "b46d18d5cc578992f0f5e7f9b4714a3316ebbfcf",
       "objetivo": "Prova móvel do pré-pedido usa o estado vigente sem cobrança e identifica o registro SQLite exato."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/mobile-loop.yml",
+      "antes": "c54a83d251b819ea98f8e2831ade5ee1de0ee62a",
+      "depois": "71061d74c1ccc0f75f72cf16228a9f03a690e367",
+      "objetivo": "Prova focada de endereço no Chromium e confirmação de pré-pedido pela API autenticada em laboratório."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/testar-loja-mobile-browser.js",
+      "antes": "b46d18d5cc578992f0f5e7f9b4714a3316ebbfcf",
+      "depois": "cb1b9a352a7ff13ad0d829dd3839a32f4eaae640",
+      "objetivo": "Prova focada de endereço no Chromium e confirmação de pré-pedido pela API autenticada em laboratório."
     }
   ]
 }
