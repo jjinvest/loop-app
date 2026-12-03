@@ -94,6 +94,9 @@ test('gateway e identidade reais end-to-end: mesmas telas, cookies, CSRF e opera
   body:JSON.stringify(body)
  });
  assert.equal((await get('/api/contas/me')).status,401);
+ const espelho='/api/loop/conferencia/distribuicao';
+ assert.equal((await get(espelho)).status,401);
+ assert.equal((await fetch(base+espelho,{method:'POST'})).status,405);
  assert.equal((await get('/loja')).status,200,
   'vitrine publicada nao exige login e nao altera a sessao do cliente');
  assert.equal((await get('/api/operador/estado')).status,200);
@@ -119,6 +122,9 @@ test('gateway e identidade reais end-to-end: mesmas telas, cookies, CSRF e opera
  });
  assert.equal(login.status,200);
  const cookieCliente=login.headers.get('set-cookie').split(';')[0];
+ // Sem bancada nesta fixture: um cliente autenticado chega ao servidor,
+ // que informa que não há conferência, preservando o fallback comercial.
+ assert.equal((await get(espelho,{Cookie:cookieCliente})).status,404);
  assert.match(cookieCliente,/^loop_real_s=[a-f0-9]{64}$/);
  const conta=await get('/api/contas/me',{Cookie:cookieCliente});
  assert.equal(conta.status,200);

@@ -280,7 +280,7 @@
     },
     {
       "path": "scripts/iniciar-gateway-publico-real-loop.js",
-      "sha": "ad2a88ac612268a4e3fde4e1d41e829cd33daa3b"
+      "sha": "d7b4c38cf60141c889f511f371f492865c1221c6"
     },
     {
       "path": "scripts/iniciar-identidade-cadastro-real.js",
@@ -2768,7 +2768,7 @@
     },
     {
       "path": "test/gateway-publico-real-integracao-conta-operador.test.js",
-      "sha": "cd094925d218037cd315e8bb7c9bac80e9dfaed7"
+      "sha": "db5394e773dce87fe3232c7eac347a952c1a9fbb"
     },
     {
       "path": "test/gateway-publico-real-sem-laboratorio.test.js",
@@ -6866,6 +6866,20 @@
       "antes": "5a31d18ae807d70fff6ebf6e8b7689c281d6a9de",
       "depois": "52f14a563a195a7f4028e001cc8e229a5104ca72",
       "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/iniciar-gateway-publico-real-loop.js",
+      "antes": "ad2a88ac612268a4e3fde4e1d41e829cd33daa3b",
+      "depois": "d7b4c38cf60141c889f511f371f492865c1221c6",
+      "objetivo": "Entrada pública permite somente GET do espelho autenticado da Distribuição."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/gateway-publico-real-integracao-conta-operador.test.js",
+      "antes": "cd094925d218037cd315e8bb7c9bac80e9dfaed7",
+      "depois": "db5394e773dce87fe3232c7eac347a952c1a9fbb",
+      "objetivo": "Entrada pública permite somente GET do espelho autenticado da Distribuição."
     }
   ]
 }

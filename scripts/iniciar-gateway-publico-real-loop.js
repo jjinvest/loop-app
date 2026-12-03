@@ -59,6 +59,7 @@ function caminhoSeguro(pathname){
     /^\/identidade\/assets\/[a-zA-Z0-9._-]{1,100}$/.test(pathname)||
     /^\/administrador\/[a-z0-9-]{1,80}$/.test(pathname))
   return {path:pathname};
+ if(pathname==='/api/loop/conferencia/distribuicao')return {path:pathname,somenteGet:true};
  if(/^\/api\/(?:contas|operador|admin|loja|financeiro)(?:\/|$)/.test(pathname)||
     /^\/api\/loop\/banners(?:\/|$)/.test(pathname)||
     ['/api/loop/estado','/api/loop/fila',
@@ -132,6 +133,7 @@ function criarGatewayPublicoReal(opcoes={}){
   if(rota.status===302)
    return responder(302,'',{'Location':rota.location});
   if(!rota.path)return responder(rota.status||404,'Rota indisponível');
+  if(rota.somenteGet&&req.method!=='GET')return responder(405,'Método não permitido');
   if(req.method==='HEAD'&&rota.path.startsWith('/api/'))
    return responder(405,'Método não permitido');
   const mutacao=MUTACOES.has(req.method);

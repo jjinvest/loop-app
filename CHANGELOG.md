@@ -85,3 +85,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - A data civil de Brasília determina os contadores diários e a aplicabilidade da meta. A meta vencida sai da projeção sem reset do livro, ciclo, filas, tabuleiro ou cofres. Turnos noturnos válidos e nova programação conservam sua cadência.
 - A bancada emite uma projeção compartilhada para as duas sessões. Quadro superior, relógio, filas A/B, centro e seis vagas usam a mesma leitura e o mesmo renderizador. Identidades privadas permanecem fora do espelho.
 - As regressões cobrem virada diária, nova agenda, eventos preservados, projeções HTTP iguais nas duas sessões e atualização dos dois painéis com as sete vagas.
+- O gateway encaminha apenas GET da rota exata de espelhamento para a identidade, que continua exigindo sessão. Regressão cobre rejeição de POST e distinção entre cliente sem sessão e conferência indisponível.
