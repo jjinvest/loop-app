@@ -105,3 +105,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 
 ### Prova autenticada dos lançamentos do lote — 03/12/2026
 - A prova direcionada aprovada no CI [47151936651](https://github.com/jjinvest/loop-app/actions/runs/47151936651), commit 6f327112: 100 contas autenticadas consultaram 230 bônus (R$ 5.750,00) e 69 participações (R$ 17.250,00), total de R$ 23.000,00. Reabertura do SQLite preservou os registros; a interface exibiu os casos mistos e de bônus; o titular sem crédito não recebeu registros; parâmetros de titular alheio foram rejeitados; tentativas de saque mantiveram HTTP 503. Fixture e contas ficaram em bancos descartáveis. Nenhum dado de produção foi escrito.
+
+### Classificação manual de produtos AKITEMM — 03/12/2026
+- O gateway administrativo agora liga a classificação ao SQLite do catálogo quando a instância não chega na composição. Se houver instância de outro banco, o gateway falha no início. A inicialização cria apenas as tabelas de regras e histórico; nenhum produto recebe regra automática.
+- Teste autenticado isolado cobre produto sem classificação, seleção VERDE pelo operador, gravação e histórico no SQLite, bloqueio até capa e preço, publicação e quantidade persistida. Checkout, compra e financeiro continuam desativados.
+- Passaram 32 testes direcionados de classificação, API, cadastro/edição, publicação e estoque, mais 24 de vitrine responsiva, posições, grade de 400 produtos e integridade. A jornada Chromium desktop/celular não pôde iniciar no Termux porque Playwright e navegador não estão instalados; contratos responsivos passaram. A prova de recuperação por backup da suíte de classificação continua sujeita à restrição conhecida de hard links do Termux.
