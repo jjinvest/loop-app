@@ -1327,7 +1327,7 @@ async function main(){
   assert.equal(await desktop.locator('.produto-loja-loop-elegivel').count(),2);
   assert.equal(await desktop.locator('.produto-loja-loop-nao-elegivel').count(),1);
   assert.equal(await desktop.locator('.produto-loja-loop-especial .tarja-promocao-especial-loop').innerText(),
-   'PROMOÇÃO ESPECIAL');
+   'EVENTO ESPECIAL');
   const desktopBordas=await desktop.evaluate(()=>({
    verde:getComputedStyle(document.querySelector('.produto-loja-loop-elegivel'),'::before').animationName,
    especial:getComputedStyle(document.querySelector('.produto-loja-loop-especial'),'::before').animationName,
