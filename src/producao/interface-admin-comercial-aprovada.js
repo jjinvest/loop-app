@@ -195,7 +195,27 @@ function renderizarAdminComercialAprovado(){
   '</section>';
  const destino='<section class="painel" aria-labelledby="tituloContabilidadeAdmin">';
  if(!pagina.includes(destino))throw Error('PAINEL_ADMIN_APROVADO_DESATUALIZADO');
- return pagina.replace(destino,bannersLoop+testesOperacionais+motorPainel+adicao+classificacaoPainel+manutencaoPainel+auditoriaPainel+destino);
+ pagina=pagina.replace(destino,bannersLoop+testesOperacionais+motorPainel+adicao+classificacaoPainel+manutencaoPainel+auditoriaPainel+destino);
+ // Navegação por áreas da Central, com links para fluxos compartilhados.
+ const navegacao='<nav class="central-admin-nav" aria-label="Áreas da Central do Administrador">'+
+  '<a href="#central-catalogo">Catálogo e estoque</a>'+
+  '<a href="#central-vitrine">Vitrine e banners</a>'+
+  '<a href="#central-loop">LOOP e distribuição</a>'+
+  '<a href="#central-relatorios">Relatórios e acessos</a></nav>';
+ if(!pagina.includes('<main>'))throw Error('MAIN_ADMIN_APROVADO_DESATUALIZADO');
+ pagina=pagina.replace('<main>','<main>'+navegacao+
+  '<section class="painel central-admin-links" id="central-vitrine" aria-labelledby="central-vitrine-titulo">'+
+  '<h2 id="central-vitrine-titulo">Vitrine, banners, clientes e pedidos</h2>'+
+  '<p class="subtexto">Abra os fluxos operacionais compartilhados para gerenciar mídias, estoque, pedidos, clientes, posições, indicações e cofres.</p>'+
+  '<div class="central-admin-links-grid">'+
+  '<a href="/escritorio?visao=operador">Abrir gestão operacional</a>'+
+  '<a href="/loja/VILELA">Conferir vitrine AKITEMM</a>'+
+  '<a href="/escritorio/VILELA">Conferir área do participante</a>'+
+  '</div></section>');
+ pagina=pagina.replace('<section class="painel" aria-labelledby="tituloProdutosAdmin">','<section class="painel" id="central-catalogo" aria-labelledby="tituloProdutosAdmin">');
+ pagina=pagina.replace('<section class="painel" aria-labelledby="tituloMotorInternoAdmin">','<section class="painel" id="central-loop" aria-labelledby="tituloMotorInternoAdmin">');
+ pagina=pagina.replace('<section class="painel" aria-labelledby="tituloContabilidadeAdmin">','<section class="painel" id="central-relatorios" aria-labelledby="tituloContabilidadeAdmin">');
+ return pagina;
 }
 function montarAdminComercialAprovado(app,{
  controle,catalogo,auditoria=null,manutencao=null,

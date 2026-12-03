@@ -174,6 +174,12 @@ test('admin aprovado: login distinto, cadastrar produto/oferta, editar preços e
   'atualizarJornadaAdmin'])
   assert.match(html,new RegExp('id="'+campo+'"'),campo);
  assert.match(html,/src="\/identidade\/assets\/admin-comercial.js"/);
+ for(const href of ['#central-catalogo','#central-vitrine','#central-loop','#central-relatorios',
+  '/escritorio?visao=operador','/loja/VILELA','/escritorio/VILELA'])
+  assert.ok(html.includes('href="'+href+'"'),'atalho administrativo '+href);
+ assert.match(html,/aria-label="Áreas da Central do Administrador"/);
+ assert.match(html,/id="central-vitrine"/);
+ assert.match(html,/id="central-loop"/);
  assert.doesNotMatch(html,/src="\/staging\/assets\/admin.js"/);
  assert.doesNotMatch(html,/laboratório · SEM VENDAS REAIS/i);
  const js=await get('/identidade/assets/admin-comercial.js',{Cookie:cookieAdmin});

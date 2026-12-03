@@ -1,0 +1,33 @@
+name: Validar Central do Administrador em Chromium
+on:
+  push:
+    branches: [desenvolvimento]
+  pull_request:
+    branches: [desenvolvimento, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  central-desktop-celular:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Validar Central em desktop e celular
+        run: node scripts/validar-central-admin-browser.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-central-admin-chromium
+          path: artifacts/central-admin-*.png
+          if-no-files-found: warn
+          retention-days: 7

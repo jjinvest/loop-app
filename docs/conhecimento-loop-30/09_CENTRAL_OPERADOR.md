@@ -22,3 +22,7 @@ Nesta preservação nenhum comando funcional foi alterado. Inventário conserva 
 - [Código: src/producao/interface-aprovada-contas.js](../../src/producao/interface-aprovada-contas.js)
 
 [Voltar ao índice geral](README.md).
+
+## Navegação da Central do Administrador — 03/12/2026
+
+A Central real `/administrador` oferece navegação por Catálogo/estoque, Vitrine/banners, LOOP/distribuição e Relatórios/acessos. Os atalhos de clientes, pedidos, posições, indicações, cofres e mídias direcionam aos fluxos já existentes do Escritório Operador ou às visões de consulta; não duplicam persistência nem concedem permissões. O CSS novo usa seletores exclusivos `.central-admin-*`, preservando a identidade e não alterando telas de Cliente, Operador ou Visitante. A navegação permanece utilizável por teclado e em viewport móvel. Os handlers e APIs existentes continuam protegidos por sessão e CSRF.
