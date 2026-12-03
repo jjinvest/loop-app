@@ -84,7 +84,7 @@
     },
     {
       "path": ".github/workflows/homologar-asaas-branch-loop.yml",
-      "sha": "b1466de34e26c702ef6df835ca7161b6093429ea"
+      "sha": "a23d327e52f091a537356cc849251dc85fdaf148"
     },
     {
       "path": ".github/workflows/homologar-http-asaas-sandbox.yml",
@@ -6571,6 +6571,13 @@
       "antes": "795c44897fdc71286eb2904ae16c108aaec7dfbe",
       "depois": "4d6b8b77a7c5dd06e456691475ba836fe9e38df5",
       "objetivo": "Consolidação em desenvolvimento de 0f9910b: classificação de catálogo independente de pedidos, com validação de recuperação. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/homologar-asaas-branch-loop.yml",
+      "antes": "b1466de34e26c702ef6df835ca7161b6093429ea",
+      "depois": "a23d327e52f091a537356cc849251dc85fdaf148",
+      "objetivo": "Alinha somente o rótulo da etapa manual Sandbox à versão de main para a futura promoção. Nenhum disparo ou mudança de âncora Railway."
     }
   ]
 }

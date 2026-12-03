@@ -27,7 +27,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Conferir pagamento PIX real no Sandbox, sem dinheiro real
+      - name: Conferir pagamento PIX no Sandbox, sem dinheiro real
         env:
           ASAAS_SANDBOX_API_KEY: ${{ secrets.ASAAS_SANDBOX_API_KEY }}
           ASAAS_SANDBOX_CPF_FICTICIO: '24971563792'
