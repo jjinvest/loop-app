@@ -280,7 +280,7 @@
     },
     {
       "path": "scripts/iniciar-identidade-real-loop.js",
-      "sha": "c7fb93531fcdd18a96674d851ecf56c7e502f473"
+      "sha": "27d40e0cd782301ea32a307d263c9e0ce5053551"
     },
     {
       "path": "scripts/iniciar-identidade-real-preparacao.js",
@@ -1388,7 +1388,7 @@
     },
     {
       "path": "src/producao/classificacao-comercial-loop-sqlite.js",
-      "sha": "42fbf0723ae5e1a5def2aa22f2a304c35cb81ee7"
+      "sha": "ae95a905477e2d3c4a726eb51e02e2024a3028dd"
     },
     {
       "path": "src/producao/cofres-operador-readonly.js",
@@ -1680,7 +1680,7 @@
     },
     {
       "path": "src/producao/validacao-recuperacao-comercial.js",
-      "sha": "a7ff5a40a1bc4dada679aa6b7938d0fc3e37e765"
+      "sha": "13a684164f67c925cdf40b088ed578a4d71efca2"
     },
     {
       "path": "src/producao/video-produto-real-sqlite.js",
@@ -3148,7 +3148,7 @@
     },
     {
       "path": "test/montar-comercial-sem-homologacao.test.js",
-      "sha": "795c44897fdc71286eb2904ae16c108aaec7dfbe"
+      "sha": "4d6b8b77a7c5dd06e456691475ba836fe9e38df5"
     },
     {
       "path": "test/motor-conta-unica-ensaio-sqlite.test.js",
@@ -6543,6 +6543,34 @@
       "antes": null,
       "depois": "4ac094a97dc58dabff4eb422c258a5ed66f0faf1",
       "objetivo": "Consolidacao autorizada em desenvolvimento: transicao de sessao e limite de indice do relogio; validacao pendente, sem alterar banco ou ancora externa."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/iniciar-identidade-real-loop.js",
+      "antes": "c7fb93531fcdd18a96674d851ecf56c7e502f473",
+      "depois": "27d40e0cd782301ea32a307d263c9e0ce5053551",
+      "objetivo": "Consolidação em desenvolvimento de 0f9910b: classificação de catálogo independente de pedidos, com validação de recuperação. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/classificacao-comercial-loop-sqlite.js",
+      "antes": "42fbf0723ae5e1a5def2aa22f2a304c35cb81ee7",
+      "depois": "ae95a905477e2d3c4a726eb51e02e2024a3028dd",
+      "objetivo": "Consolidação em desenvolvimento de 0f9910b: classificação de catálogo independente de pedidos, com validação de recuperação. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/validacao-recuperacao-comercial.js",
+      "antes": "a7ff5a40a1bc4dada679aa6b7938d0fc3e37e765",
+      "depois": "13a684164f67c925cdf40b088ed578a4d71efca2",
+      "objetivo": "Consolidação em desenvolvimento de 0f9910b: classificação de catálogo independente de pedidos, com validação de recuperação. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/montar-comercial-sem-homologacao.test.js",
+      "antes": "795c44897fdc71286eb2904ae16c108aaec7dfbe",
+      "depois": "4d6b8b77a7c5dd06e456691475ba836fe9e38df5",
+      "objetivo": "Consolidação em desenvolvimento de 0f9910b: classificação de catálogo independente de pedidos, com validação de recuperação. Âncora Railway preservada."
     }
   ]
 }
