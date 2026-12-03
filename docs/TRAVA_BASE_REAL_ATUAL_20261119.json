@@ -2224,7 +2224,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "1be378cab0fa4019adbbd0922f57c5b3dbc21add"
+      "sha": "989838a99241f900156cbea31050ed3b47956e5c"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -6648,6 +6648,13 @@
       "antes": "3ae9bb20b5a96ee8886803acbb0ae68c030c595d",
       "depois": "e77bee78c3ada5b1bcd0b28058f0ffa4c8bd7489",
       "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "1be378cab0fa4019adbbd0922f57c5b3dbc21add",
+      "depois": "989838a99241f900156cbea31050ed3b47956e5c",
+      "objetivo": "Recupera de 8ce9cfcd a prova dos contadores diários e históricos no teste dos 100 PDFs."
     }
   ]
 }

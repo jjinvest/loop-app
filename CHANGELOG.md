@@ -65,3 +65,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Recuperada de `de9c618` a exigência de capa ao publicar um novo PDF. Os testes passam pela API e pela ponte e verificam que o checkout continua fechado.
 - Recuperadas as evidências históricas do relógio de 27/11 e documentados os dados disponíveis sobre o volume Railway. A consulta não encontrou backups nativos nem agendamentos. A restauração produtiva continua por comprovar.
 - Passaram 45 testes direcionados de proteção da base, sessão, catálogo, cofres, espelhamento, relógio, banners e contrato visual, além da regressão de START e virada do dia.
+- Recuperada de `8ce9cfcd` a prova dos contadores do lote de 100 PDFs no contrato atual. Conferidas também as âncoras de produção via metadados somente leitura do Railway e os quatro caminhos públicos sem autenticação. O manifesto candidato possui hash diferente do publicado, como esperado antes da promoção.

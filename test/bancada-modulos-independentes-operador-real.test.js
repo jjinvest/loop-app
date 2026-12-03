@@ -272,6 +272,9 @@ test('100 PDFs: posições classificadas, caixa separado, START explícito e 100
  assert.equal(estado.catracaAtiva,false);
  assert.equal(estado.financeiro.saldoCentavos,0);
  assert.equal(estado.financeiro.eventos,100);
+ assert.deepEqual(estado.financeiro.contadores,{
+  eventosHistorico:100,eventosHoje:100,eventos24h:100,ciclosHoje:16,ciclosHistorico:16
+ });
  assert.equal(estado.tabuleiro.giros,16);
  assert.equal(estado.tabuleiro.eventosNoCiclo,4);
  assert.equal(estado.filaA.length+estado.filaB.length+7+estado.tabuleiro.giros,100);
