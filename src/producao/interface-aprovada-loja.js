@@ -859,7 +859,8 @@
    detalhes.className='akitemm-dados-produto';
    const tipo=document.createElement('p');
    tipo.className='tipo-loja-loop';
-   tipo.textContent=p.tipo==='FISICO'?'Produto físico':'Produto';
+   const digital=p.tipo==='PDF';
+   tipo.textContent=digital?'Material digital':'Produto físico';
    const titulo=document.createElement('h3');titulo.textContent=p.titulo;
    const precoAtual=Number.isSafeInteger(p.precoAnunciadoCentavos)&&
     p.precoAnunciadoCentavos>0?p.precoAnunciadoCentavos:null;
@@ -899,7 +900,8 @@
    descricao.className='akitemm-descricao';
    descricao.textContent=p.descricao||'Informações comerciais em preparação.';
    const status=document.createElement('p');
-   status.textContent='Frete consultado no carrinho · compra indisponível até integração comercial';
+   status.textContent=digital?'Em preparação para entrega digital':
+    'Frete consultado no carrinho · compra indisponível até integração comercial';
    const botao=document.createElement('button');
    botao.type='button';botao.className='botao-secundario-loja';
    botao.textContent='Ver detalhes';
@@ -970,8 +972,8 @@
      ['Descrição: ',p.descricao||'Em preparação'],
      ['Categoria: ',p.categoriaVitrine||'Não informada'],
      ['Marca: ',p.marcaVitrine||'Não informada'],
-     ['Situação: ','Frete e compra dependem da integração comercial.'],
-     ['Entrega: ','Informe o endereço no carrinho para verificar a região atendida.'],
+     ['Situação: ',digital?'Material digital publicado.':'Frete e compra dependem da integração comercial.'],
+     ['Entrega: ',digital?'Entrega digital indisponível.':'Informe o endereço no carrinho para verificar a região atendida.'],
      ['Compra: ','Indisponível até liberação comercial.']
     ]){
      const linha=document.createElement('p');
@@ -981,12 +983,13 @@
     const adicionar=document.createElement('button');
     adicionar.type='button';adicionar.className='botao-secundario-loja';
     adicionar.textContent='Adicionar ao carrinho';
-    adicionar.disabled=operadorAtivo;
+    adicionar.disabled=operadorAtivo||digital;
     if(operadorAtivo)adicionar.title='Carrinho disponível apenas para clientes';
     adicionar.setAttribute('aria-label','Adicionar '+p.titulo+' ao carrinho');
     const retorno=document.createElement('small');
     retorno.textContent='Sem cotação, cobrança ou pedido até a integração comercial.';
     adicionar.addEventListener('click',()=>{
+     if(digital)return;
      if(visitante&&!operadorAtivo){solicitarCadastro();return;}
      const atual=quantidadesCarrinho.get(p.produtoId)||0;
      if(atual>=50){

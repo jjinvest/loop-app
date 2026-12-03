@@ -73,3 +73,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - PDFs próprios publicados com capa e arquivo privado aparecem na vitrine e no filtro Cursos, usando os componentes aprovados e sem liberar checkout, entrega ou posição.
 - O backup de mídia inclui manifesto para custódia externa. O recuperador verifica o envelope assinado antes de fazer GET, confere tamanho e SHA-256 e restaura o catálogo em diretório temporário. A prova usou dados de teste e o arquivo original fora do caminho.
 - Passaram 33 testes direcionados de mídia, catálogo, autenticação pelo gateway, fotos, banners, filas e espelhamento. Mantidas as variantes visuais e comerciais que divergem das regras vigentes.
+- O catálogo de PDFs é informativo. O tipo PDF permanece fora do carrinho e frete físicos, com validação da API autenticada e o mesmo componente de detalhe da vitrine.

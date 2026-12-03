@@ -1088,6 +1088,9 @@ function criarAppIdentidadeLoop({contas,origemHttps,
     throw Error('CARRINHO_CATALOGO_INVALIDO');
    produtos.set(item.produtoId,item);
   }
+  for(const [id,item] of produtos){
+   if(item.tipo==='PDF')produtos.delete(id);
+  }
   return produtos;
  }
  function projetarCarrinho(titularId){

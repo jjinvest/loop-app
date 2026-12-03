@@ -115,6 +115,7 @@ test('entrada real exibe mercadoria publicada do acervo de fotos pelo mesmo logi
  });
  assert.equal(entrar.status,200);
  const cookie=entrar.headers.get('set-cookie').split(';')[0];
+ const {csrf}=await entrar.json();
  const params={Cookie:cookie};
  const loja=await get('/loja',params);
  assert.equal(loja.status,200);
@@ -129,6 +130,14 @@ test('entrada real exibe mercadoria publicada do acervo de fotos pelo mesmo logi
  assert.equal(digital.precoCentavos,null);
  assert.equal(digital.compravel,false);
  assert.equal(digital.checkoutReal,false);
+ const incluir=await fetch(base+'/api/loja/carrinho/itens',{
+  method:'POST',headers:{Cookie:cookie,Origin:ORIGEM,'X-Loop-Csrf':csrf,
+   'Content-Type':'application/json'},
+  body:JSON.stringify({produtoId:curso.id,quantidade:1})
+ });
+ assert.equal(incluir.status,404);
+ assert.equal((await incluir.json()).checkoutReal,false);
+
  const capa=await get(digital.fotos[0].url);
  assert.equal(capa.status,200);
  assert.deepEqual(Buffer.from(await capa.arrayBuffer()),PNG);

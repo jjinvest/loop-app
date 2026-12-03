@@ -1504,7 +1504,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
-      "sha": "7753f7cfe5f36ed653133ac675252e3962acf440"
+      "sha": "4b61db6d570550659c0fca4e765c13f5ea90ad0f"
     },
     {
       "path": "src/producao/interface-aprovada-loop.js",
@@ -1660,7 +1660,7 @@
     },
     {
       "path": "src/producao/servidor-identidade-loop.js",
-      "sha": "5a1eb3e5728af6418229013df2789899831afde4"
+      "sha": "7c47f562bd049f68d235ab45c339f716fd059c39"
     },
     {
       "path": "src/producao/sessao-admin-comercial-sqlite.js",
@@ -2592,7 +2592,7 @@
     },
     {
       "path": "test/entrada-real-catalogo-midia-conta-unica.test.js",
-      "sha": "8bbe7cd7beaf8357680623042d0db8d06958e6e3"
+      "sha": "df1cd22fcf31024d6c8c3ca35825a092a3601f22"
     },
     {
       "path": "test/entrada-unificada-operador.test.js",
@@ -6711,6 +6711,27 @@
       "antes": "96771d92880d963c29a4edea4a6dfab61f2a9c68",
       "depois": "8bbe7cd7beaf8357680623042d0db8d06958e6e3",
       "objetivo": "Consolidação em desenvolvimento: PDFs próprios publicados no catálogo e recuperação independente de mídia com manifesto assinado. Âncoras externas preservadas."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/interface-aprovada-loja.js",
+      "antes": "7753f7cfe5f36ed653133ac675252e3962acf440",
+      "depois": "4b61db6d570550659c0fca4e765c13f5ea90ad0f",
+      "objetivo": "PDF público é informativo e fica fora do fluxo de carrinho e frete físicos."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/servidor-identidade-loop.js",
+      "antes": "5a1eb3e5728af6418229013df2789899831afde4",
+      "depois": "7c47f562bd049f68d235ab45c339f716fd059c39",
+      "objetivo": "PDF público é informativo e fica fora do fluxo de carrinho e frete físicos."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/entrada-real-catalogo-midia-conta-unica.test.js",
+      "antes": "8bbe7cd7beaf8357680623042d0db8d06958e6e3",
+      "depois": "df1cd22fcf31024d6c8c3ca35825a092a3601f22",
+      "objetivo": "PDF público é informativo e fica fora do fluxo de carrinho e frete físicos."
     }
   ]
 }
