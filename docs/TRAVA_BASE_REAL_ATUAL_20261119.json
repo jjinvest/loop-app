@@ -116,7 +116,7 @@
     },
     {
       "path": ".github/workflows/navegador-real-integrado.yml",
-      "sha": "12aa7f68cee0ef66b4d74ffc255968d81b83a0df"
+      "sha": "99b3ce520c83d93626f44f2c3385374da5a13547"
     },
     {
       "path": ".github/workflows/portal-real-pos-corte-readonly.yml",
@@ -7006,6 +7006,13 @@
       "antes": "7a42c2efd0c6217fb6c7c111e2b872b8d3ede85a",
       "depois": "8a33e29c1eaf146ddeecc5bee92317065c4e9514",
       "objetivo": "Prova Chromium direcionada do Financeiro em SQLite descartável."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/navegador-real-integrado.yml",
+      "antes": "12aa7f68cee0ef66b4d74ffc255968d81b83a0df",
+      "depois": "99b3ce520c83d93626f44f2c3385374da5a13547",
+      "objetivo": "Executar exclusivamente a etapa Chromium selecionada no disparo do Financeiro."
     }
   ]
 }

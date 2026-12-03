@@ -65,9 +65,12 @@ jobs:
       - name: Navegar PC e celular na interface aprovada e no backend atual
         if: ${{ !inputs.financeiro_individual }}
         run: node scripts/validar-identidade-real-navegador.js
+      - name: Validar somente o Financeiro individual autenticado
+        if: ${{ inputs.financeiro_individual }}
+        run: node scripts/validar-identidade-real-navegador.js --financeiro-individual
       - name: Guardar evidencias reais de Chromium sem dados pessoais
         uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && !inputs.financeiro_individual }}
         with:
           name: pc-celular-escritorio-loja-admin-integrados
           path: |
