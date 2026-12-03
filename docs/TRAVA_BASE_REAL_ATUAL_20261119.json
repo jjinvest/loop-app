@@ -1344,7 +1344,7 @@
     },
     {
       "path": "src/producao/bancada-modulos-loop-sqlite.js",
-      "sha": "5a53edaf60163a012399f22d24f12b313b3fc116"
+      "sha": "f5249e0dc1e9adca4a9d707faf7e881af0ba5ddc"
     },
     {
       "path": "src/producao/banner-mosaico-sqlite.js",
@@ -1380,7 +1380,7 @@
     },
     {
       "path": "src/producao/catalogo-mercadorias-real.js",
-      "sha": "bc6267f00d188a8a6be1ae7af9a346374bed0971"
+      "sha": "f422fe6dfc4d8e7dc92bf1b6d0533085b658c0de"
     },
     {
       "path": "src/producao/catalogo-multidistribuidores-sqlite.js",
@@ -1500,7 +1500,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "4da6b4e0c76e985eb1545f5471ce2e2481104317"
+      "sha": "720560c2f9a54fc0d57f69c7c86a83be673da62f"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -2224,7 +2224,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "0c599e14d88ba7d6c8294826112b756910ba3c44"
+      "sha": "1be378cab0fa4019adbbd0922f57c5b3dbc21add"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -2332,7 +2332,7 @@
     },
     {
       "path": "test/catalogo-cursos-pdf-real-e2e.test.js",
-      "sha": "71dbf65e4eb26bbc918399bb13f7d8a713b3314b"
+      "sha": "1fdf944c651a7d834aad20321ce3fa3b4f45d4e7"
     },
     {
       "path": "test/catalogo-mercadorias-real-e2e.test.js",
@@ -2472,7 +2472,7 @@
     },
     {
       "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
-      "sha": "d4cfd1d43b7838cbf43bc86e728e3f8399d187e9"
+      "sha": "4f24c7dd6dd26ac6d7c0ac93de14ce0b28d0ecf9"
     },
     {
       "path": "test/conta-unica-login-concorrente-regressao.test.js",
@@ -3308,7 +3308,7 @@
     },
     {
       "path": "test/ponte-catalogo-real-preview.test.js",
-      "sha": "3ae9bb20b5a96ee8886803acbb0ae68c030c595d"
+      "sha": "e77bee78c3ada5b1bcd0b28058f0ffa4c8bd7489"
     },
     {
       "path": "test/ponte-compras-convites-demo.test.js",
@@ -6599,6 +6599,55 @@
       "antes": "513160988b9da84ee65841a3e53f977b9a560674",
       "depois": "fb0a3d34189caf9d8df979b516cde1a0416a860b",
       "objetivo": "Consolidação de 31729696 em desenvolvimento: descartar respostas financeiras de sessão ou histórico substituídos, sem mudar telas nem âncora externa."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/bancada-modulos-loop-sqlite.js",
+      "antes": "5a53edaf60163a012399f22d24f12b313b3fc116",
+      "depois": "f5249e0dc1e9adca4a9d707faf7e881af0ba5ddc",
+      "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/catalogo-mercadorias-real.js",
+      "antes": "bc6267f00d188a8a6be1ae7af9a346374bed0971",
+      "depois": "f422fe6dfc4d8e7dc92bf1b6d0533085b658c0de",
+      "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "4da6b4e0c76e985eb1545f5471ce2e2481104317",
+      "depois": "720560c2f9a54fc0d57f69c7c86a83be673da62f",
+      "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "0c599e14d88ba7d6c8294826112b756910ba3c44",
+      "depois": "1be378cab0fa4019adbbd0922f57c5b3dbc21add",
+      "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/catalogo-cursos-pdf-real-e2e.test.js",
+      "antes": "71dbf65e4eb26bbc918399bb13f7d8a713b3314b",
+      "depois": "1fdf944c651a7d834aad20321ce3fa3b4f45d4e7",
+      "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/consolidacao-sessao-limite-relogio-20261202.test.js",
+      "antes": "d4cfd1d43b7838cbf43bc86e728e3f8399d187e9",
+      "depois": "4f24c7dd6dd26ac6d7c0ac93de14ce0b28d0ecf9",
+      "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/ponte-catalogo-real-preview.test.js",
+      "antes": "3ae9bb20b5a96ee8886803acbb0ae68c030c595d",
+      "depois": "e77bee78c3ada5b1bcd0b28058f0ffa4c8bd7489",
+      "objetivo": "Consolidação em desenvolvimento de cadência de START, leituras administrativas por cenário e capa para novas publicações de PDF. Âncora Railway preservada."
     }
   ]
 }

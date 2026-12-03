@@ -644,3 +644,38 @@ test('titular explicitamente vinculado lê somente créditos fictícios de sua p
  assert.deepEqual(reiniciado.consultarTitularConferencia(a),x);
  assert.equal(c.db.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'loop_real_%'").get().n,0);
 });
+
+test('START repetido no lote mantém a próxima luz e a continuidade na virada do dia',t=>{
+ const c=contexto('AUTOMATICA');t.after(()=>c.db.close());
+ const inicio=Date.parse('2026-11-23T23:00:00-03:00');
+ Object.assign(c.agenda,{metaDataAlvo:'2026-11-23',janelaInicio:'23:00',janelaFim:'23:06'});
+ c.mudarTempo(inicio);
+ c.acao('CATRACA_PREPARAR_100');
+ c.acao('CATRACA_START_LOOP');
+ c.mudarTempo(inicio+59000);
+ c.acao('CATRACA_START_LOOP');
+ c.acao('CATRACA_INICIAR');
+ for(let i=1;i<=3;i++){
+  c.mudarTempo(inicio+i*60000);
+  assert.equal(c.teste.processarRelogio().processado,true);
+ }
+ const centro=c.teste.consultar().catraca.tabuleiro.centro;
+ c.mudarTempo(Date.parse('2026-11-24T00:00:00-03:00'));
+ let catraca=c.teste.consultar().catraca;
+ assert.equal(catraca.tabuleiro.centro,centro);
+ assert.equal(catraca.tabuleiro.eventosNoCiclo,3);
+ assert.equal(catraca.financeiro.contadores.eventosHoje,0);
+ assert.equal(catraca.financeiro.contadores.eventos24h,3);
+ Object.assign(c.agenda,{metaDataAlvo:'2026-11-24',janelaInicio:'09:00',janelaFim:'09:06'});
+ const novo=Date.parse('2026-11-24T09:00:00-03:00');
+ c.mudarTempo(novo);
+ c.acao('CATRACA_START_LOOP');
+ for(let i=1;i<=3;i++){
+  c.mudarTempo(novo+i*60000);
+  assert.equal(c.teste.processarRelogio().processado,true);
+ }
+ catraca=c.teste.consultar().catraca;
+ assert.equal(catraca.tabuleiro.eventosNoCiclo,0);
+ assert.equal(catraca.financeiro.contadores.ciclosHoje,1);
+ assert.equal(catraca.financeiro.eventos,6);
+});

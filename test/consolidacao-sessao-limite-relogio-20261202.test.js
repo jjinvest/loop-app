@@ -50,3 +50,30 @@ test('financeiro ignora consulta de sessão anterior e histórico fechado',async
  await recente;
  assert.equal(elemento('finHistoricoMensagem').textContent,'Histórico indisponível nesta consulta.');
 });
+
+test('cofres e distribuição descartam respostas de uma visita anterior ao cenário',async()=>{
+ const vm=require('node:vm');
+ const js=fs.readFileSync(path.join(__dirname,'../src/producao/interface-aprovada-contas.js'),'utf8');
+ const extrair=(inicio,fim)=>js.slice(js.indexOf(inicio),js.indexOf(fim));
+ const pendentes=[],saldos=[];
+ const painel={hidden:false,textContent:''};
+ const contexto=vm.createContext({
+  $:()=>painel,modoOperadorAtual:true,versaoEntradaOperador:1,visualTesteModulo:'CATRACA',
+  consultaCofresEmCurso:null,aplicarSaldoCompartilhado:saldo=>saldos.push(saldo),
+  consultarSaldoCompartilhado:()=>new Promise((resolve,reject)=>pendentes.push({resolve,reject}))
+ });
+ vm.runInContext(extrair(' async function carregarDistribuicaoFinanceira(',
+  ' async function carregarAbaOperador(')+
+  extrair(' async function carregarCofresOperador(',' function atualizarSeletorCenarioOperador()'),contexto);
+ const cofreAntigo=contexto.carregarCofresOperador();
+ const distribuicaoAntiga=contexto.carregarDistribuicaoFinanceira();
+ contexto.versaoEntradaOperador=3;
+ const distribuicaoAtual=contexto.carregarDistribuicaoFinanceira();
+ pendentes[2].resolve('saldo atual');
+ await distribuicaoAtual;
+ pendentes[0].resolve('saldo antigo');
+ pendentes[1].reject(Error('origem antiga'));
+ await Promise.all([cofreAntigo,distribuicaoAntiga]);
+ assert.deepEqual(saldos,['saldo atual']);
+ assert.equal(painel.textContent,'');
+});

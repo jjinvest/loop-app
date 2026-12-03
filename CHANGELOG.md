@@ -57,3 +57,11 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Recuperada de `31729696` a proteção contra respostas atrasadas do Financeiro. O saldo e o histórico agora verificam se a sessão e o painel ainda correspondem à consulta. A regressão cobre troca de sessão e reabertura do histórico. Passaram 25 testes direcionados, incluindo o contrato visual e o saldo por posição.
 - O CI Linux do commit `91e37ced` aprovou 1.806 testes ([execução](https://github.com/jjinvest/loop-app/actions/runs/47025599148)). A execução geral no Termux registrou 1.783 aprovações e 23 falhas de restauração relacionadas à restrição de hard links. Passaram outros 39 testes direcionados de contagem, cofres, filas e programação persistida.
 - Confirmados em consulta somente leitura o SHA e a branch do último deploy bem-sucedido de loop-identidade-real no Railway. A simulação de promoção concluiu sem conflitos após alinhar o rótulo Sandbox. Aprovação, verificação dos demais serviços e publicação seguem pendentes.
+
+## 2026-12-03 — Retomada das divergências funcionais
+
+- Recuperada de `baa7f7c` a preservação da cadência ao repetir START. Regressão cobre os dois comandos de início, a virada do dia e o fechamento do mesmo ciclo.
+- Protegidas as consultas de cofres, douradas e distribuição contra resultados de outra sessão administrativa ou de visita anterior ao cenário. A interface mantém o contrato visual.
+- Recuperada de `de9c618` a exigência de capa ao publicar um novo PDF. Os testes passam pela API e pela ponte e verificam que o checkout continua fechado.
+- Recuperadas as evidências históricas do relógio de 27/11 e documentados os dados disponíveis sobre o volume Railway. A consulta não encontrou backups nativos nem agendamentos. A restauração produtiva continua por comprovar.
+- Passaram 45 testes direcionados de proteção da base, sessão, catálogo, cofres, espelhamento, relógio, banners e contrato visual, além da regressão de START e virada do dia.

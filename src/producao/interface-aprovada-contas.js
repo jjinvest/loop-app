@@ -623,6 +623,8 @@
   async function lerDouradas({forcar=false}={}){
    if(!modoOperadorAtual||!$('adminDouradasOperador')||douradasBusy||
       (!forcar&&Date.now()-ultimaLeituraDouradas<12000))return;
+   const versao=versaoEntradaOperador;
+   const atual=()=>modoOperadorAtual&&versaoEntradaOperador===versao;
    douradasBusy=true;
    try{
     const r=await fetch('/api/admin/loop/douradas',{
@@ -641,6 +643,7 @@
        d.cofreDouradas?.posicoesRegistradas!==d.douradasTotal||
        d.cofreDouradas?.saldoCentavos!==null)
      throw Error('DOURADAS_FONTE_INCONSISTENTE');
+    if(!atual())return;
     for(const [id,k] of [['adminDouradasTotal','douradasTotal'],
      ['adminDouradasManuais','douradasManuais'],
      ['adminDouradasConvertidas','douradasConvertidasAzuis'],
@@ -648,14 +651,18 @@
      ['adminAzuisPendentes','azuisPendentes']])
      $(id).textContent=String(d[k]);
     $('adminCofreDouradasPosicoes').textContent=String(d.douradasTotal);
-    if(!modoOperadorAtual)return;
-    if(visualTesteModulo==='CATRACA')aplicarSaldoCompartilhado(await consultarSaldoCompartilhado());
+    if(visualTesteModulo==='CATRACA'){
+     const saldo=await consultarSaldoCompartilhado();
+     if(!atual())return;
+     aplicarSaldoCompartilhado(saldo);
+    }
     else{
      $('adminCofreDouradasSaldo').textContent='—';
      $('adminCofreDouradasEstado').textContent='Aguardando conciliação bancária';
     }
     ultimaLeituraDouradas=Date.now();
    }catch{
+    if(!atual())return;
     for(const id of ['adminDouradasTotal','adminDouradasManuais',
      'adminDouradasConvertidas','adminDouradasDesistentes',
      'adminAzuisPendentes','adminCofreDouradasPosicoes',
@@ -793,6 +800,7 @@
    ['adminTesteVerFilas','FILA'],
    ['adminTesteVerOriginal',null]])
    $(id)?.addEventListener('click',()=>{
+    if(visualTesteModulo!==tipo)++versaoEntradaOperador;
     visualTesteModulo=tipo;
     $('abaTabuleiro')?.click();
     void carregarTabuleiroOperador();
@@ -1433,12 +1441,15 @@
   const painel=$(nick?'adminGanhosCliente':'adminDistribuicaoFinanceira');
   const alvo=$(nick?'adminGanhosClienteDados':'adminDistribuicaoFinanceiraDados');
   if(!painel||!alvo)return;
-  const atual=()=>modoOperadorAtual&&(!nick||selecionado());
+  const versao=versaoEntradaOperador;
+  const atual=()=>modoOperadorAtual&&versaoEntradaOperador===versao&&(!nick||selecionado());
   if(!atual())return;
   painel.hidden=false;
   if(!nick&&visualTesteModulo==='CATRACA'){
-   try{aplicarSaldoCompartilhado(await consultarSaldoCompartilhado());}
-   catch{if(modoOperadorAtual&&visualTesteModulo==='CATRACA')alvo.textContent='Saldos indisponíveis.';}
+   try{
+    const saldo=await consultarSaldoCompartilhado();
+    if(atual())aplicarSaldoCompartilhado(saldo);
+   }catch{if(atual())alvo.textContent='Saldos indisponíveis.';}
    return;
   }
   alvo.textContent='Consultando livro financeiro…';
@@ -1584,7 +1595,7 @@
  const moedaCofres=new Intl.NumberFormat('pt-BR',{
   style:'currency',currency:'BRL'
  });
- let consultaCofresEmCurso=false,ultimaConsultaCofres=0;
+ let consultaCofresEmCurso=null,ultimaConsultaCofres=0;
  let ultimoFluxoCompartilhado=null;
  function conferirSaldoCompartilhado(f){
   if(f?.origem!=='RECEBIMENTOS_FICTICIOS_SQLITE'||f.financeiroReal!==false||
@@ -1648,14 +1659,18 @@
  }
  async function carregarCofresOperador({forcar=false}={}){
   const painel=$('loop03CofresOperador'),botao=$('loop03CofresAtualizar');
-  if(!modoOperadorAtual||!painel||painel.hidden||consultaCofresEmCurso)return;
+  const versao=versaoEntradaOperador;
+  const atual=()=>modoOperadorAtual&&versaoEntradaOperador===versao&&painel?.hidden===false;
+  if(!atual()||consultaCofresEmCurso===versao)return;
   if(visualTesteModulo==='CATRACA'){
-   try{aplicarSaldoCompartilhado(await consultarSaldoCompartilhado());}
-   catch{if(modoOperadorAtual&&visualTesteModulo==='CATRACA')limparCofresOperador();}
+   try{
+    const saldo=await consultarSaldoCompartilhado();
+    if(atual())aplicarSaldoCompartilhado(saldo);
+   }catch{if(atual())limparCofresOperador();}
    return;
   }
   if(!forcar&&Date.now()-ultimaConsultaCofres<60000)return;
-  consultaCofresEmCurso=true;
+  consultaCofresEmCurso=versao;
   if(botao)botao.disabled=true;
   try{
    const resposta=await fetch('/api/admin/loop/cofres',{
@@ -1675,7 +1690,7 @@
          !Number.isSafeInteger(cofre.atualizadoEm)):
         cofre.saldoCentavos!==null)))
     throw Error('COFRES_FONTE_NAO_CONFIAVEL');
-   if(!modoOperadorAtual||painel.hidden||visualTesteModulo==='CATRACA')return;
+   if(!atual())return;
    let confirmados=0;
    for(const cofre of d.cofres){
     const id=cofresIds[cofre.codigo];
@@ -1693,13 +1708,15 @@
     'Aguardando atualização.';
    ultimaConsultaCofres=Date.now();
   }catch{
-   if(!modoOperadorAtual||painel?.hidden||visualTesteModulo==='CATRACA')return;
+   if(!atual())return;
    limparCofresOperador();
    $('loop03CofresEstado').textContent=
     'Saldos indisponíveis.';
   }finally{
-   consultaCofresEmCurso=false;
-   if(botao)botao.disabled=false;
+   if(consultaCofresEmCurso===versao){
+    consultaCofresEmCurso=null;
+    if(botao)botao.disabled=false;
+   }
   }
  }
  function atualizarSeletorCenarioOperador(){

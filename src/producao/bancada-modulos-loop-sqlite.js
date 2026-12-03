@@ -431,11 +431,12 @@ class BancadaModulosLoopSQLite{
      if(agenda?.modo==='AUTOMATICA'&&agenda.metaCentrosDia<1)
       falha('BANCADA_META_NAO_PROGRAMADA');
      if(fluxo.saldoCentavos<25000)falha('FLUXO_CAIXA_INSUFICIENTE');
+     const retomada=row.catraca_ativa!==1||!sim.tabuleiro.centro;
      row.porteira_aberta=1;
      row.catraca_ativa=1;
      if(!sim.tabuleiro.centro&&!sim.tabuleiro.iniciado)
       sim.prepararTabuleiro();
-     this._marcarProgramacaoFluxo(row,agenda,true);
+     this._marcarProgramacaoFluxo(row,agenda,retomada);
      return {acao,financeiroReal:false,catracaAtiva:true,porteiraAberta:true,
       aguardandoCentro:!sim.tabuleiro.centro};
     }
@@ -465,12 +466,13 @@ class BancadaModulosLoopSQLite{
     if(acao==='CATRACA_INICIAR'){
      if(agenda?.modo==='PAUSADA')falha('BANCADA_RELOGIO_PAUSADO');
      if(fluxo.saldoCentavos<25000)falha('FLUXO_CAIXA_INSUFICIENTE');
+     const retomada=row.catraca_ativa!==1;
      // START arma o relógio. Somente o comando explícito da porteira
      // permite que posições da fila ocupem a distribuição.
      if(row.porteira_aberta===1&&!sim.tabuleiro.centro&&!sim.tabuleiro.iniciado)
       sim.prepararTabuleiro();
      row.catraca_ativa=1;
-     this._marcarProgramacaoFluxo(row,agenda,true);
+     this._marcarProgramacaoFluxo(row,agenda,retomada);
      return {acao,catracaAtiva:true,porteiraAberta:row.porteira_aberta===1,
       aguardandoCentro:!sim.tabuleiro.centro};
     }
