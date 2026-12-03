@@ -74,8 +74,8 @@ test('cadastro do link não confirma CPF; confirmação é explícita, privada e
  rede=x.visao.listarRede({titularId:dono.titularId});
  assert.deepEqual([rede.total,rede.resumo.cadastrosConfirmados,
   rede.resumo.indicacoesVinculadas,rede.resumo.aDistribuir],[3,2,0,0]);
- assert.equal(rede.indicados.find(p=>p.nick==='thais').cadastroConfirmado,false);
- assert.equal(rede.indicados.find(p=>p.nick==='bruna').cadastroConfirmado,true);
+ assert.equal(rede.indicados.find(p=>p.nick==='Thais').cadastroConfirmado,false);
+ assert.equal(rede.indicados.find(p=>p.nick==='Bruna').cadastroConfirmado,true);
  assert.equal(x.contas.dadosTitular(bruna.titularId).cadastroConfirmado,true);
  assert.throws(()=>x.contas.reservarDestinoIndicacao({
   indicadorId:dono.titularId,numeroCadastro:1,posicao:7
@@ -97,15 +97,15 @@ test('cadastro do link não confirma CPF; confirmação é explícita, privada e
  rede=x.visao.listarRede({titularId:dono.titularId});
  assert.deepEqual([rede.total,rede.resumo.cadastrosConfirmados,
   rede.resumo.indicacoesVinculadas,rede.resumo.aDistribuir],[3,2,0,2]);
- assert.equal(rede.indicados.find(p=>p.nick==='bruna').indicacaoValida,true);
- assert.equal(rede.indicados.find(p=>p.nick==='thais').indicacaoValida,false);
+ assert.equal(rede.indicados.find(p=>p.nick==='Bruna').indicacaoValida,true);
+ assert.equal(rede.indicados.find(p=>p.nick==='Thais').indicacaoValida,false);
  x.contas.reservarDestinoIndicacao({
   indicadorId:dono.titularId,numeroCadastro:2,posicao:7
  });
  rede=x.visao.listarRede({titularId:dono.titularId});
  assert.deepEqual([rede.total,rede.resumo.cadastrosConfirmados,
   rede.resumo.indicacoesVinculadas,rede.resumo.aDistribuir],[3,2,1,1]);
- assert.equal(rede.indicados.find(p=>p.nick==='bruna').posicaoDestinoReservada,7);
+ assert.equal(rede.indicados.find(p=>p.nick==='Bruna').posicaoDestinoReservada,7);
  const estado=x.motor.consultar({titularId:dono.titularId});
  assert.equal(estado.minhasPosicoes.length,0);
  assert.equal(x.banco.prepare(

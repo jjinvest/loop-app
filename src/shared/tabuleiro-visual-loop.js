@@ -6,6 +6,7 @@
   if(typeof elemento!=='function')
    throw Error('TABULEIRO_ELEMENTO_OBRIGATORIO');
   const $=elemento;
+  const interacoes=new WeakMap(),interacoesLigadas=new WeakSet();
   function dourada(p){return p?.dourada===true||p?.empresa===true;}
   function pendente(p){return p?.pendente===true||p?.statusAdesao==='PENDENTE'||
    p?.estadoAdesao==='PENDENTE';}
@@ -70,12 +71,14 @@
    };
    const aparencia=p&&tipo?paletas[tipo]:aparenciaBase;
    const corBorda=centro&&p&&tipo&&!dourada(p)?'#a66be5':aparencia.borda;
-   if(typeof esfera.style?.setProperty==='function'){
-    esfera.style.setProperty('background',aparencia.fundo,'important');
-    esfera.style.setProperty('border-color',corBorda,'important');
-   }else if(esfera.style){
-    esfera.style.background=aparencia.fundo;
-    esfera.style.borderColor=corBorda;
+   const bola=area.parentElement?.classList?.contains('bola-tabuleiro-interior')?
+    area.parentElement:esfera.querySelector?.('.bola-tabuleiro-interior')||esfera;
+   if(typeof bola.style?.setProperty==='function'){
+    bola.style.setProperty('background',aparencia.fundo,'important');
+    bola.style.setProperty('border-color',corBorda,'important');
+   }else if(bola.style){
+    bola.style.background=aparencia.fundo;
+    bola.style.borderColor=corBorda;
    }
    const rotulo=p&&tipo&&Number.isSafeInteger(p.numero)&&p.numero>0&&!dourada(p)?
     '#'+String(p.numero).padStart(7,'0'):numero(p,centro);
@@ -92,17 +95,6 @@
      else el.style.removeProperty('color');
     }else el.style.color=aparencia.texto||'';
    }
-   if(p&&tipo&&!dourada(p)&&Number.isSafeInteger(p.indicacoesVinculadas)&&p.indicacoesVinculadas>0){
-    const indicador=document.createElement('span');
-    indicador.setAttribute('aria-label',p.indicacoesVinculadas+' indicações');
-    Object.assign(indicador.style,{display:'flex',alignItems:'center',justifyContent:'center',gap:'2px',fontSize:'0.68em',lineHeight:'1'});
-    const pessoa=document.createElement('span');
-    pessoa.className='loop03-fila-pessoa';
-    pessoa.setAttribute('aria-hidden','true');
-    Object.assign(pessoa.style,{width:'7px',height:'10px',flex:'0 0 7px',background:'#b38116'});
-    const total=document.createElement('span');total.textContent=String(p.indicacoesVinculadas);
-    indicador.append(pessoa,total);area.append(indicador);
-   }
    area.classList.toggle('posicao-dourado',dourada(p));
    area.classList.toggle('posicao-azul',pendente(p));
    area.classList.toggle('posicao-verde',aceito(p));
@@ -114,9 +106,36 @@
    area.classList.toggle('posicao-fila-b',fila==='B');
    area.classList.toggle('posicao-vazia',!p);
    area.classList.toggle('loop03-iluminada',p?.minha===true);
-   esfera.setAttribute('aria-label',(centro?'Centro':'Vaga do tabuleiro')+
-    ': '+(p?(dourada(p)?'dourada · ':'')+rotulo.replace('\n',' · '):
-    'vazio')+(detalhe?' · '+detalhe:'')+(p?.minha?' · minha posição':''));
+   const rotuloAcessivel=(centro?'Centro':'Vaga '+(Number.isSafeInteger(p?.ordem)?p.ordem:''))+': '+
+    (p?(dourada(p)?'dourada · ':'')+rotulo.replace('\n',' · '):'vazio')+
+    (detalhe?' · '+detalhe:'')+(p?.minha?' · minha posição':'');
+   esfera.setAttribute('aria-label',rotuloAcessivel);
+   if(p&&Number.isSafeInteger(p.numero)&&p.numero>0){
+    interacoes.set(bola,{posicao:p,fila});
+    bola.setAttribute('role','button');bola.setAttribute('tabindex','0');
+    bola.setAttribute('aria-label','Abrir posição '+rotulo.replace('\n',' · ')+
+     (detalhe?' · '+detalhe:''));
+    bola.setAttribute('title',rotulo.replace('\n',' · ')+(detalhe?' · '+detalhe:''));
+    const abrir=()=>{
+     const x=interacoes.get(bola);if(!x)return;
+     if(typeof aoAbrirPosicao==='function'){aoAbrirPosicao(x.posicao,x.fila);return;}
+     const modal=document.createElement('dialog');modal.className='loop03-detalhe-bola-publico';
+     modal.setAttribute('aria-label','Detalhes da posição');
+     const titulo=document.createElement('h2');titulo.textContent=numero(x.posicao,centro);
+     modal.append(titulo);
+     const nickPublico=detalhePosicao(x.posicao,false);
+     if(nickPublico){const nome=document.createElement('p');nome.textContent=nickPublico;modal.append(nome);}
+     const fechar=document.createElement('button');fechar.type='button';fechar.textContent='Fechar';
+     fechar.addEventListener('click',()=>modal.close());
+     modal.addEventListener('close',()=>modal.remove(),{once:true});
+     modal.append(fechar);document.body.append(modal);modal.showModal();
+    };
+    if(!interacoesLigadas.has(bola)){
+     bola.addEventListener('click',abrir);
+     bola.addEventListener('keydown',evento=>{if(evento.key==='Enter'||evento.key===' '){evento.preventDefault();abrir();}});
+     interacoesLigadas.add(bola);
+    }
+   }else{bola.removeAttribute?.('role');bola.removeAttribute?.('tabindex');}
   }
   function preencherFila(id,itens,tipo,{inicio=0,exibirNomesTeste=false,reservarLugares=0}={}){
    if(!Number.isSafeInteger(inicio)||inicio<0)throw Error('FILA_INICIO_INVALIDO');

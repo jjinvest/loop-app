@@ -16,14 +16,14 @@ test('links institucionais do proprietário abrem loja/escritório e preservam i
  const dono=await x.cadastrar('Vilela');
  await x.cadastrar('Outro');
  const opcoes={contas:x.contas,motorLoop:x.motor,origemHttps:ORIGEM,
-  permitirCadastro:true,divulgadorInstitucionalNick:'VILELA'};
+  permitirCadastro:true,divulgadorInstitucionalNick:'Vilela'};
  assert.throws(()=>criarAppIdentidadeLoop({...opcoes,divulgadorInstitucionalNick:'Inexistente'}),/DIVULGADOR_INSTITUCIONAL_NAO_ENCONTRADO/);
  const app=criarAppIdentidadeLoop(opcoes);
  const srv=app.listen(0,'127.0.0.1');await once(srv,'listening');
  t.after(()=>new Promise(done=>srv.close(done)));
  const base='http://127.0.0.1:'+srv.address().port;
- for(const [url,destino] of [['/loja/VILELA','/loja?ref=vilela'],
-  ['/escritorio/VILELA','/escritorio?ref=vilela'],['/convite/loja?ref=VILELA','/loja?ref=VILELA']]){
+ for(const [url,destino] of [['/loja/VILELA','/loja?ref=Vilela'],
+  ['/escritorio/VILELA','/escritorio?ref=Vilela'],['/convite/loja?ref=VILELA','/loja?ref=Vilela']]){
   const r=await fetch(base+url,{redirect:'manual'});
   assert.equal(r.status,303,url);assert.equal(r.headers.get('location'),destino);
   assert.equal((await fetch(base+destino)).status,200);
@@ -40,7 +40,7 @@ test('links institucionais do proprietário abrem loja/escritório e preservam i
  const r=await fetch(base+'/api/contas/cadastrar',{method:'POST',
   headers:{Origin:ORIGEM,'Content-Type':'application/json'},
   body:JSON.stringify({nome:'Indicado isolado',nick:'Convidado',email:'convidado@example.invalid',
-   senha:'SenhaExemplo2026!',indicadorNick:'VILELA',aceiteTermos:true,aceitePrivacidade:true,
+   senha:'SenhaExemplo2026!',indicadorNick:'Vilela',aceiteTermos:true,aceitePrivacidade:true,
    versaoTermos:x.docs.termos.versao,hashTermos:x.docs.termos.hash,
    versaoPrivacidade:x.docs.privacidade.versao,hashPrivacidade:x.docs.privacidade.hash})});
  assert.equal(r.status,201,JSON.stringify(await r.json()));
@@ -90,7 +90,7 @@ test('convite é atribuído uma vez, sem autoindicação nem indicação forjada
  assert.equal(x.contas.listarIndicados(a.titularId).total,1);
  assert.equal(x.contas.listarIndicados(c.titularId).total,0);
  assert.deepEqual(x.contas.listarIndicados(a.titularId).indicados.map(v=>v.nick),
-  ['bravo']);
+  ['Bravo']);
  const vinculo=x.banco.prepare(
   'SELECT indicado_id,indicador_id FROM loop_real_vinculos_indicacao'
  ).get();
@@ -133,7 +133,7 @@ test('convite é atribuído uma vez, sem autoindicação nem indicação forjada
  assert.equal(x.contas.listarIndicados(a.titularId).total,3);
  assert.deepEqual(
   x.contas.listarIndicados(a.titularId,{limite:1,offset:1}).indicados
-   .map(p=>p.nick),['delta']);
+   .map(p=>p.nick),['Delta']);
  assert.equal(
   x.contas.listarIndicados(a.titularId,{limite:1,offset:2}).temMais,false);
  assert.equal(d.vinculoCadastro,true);
@@ -198,7 +198,7 @@ test('API de convites usa sessão e o cadastro atribui pelo nick do link',async 
  assert.equal(consulta.status,200);
  const l=await consulta.json();
  assert.equal(l.total,1);
- assert.equal(l.indicados[0].nick,'bravo');
+ assert.equal(l.indicados[0].nick,'Bravo');
  assert.equal(JSON.stringify(l).includes('bravo@example.invalid'),false);
  assert.equal(l.remuneracoesConfirmadas,0);
  assert.equal((await fetch(url+'/api/contas/minha-rede?offset=-2',{
@@ -303,21 +303,21 @@ test('convite institucional acessível não contorna cadastro fechado ou backup 
  const x=preparar();t.after(()=>x.banco.close());await x.cadastrar('Vilela');
  for(const permitirCadastro of [false,true]){
   const app=criarAppIdentidadeLoop({contas:x.contas,motorLoop:x.motor,origemHttps:ORIGEM,
-   divulgadorInstitucionalNick:'VILELA',permitirCadastro,
+   divulgadorInstitucionalNick:'Vilela',permitirCadastro,
    backupEstado:()=>({backupAtualEmDia:!permitirCadastro})});
   const srv=app.listen(0,'127.0.0.1');await once(srv,'listening');
   const base='http://127.0.0.1:'+srv.address().port;
   try{
    const link=await fetch(base+'/escritorio/VILELA',{redirect:'manual'});
    assert.equal(link.status,303);
-   assert.equal(link.headers.get('location'),'/escritorio?ref=vilela');
+   assert.equal(link.headers.get('location'),'/escritorio?ref=Vilela');
    const docs=await (await fetch(base+'/api/contas/documentos-leitura')).json();
    assert.equal(docs.cadastroAtivo,false);
    assert.equal((await fetch(base+'/readyz')).status,503);
    const antes=x.banco.prepare('SELECT COUNT(*) AS n FROM loop_real_contas').get().n;
    const criar=await fetch(base+'/api/contas/cadastrar',{method:'POST',
     headers:{Origin:ORIGEM,'Content-Type':'application/json'},
-    body:JSON.stringify({indicadorNick:'VILELA'})});
+    body:JSON.stringify({indicadorNick:'Vilela'})});
    assert.equal(criar.status,503);
    assert.equal((await criar.json()).erro,'CADASTRO_INATIVO');
    assert.equal(x.banco.prepare('SELECT COUNT(*) AS n FROM loop_real_contas').get().n,antes);

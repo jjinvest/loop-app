@@ -505,8 +505,11 @@ class MotorLoopIntegradoSQLite{
    ciclosHoje:contar(ciclos,'concluidoEm',inicio),ciclosHistorico:ciclos.length};
   const visual=p=>p?{
    numero:p.id,minha:p.participanteId===titularId&&p.empresa!==true,
-   dourada:p.empresa===true,
-   indicacoesVinculadas:p.indicacoesVinculadas||0
+   dourada:p.empresa===true,pendente:p.statusAdesao==='PENDENTE',
+   aceiteEnsaio:p.statusAdesao==='ACEITE_ENSAIO',
+   origemFila:p.origemFila||p.fila,
+   indicacoesVinculadas:p.indicacoesVinculadas||0,
+   ...this._identificacaoVisualFila(p,titularId)
   }:null;
   const posicoes=titularId===null?[]:[
    ...sim.filas.filaA.map(p=>({...p,local:'FILA_A'})),

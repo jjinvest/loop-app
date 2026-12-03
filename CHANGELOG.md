@@ -2,6 +2,13 @@
 
 Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
 
+## [Em desenvolvimento] — 2026-12-03 — Ajustes da Distribuição LOOP
+
+- O resumo financeiro agora prioriza o controle ativo da catraca para modo, giros e meta; caixa fictício permanece informativo e sem autorização de giros.
+- O tabuleiro preserva a identidade numérica/nick da posição dentro da bola interna de 78%; títulos ficam externos, sem contadores de indicação na roda. A fila conserva as indicações.
+- Nicks passam a comparar caixa de letras, a troca exige sessão, CSRF, senha atual e confirmação de CPF, e aliases mantêm links anteriores. A migração NOCASE preserva dados e FKs; o backup cifrado valida e cobre aliases.
+- Testes direcionados de identidade, API, motor, caixa e renderer aprovados conforme [relatório desta revisão](docs/AJUSTES_FINAIS_DISTRIBUICAO_ESPELHAMENTO_03DEZ2026.md). Validação visual em navegador, superfície de visitante e restauração no Termux permanecem pendentes; nenhuma promoção ou publicação executada.
+
 ## [Em desenvolvimento] — 2026-12-01
 
 ### Organização
@@ -111,3 +118,16 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Teste autenticado isolado cobre produto sem classificação, seleção VERDE pelo operador, gravação e histórico no SQLite, bloqueio até capa e preço, publicação e quantidade persistida. Checkout, compra e financeiro continuam desativados.
 - Passaram 32 testes direcionados de classificação, API, cadastro/edição, publicação e estoque, mais 24 de vitrine responsiva, posições, grade de 400 produtos e integridade. A jornada Chromium desktop/celular não pôde iniciar no Termux porque Playwright e navegador não estão instalados; contratos responsivos passaram. A prova de recuperação por backup da suíte de classificação continua sujeita à restrição conhecida de hard links do Termux.
 - O CI Linux completo aprovou esta revisão em https://github.com/jjinvest/loop-app/actions/runs/47162453026.
+
+### Distribuição pública e espelhamento LOOP — 03/12/2026
+- Adicionada a tela pública somente de leitura `/distribuicao`, usando o mesmo renderer do tabuleiro, encaixes, bolas e cores da visão autenticada. A projeção fornece apenas números, nicks públicos, origem/estado visual e totais das filas; não fornece identificadores de titular, dados pessoais ou dados financeiros.
+- A rota pública e o endpoint GET foram autorizados explicitamente no gateway. Atualização do quadro a cada 2,5 segundos; motor e movimentação não foram modificados.
+- Cobertura de integração valida o gateway, a tela visitante e o formato sanitizado da API.
+
+### Reconciliação da trava e prova Chromium da distribuição — 03/12/2026
+- Testes antigos agora usam a grafia exata de nicks e referências de pedido; não houve normalização de caixa nem relaxamento das consultas.
+- O contrato de 24 arquivos visuais foi mantido. Somente os hashes do HTML e do CSS da catraca foram reconciliados com o encaixe aprovado; as demais 22 referências seguem idênticas.
+- O inventário da trava REAL identificou as quatro entradas ausentes como arquivos de teste/código: três criadas em `0712a6e9` e o cliente da visão Visitante em `9d72f395`. Nenhuma representa registro de banco ou dado de produção. O inventário versionado agora valida 941 arquivos, incluindo a prova Chromium e seu workflow. A âncora externa Railway não foi alterada.
+- Workflow Chromium em desenvolvimento mede os encaixes e títulos e registra capturas de Operador, Cliente e Visitante em 1365×900 e 390×844, usando somente fixtures fictícias.
+- A primeira renderização Chromium mediu 75,3% porque a porcentagem CSS excluía a borda externa. Ajustado o tamanho para 81% da área interna, que produz aproximadamente 78% do diâmetro externo; a suíte do motor/desenho foi retestada sem alteração de paleta ou lógica.
+- No celular, o Chromium também mostrou o aro mais espesso do centro em 75,1%. Ajustada somente a escala interna do centro; as seis vagas e a paleta não mudaram. A prova mede individualmente as sete esferas em todos os perfis e dispositivos.

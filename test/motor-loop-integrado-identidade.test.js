@@ -68,6 +68,17 @@ test('compra, indicação, seis eventos e giro sobrevivem ao reinício, sem dinh
  assert.equal(motor.registrarIndicacaoEnsaio(convite).repetida,true);
  assert.equal(motor.consultar({titularId:ids[0].titularId}).filaA,1);
  motor.prepararTabuleiroEnsaio();
+ const espelhoCliente=motor.consultar({titularId:ids[0].titularId});
+ const bolas=[espelhoCliente.tabuleiro.centro,...espelhoCliente.tabuleiro.vagas];
+ const propria=bolas.find(p=>p?.numero===1);
+ assert.equal(propria.nickVisual,'UserA');
+ assert.ok(['A','B'].includes(propria.origemFila));
+ assert.equal('participanteId' in propria,false);
+ assert.equal('nome' in propria,false);
+ assert.equal('cpf' in propria,false);
+ const espelhoOperador=motor.consultar();
+ assert.equal(espelhoOperador.tabuleiro.centro.nickVisual,
+  bolas.find(p=>p?.numero===espelhoOperador.tabuleiro.centro.numero)?.nickVisual);
  for(let i=1;i<=5;i++){
   assert.equal(motor.registrarEventoEnsaio({pedidoId:'pedido-'+i}).eventosNoCiclo,i);
  }

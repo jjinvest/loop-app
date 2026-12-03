@@ -47,8 +47,7 @@ function criarAppIdentidadeLoop({contas,origemHttps,
      !/^[A-Za-z]{1,12}$/.test(divulgadorInstitucionalNick)))
   throw Error('DIVULGADOR_INSTITUCIONAL_NICK_INVALIDO');
  const titularInstitucionalId=divulgadorInstitucionalNick===null?null:
-  contas.banco.prepare('SELECT id FROM loop_real_contas WHERE nick=?')
-   .get(divulgadorInstitucionalNick.toLowerCase())?.id??null;
+  contas.titularPorNick(divulgadorInstitucionalNick)?.titularId??null;
  if(divulgadorInstitucionalNick!==null&&titularInstitucionalId===null)
   throw Error('DIVULGADOR_INSTITUCIONAL_NAO_ENCONTRADO');
  if(process.env.NODE_ENV==='production'&&permitirCadastro&&
@@ -236,7 +235,7 @@ function criarAppIdentidadeLoop({contas,origemHttps,
   if(code==='AUTENTICACAO_OCUPADA'||code==='CONTA_BLOQUEADA'||
      code==='ACESSO_TEMPORARIAMENTE_LIMITADO')
    return res.status(429).json({erro:code});
-  if(code==='CADASTRO_EXISTENTE')return res.status(409).json({erro:code});
+  if(['CADASTRO_EXISTENTE','NICK_JA_EM_USO','NICK_RESERVADO_POR_LINK_ANTERIOR'].includes(code))return res.status(409).json({erro:code});
   if(code==='DOCUMENTOS_ALTERADOS_RELER'||
      code==='CREDENCIAL_ALTERADA_CONCORRENTEMENTE'||
      code==='DESTINO_INDICACAO_JA_ESCOLHIDO'||
@@ -251,6 +250,7 @@ function criarAppIdentidadeLoop({contas,origemHttps,
    'CODIGO_INVALIDO','SENHA_NOVA_DEVE_SER_DIFERENTE',
    'INDICADOR_INVALIDO','AUTOINDICACAO_PROIBIDA',
    'INDICADOR_NAO_ENCONTRADO','CPF_INVALIDO','TELEFONE_INVALIDO',
+   'CONFIRMACAO_TITULAR_INVALIDA',
    'CONTATO_CADASTRO_INCOMPLETO'].includes(code))
    return res.status(400).json({erro:code});
   if(code==='CREDENCIAIS_INVALIDAS'||code==='SENHA_ATUAL_INCORRETA')
@@ -469,6 +469,17 @@ function criarAppIdentidadeLoop({contas,origemHttps,
    );
   }catch(e){return falha(res,e);}
  });
+ app.post('/api/contas/nick/trocar',mutation,protegido,csrf,async(req,res)=>{
+  const b=req.body;
+  if(!b||Array.isArray(b)||Object.keys(b).sort().join(',')!=='cpf,novoNick,senhaAtual')
+   return res.status(400).json({erro:'CAMPOS_INVALIDOS'});
+  if(!limite(res,'trocar',req.conta.titularId+':NICK'))return;
+  try{
+   const resultado=await contas.alterarNick({titularId:req.conta.titularId,
+    novoNick:b.novoNick,senhaAtual:b.senhaAtual,cpf:b.cpf});
+   return res.set('Cache-Control','no-store').json(resultado);
+  }catch(e){return falha(res,e);}
+ });
  // Direito de acesso: o titular consulta somente os seus próprios dados
  // e a versão dos documentos aceitos. Sem IDs escolhidos pelo navegador.
  app.get('/api/contas/meus-dados',protegido,(req,res)=>{
@@ -545,11 +556,9 @@ function criarAppIdentidadeLoop({contas,origemHttps,
   const raw=req.params.nick;
   if(typeof raw!=='string'||!/^[A-Za-z]{1,12}$/.test(raw))
    return res.status(404).type('text').send('Convite inválido');
-  const nick=raw.toLowerCase();
-  const existe=contas.banco.prepare(
-   'SELECT 1 FROM loop_real_contas WHERE nick=?'
-  ).get(nick);
-  if(!existe)return res.status(404).type('text').send('Convite inexistente');
+  const titular=contas.titularPorNick(raw);
+  if(!titular)return res.status(404).type('text').send('Convite inexistente');
+  const nick=titular.nick;
   if(!verificarNickDivulgador({banco:contas.banco,nick,titularInstitucionalId}))
    return res.status(403).type('text').send('Link ainda não habilitado');
   // Convite de loja abre a vitrine antes do login; convite do escritorio
@@ -563,10 +572,12 @@ function criarAppIdentidadeLoop({contas,origemHttps,
   const nick=req.query?.ref;
   if(typeof nick!=='string'||!(/^[A-Za-z]{1,12}$/).test(nick))
    return res.status(400).type('text').send('Convite inválido');
-  if(!verificarNickDivulgador({banco:contas.banco,nick,titularInstitucionalId}))
+  const titular=contas.titularPorNick(nick);
+  if(!titular)return res.status(404).type('text').send('Convite inexistente');
+  if(!verificarNickDivulgador({banco:contas.banco,nick:titular.nick,titularInstitucionalId}))
    return res.status(403).type('text').send('Link ainda não habilitado');
   return res.set('Cache-Control','no-store').redirect(303,
-   '/loja?ref='+encodeURIComponent(nick));
+   '/loja?ref='+encodeURIComponent(titular.nick));
  });
  app.post('/api/contas/sair',mutation,protegido,csrf,(req,res)=>{
   contas.sair(cookieValor(req));
@@ -770,6 +781,28 @@ function criarAppIdentidadeLoop({contas,origemHttps,
    return res.set('Cache-Control','private, no-store').json(distribuicao);
   }catch{return res.sendStatus(503);}
  });
+ app.get('/api/loop/distribuicao-publica',(_req,res)=>{
+  if(!motorLoop)return res.status(503).json({erro:'DISTRIBUICAO_INDISPONIVEL'});
+  try{
+   const estado=motorLoop.consultar();
+   const bola=p=>p?{
+    numero:p.numero,
+    nickVisual:typeof p.nickVisual==='string'&&/^[A-Za-z]{1,12}$/.test(p.nickVisual)?p.nickVisual:'',
+    dourada:p.dourada===true,pendente:p.pendente===true,
+    aceiteEnsaio:p.aceiteEnsaio===true,
+    origemFila:p.origemFila==='A'||p.origemFila==='B'?p.origemFila:null
+   }:null;
+   const resultado={vagas:estado.tabuleiro.vagas.map(bola),centro:bola(estado.tabuleiro.centro),
+    filaA:estado.filaA,filaB:estado.filaB};
+   if(resultado.vagas.length!==6||!resultado.vagas.every(p=>p===null||
+      Number.isSafeInteger(p.numero)&&p.numero>0&&typeof p.nickVisual==='string')||
+      !Number.isSafeInteger(resultado.filaA)||!Number.isSafeInteger(resultado.filaB))
+    throw Error('PROJECAO_PUBLICA_INVALIDA');
+   return res.set('Cache-Control','public, max-age=1, stale-while-revalidate=2')
+    .json(resultado);
+  }catch{return res.status(503).json({erro:'DISTRIBUICAO_INDISPONIVEL'});}
+ });
+
  app.get('/api/loop/estado',protegido,(req,res)=>{
   if(!motorLoop)return res.status(503).json({
    erro:'MOTOR_INTERNO_INDISPONIVEL',financeiroReal:false

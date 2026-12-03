@@ -57,6 +57,7 @@ const TABELAS_CONTATO=Object.freeze([
  'loop_real_destinos_indicacao','loop_real_indicacoes_validas_financeiro',
  'loop_real_carrinho_itens',
  'loop_real_migracoes_preview','loop_real_aceites_documentos',
+ 'loop_real_nick_aliases',
  'loop_captcha_login_falhas_v1','loop_captcha_cadastro_v1',
  'loja_real_atendimentos',TABELA_FOTO_PERFIL_REAL
 ]);
@@ -310,6 +311,22 @@ function validarIdentidade(arquivo){
    }
    // A escolha de destino imutável também integra a mesma cópia cifrada.
   // Backups históricos sem essa tabela continuam recuperáveis.
+  if(lista.includes('loop_real_nick_aliases')){
+   const col=b.prepare('PRAGMA table_info(loop_real_nick_aliases)').all()
+    .map(x=>x.name);
+   if(['nick','titular_id','criado_em'].some(x=>!col.includes(x)))
+    falha('BACKUP_NICK_ALIAS_ESQUEMA_INVALIDO');
+   const invalido=b.prepare([
+    'SELECT a.nick FROM loop_real_nick_aliases a',
+    'LEFT JOIN loop_real_contas c ON c.id=a.titular_id',
+    'LEFT JOIN loop_real_contas atual ON atual.nick=a.nick COLLATE BINARY',
+    'WHERE c.id IS NULL OR length(a.nick)<1 OR length(a.nick)>12',
+    "OR a.nick GLOB '*[^A-Za-z]*' OR a.criado_em<1",
+    'OR (atual.id IS NOT NULL AND atual.id<>a.titular_id)',
+    'LIMIT 1'
+   ].join(' ')).get();
+   if(invalido)falha('BACKUP_NICK_ALIAS_DIVERGENTE');
+  }
   if(lista.includes('loop_real_destinos_indicacao')){
    const tabela=b.prepare('PRAGMA table_info(loop_real_destinos_indicacao)')
     .all().map(x=>x.name);

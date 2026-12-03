@@ -44,10 +44,11 @@ function fixture(t){
  return {pasta,arquivo,backup,restauro,chaveBackup,opcoes,banco,
   identidade,emails};
 }
-async function cadastrar(x,nick,email){
+async function cadastrar(x,nick,email,cpf=null){
  const d=x.identidade.documentos();
  return x.identidade.cadastrar({
   nome:nick+' Exemplo',nick,email,senha:'SenhaFicticiaRobusta2026!',
+  ...(cpf?{cpf,telefone:'11999990000'}:{}),
   aceiteTermos:true,aceitePrivacidade:true,
   versaoTermos:d.termos.versao,hashTermos:d.termos.hash,
   versaoPrivacidade:d.privacidade.versao,
@@ -56,8 +57,10 @@ async function cadastrar(x,nick,email){
 }
 test('snapshot cifrado do SQLite WAL e restauração isolada preservam contas e revogam cookies',async t=>{
  const x=fixture(t);
- const a=await cadastrar(x,'Ana','ana@example.invalid');
+ const a=await cadastrar(x,'Ana','ana@example.invalid','52998224725');
  await cadastrar(x,'Bia','bia@example.invalid');
+ await x.identidade.alterarNick({titularId:a.titularId,novoNick:'AnaNova',
+  senhaAtual:'SenhaFicticiaRobusta2026!',cpf:'52998224725'});
  const sessao=await x.identidade.entrar({
   nick:'Ana',senha:'SenhaFicticiaRobusta2026!'
  });
@@ -97,6 +100,9 @@ test('snapshot cifrado do SQLite WAL e restauração isolada preservam contas e 
  const login2=await conta2.entrar({nick:'Ana',senha:'SenhaFicticiaRobusta2026!'});
  assert.equal(login2.titularId,a.titularId);
  assert.equal(conta2.dadosTitular(a.titularId).email,'ana@example.invalid');
+ assert.equal(conta2.dadosTitular(a.titularId).nick,'AnaNova');
+ assert.deepEqual(conta2.titularPorNick('Ana'),
+  {titularId:a.titularId,nick:'AnaNova',atual:false});
  assert.equal(validarIdentidade(x.restauro).integridade,'ok');
  banco2.close();
  x.banco.close();
@@ -470,7 +476,7 @@ test('vínculo de convite e giro interno sobrevivem ao backup cifrado sem abrir 
   motor=new MotorLoopIntegradoSQLite({banco:recuperado});
   assert.equal(contas.sessao(login.token),null);
   assert.equal(contas.listarIndicados(alpha.titularId).total,1);
-  assert.equal(contas.listarIndicados(alpha.titularId).indicados[0].nick,'bravo');
+  assert.equal(contas.listarIndicados(alpha.titularId).indicados[0].nick,'Bravo');
   assert.equal(motor.verificar().compras,2);
   assert.equal(motor.registrarIndicacaoEnsaio(vinculo).repetida,true);
   assert.equal(recuperado.prepare(

@@ -67,7 +67,7 @@ test('tabela de contato pode ser adicionada a banco existente sem perder contas'
   versaoPrivacidade:doc.privacidade.versao,hashPrivacidade:doc.privacidade.hash});
  db.exec('DROP TABLE loop_real_contatos_cadastro');
  const reaberto=montar(db,k);
- assert.equal(reaberto.dadosTitular(antigo.titularId).nick,'antigo');
+ assert.equal(reaberto.dadosTitular(antigo.titularId).nick,'Antigo');
  assert.equal(reaberto.dadosTitular(antigo.titularId).cpfRecebido,false);
  assert.equal(db.prepare('SELECT COUNT(*) n FROM loop_real_contatos_cadastro').get().n,0);
  assert.equal((await reaberto.entrar({nick:'antigo',senha:'SenhaMuitoLonga2026!'}))

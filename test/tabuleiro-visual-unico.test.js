@@ -13,11 +13,14 @@ function fake(){
  function elemento(){
   const classe=new Set();
   return {
-   textContent:'',children:[],attributes:{},style:{},
+   textContent:'',children:[],attributes:{},style:{},listeners:{},className:'',
    classList:{toggle:(nome,ativo)=>{
     if(ativo)classe.add(nome);else classe.delete(nome);
    },contains:nome=>classe.has(nome)},
    setAttribute(nome,valor){this.attributes[nome]=valor;},
+   removeAttribute(nome){delete this.attributes[nome];},
+   addEventListener(nome,fn){this.listeners[nome]=fn;},
+   showModal(){this.open=true;},close(){this.open=false;},remove(){this.removido=true;},
    append(...xs){this.children.push(...xs);},
    replaceChildren(){this.children=[];},
    closest(){return this.esfera||null;}
@@ -27,15 +30,19 @@ function fake(){
  for(const n of ['tabuleiroMotorCentro',...Array.from({length:6},(_,i)=>
   'tabuleiroMotorVaga'+(i+1))]){
   elementos[n]=elemento();elementos[n].esfera=elemento();
-  elementos[n].esfera.nick=elemento();
-  elementos[n].esfera.querySelector=(selector)=>
-   selector==='.nick-posicao-tabuleiro'?elementos[n].esfera.nick:null;
+  elementos[n].esfera.nick=elemento();elementos[n].esfera.bola=elemento();
+  elementos[n].esfera.bola.classList.contains=n=>n==='bola-tabuleiro-interior';
+  elementos[n].esfera.bola.nick=elementos[n].esfera.nick;
+  elementos[n].esfera.querySelector=(selector)=>selector==='.nick-posicao-tabuleiro'?
+   elementos[n].esfera.nick:selector==='.bola-tabuleiro-interior'?elementos[n].esfera.bola:null;
+  elementos[n].parentElement=elementos[n].esfera.bola;
+  elementos[n].esfera.bola.parentElement=elementos[n].esfera;
  }
  for(const id of ['motorFilaA','motorFilaB',...Array.from({length:6},
   (_,i)=>'motorBolinha'+(i+1))])elementos[id]=elemento();
- const contexto={window:{},document:{createElement(){
-  const e=elemento();criados.push(e);return e;
- }},Number,Object,String,Array};
+ const contexto={window:{},document:{body:elemento(),createElement(tag){
+  const e=elemento();e.tagName=tag;criados.push(e);return e;
+ },createTextNode(text){const e=elemento();e.textContent=text;return e;}},Number,Object,String,Array};
  vm.runInNewContext(ler('shared/tabuleiro-visual-loop.js'),contexto);
  return {visual:contexto.window.LoopTabuleiroVisual.criar({
   elemento:id=>elementos[id]
@@ -107,35 +114,49 @@ test('roda usa centro roxo, periferia branca, sexta verde e dourada permanente',
  const css=ler('candidato/escritorio-cliente-integrado.css');
  for(let i=1;i<=6;i++){
   assert.match(html,new RegExp('<span class="titulo-espaco-tabuleiro-demo">'+i+
-   '<\\/span>\\s*<strong class="selo-posicao-demo" id="tabuleiroMotorVaga'+i+'">'));
+   '<\\/span>\\s*<div class="bola-tabuleiro-interior">\\s*<strong class="selo-posicao-demo" id="tabuleiroMotorVaga'+i+'">'));
   assert.match(html,new RegExp('id="nickTabuleiroVaga'+i+'"'));
  }
  assert.match(html,/id="nickTabuleiroCentro"/);
  assert.ok(css.includes('.mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-6'));
  assert.ok(css.includes('.mapa-tabuleiro-posicoes-demo > .tabuleiro-centro'));
- assert.ok(css.includes('espaco-tabuleiro-demo:has(> .selo-posicao-demo.posicao-dourado)'));
+ assert.ok(css.includes('espaco-tabuleiro-demo:has(> .bola-tabuleiro-interior > .selo-posicao-demo.posicao-dourado)'));
  const {visual,el}=fake();
  visual.preencherVaga('tabuleiroMotorVaga2',null);
  assert.equal(el.tabuleiroMotorVaga2.esfera.nick.textContent,'');
- assert.match(el.tabuleiroMotorVaga2.esfera.style.background,/#f6f8fa/);
+ assert.match(el.tabuleiroMotorVaga2.esfera.bola.style.background,/#f6f8fa/);
  visual.preencherVaga('tabuleiroMotorVaga6',null);
- assert.match(el.tabuleiroMotorVaga6.esfera.style.background,/#51d598/);
+ assert.match(el.tabuleiroMotorVaga6.esfera.bola.style.background,/#51d598/);
  visual.preencherVaga('tabuleiroMotorCentro',null,true);
- assert.match(el.tabuleiroMotorCentro.esfera.style.background,/#a66be5/);
- visual.preencherVaga('tabuleiroMotorVaga2',{numero:23,nickVisual:'Vilela'});
+ assert.match(el.tabuleiroMotorCentro.esfera.bola.style.background,/#a66be5/);
+ visual.preencherVaga('tabuleiroMotorVaga2',{numero:23,nickVisual:'Vilela',indicacoesVinculadas:7});
  assert.equal(el.tabuleiroMotorVaga2.esfera.nick.textContent,'Vilela');
+ assert.equal(el.tabuleiroMotorVaga2.children.length,0,'indicações permanecem nas filas, não dentro da bola');
+ assert.match(css,/width:81%;height:81%/);
  visual.preencherVaga('tabuleiroMotorVaga2',{numero:24,nickVisual:'<script>'});
  assert.equal(el.tabuleiroMotorVaga2.esfera.nick.textContent,'');
  visual.preencherVaga('tabuleiroMotorVaga6',{numero:25,dourada:true});
  assert.equal(el.tabuleiroMotorVaga6.classList.contains('posicao-dourado'),true);
- assert.match(el.tabuleiroMotorVaga6.esfera.style.background,/#ebc35d/);
+ assert.match(el.tabuleiroMotorVaga6.esfera.bola.style.background,/#ebc35d/);
  visual.preencherVaga('tabuleiroMotorVaga6',{numero:29,dourada:false});
- assert.match(el.tabuleiroMotorVaga6.esfera.style.background,/#51d598/);
+ assert.match(el.tabuleiroMotorVaga6.esfera.bola.style.background,/#51d598/);
  visual.preencherVaga('tabuleiroMotorCentro',{numero:26,dourada:true},true);
  assert.equal(el.tabuleiroMotorCentro.classList.contains('posicao-dourado'),true);
- assert.match(el.tabuleiroMotorCentro.esfera.style.background,/#ebc35d/);
+ assert.match(el.tabuleiroMotorCentro.esfera.bola.style.background,/#ebc35d/);
  visual.preencherVaga('tabuleiroMotorCentro',{numero:27},true);
- assert.match(el.tabuleiroMotorCentro.esfera.style.background,/#a66be5/);
+ assert.match(el.tabuleiroMotorCentro.esfera.bola.style.background,/#a66be5/);
+});
+test('visitante abre detalhe público com número completo e nick, sem dados pessoais',()=>{
+ const {visual,el,criados}=fake();
+ const posicao={numero:1234567,nickVisual:'Lia'};
+ visual.preencherVaga('tabuleiroMotorVaga6',posicao);
+ assert.equal(el.tabuleiroMotorVaga6.esfera.bola.attributes.role,'button');
+ el.tabuleiroMotorVaga6.esfera.bola.listeners.click();
+ const dialog=criados.find(x=>x.tagName==='dialog')||criados.at(-3);
+ assert.ok(dialog.open);
+ assert.equal(dialog.children[0].textContent,'#1234567');
+ assert.equal(dialog.children[1].textContent,'Lia');
+ assert.equal(dialog.children.some(x=>/CPF|email|telefone/i.test(x.textContent)),false);
 });
 test('tabuleiro circular respeita azul verde dourada e 6 eventos',()=>{
  const {visual,el}=fake();
@@ -228,19 +249,19 @@ test('fila do lote de mil não oculta posições após o centésimo lugar',()=>{
   visual.preencherVaga(id,p);
   assert.equal(el[id].textContent,bola.children[0].textContent);
   assert.equal(el[id].esfera.nick.textContent,bola.children[1].textContent);
-  assert.match(el[id].esfera.style.background,/#f4b827/);
-  assert.equal(el[id].children.at(-1).attributes['aria-label'],'5 indicações');
+  assert.match(el[id].esfera.bola.style.background,/#f4b827/);
+  assert.equal(el[id].children.length,0,'indicações aparecem nas filas, nunca na distribuição');
  }
  visual.preencherVaga('tabuleiroMotorVaga6',{numero:104,origemFila:'B',nickVisual:'Teste'});
- assert.match(el.tabuleiroMotorVaga6.esfera.style.background,/#d6dde7/);
+ assert.match(el.tabuleiroMotorVaga6.esfera.bola.style.background,/#d6dde7/);
  visual.preencherVaga('tabuleiroMotorVaga5',{numero:105,origemFila:'B',pendente:true,nome:'Não autorizado'});
- assert.match(el.tabuleiroMotorVaga5.esfera.style.background,/#1e58b0/);
+ assert.match(el.tabuleiroMotorVaga5.esfera.bola.style.background,/#1e58b0/);
  assert.equal(el.tabuleiroMotorVaga5.esfera.nick.textContent,'');
  visual.preencherVaga('tabuleiroMotorVaga5',{numero:105,dourada:true,nome:'Empresa',nomeVisualTeste:true});
  assert.equal(el.tabuleiroMotorVaga5.textContent,'#0000105');
  assert.equal(el.tabuleiroMotorVaga5.esfera.nick.textContent,'');
- assert.match(el.tabuleiroMotorVaga5.esfera.style.background,/#ebc35d/);
+ assert.match(el.tabuleiroMotorVaga5.esfera.bola.style.background,/#ebc35d/);
  visual.preencherVaga('tabuleiroMotorVaga5',null);
  assert.equal(el.tabuleiroMotorVaga5.esfera.nick.textContent,'');
- assert.match(el.tabuleiroMotorVaga5.esfera.style.background,/#f6f8fa/);
+ assert.match(el.tabuleiroMotorVaga5.esfera.bola.style.background,/#f6f8fa/);
  });

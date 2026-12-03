@@ -21,7 +21,8 @@ const {criarAppIdentidadeLoop}=
  require('../src/producao/servidor-identidade-loop');
 const {MotorLoopIntegradoSQLite}=
  require('../src/producao/motor-loop-integrado-sqlite');
-const {renderizarInterfaceAprovada,renderizarLojaAprovada}=
+const {renderizarInterfaceAprovada,renderizarLojaAprovada,
+ renderizarDistribuicaoVisitante}=
  require('../src/producao/interface-aprovada-loop');
 const REAL='https://loop.com.br';
 const DOC='O cliente aceita o cadastro unico para acessar AKITEMM e LOOP. '+
@@ -128,10 +129,24 @@ test('gateway e identidade reais end-to-end: mesmas telas, cookies, CSRF e opera
  assert.match(cookieCliente,/^loop_real_s=[a-f0-9]{64}$/);
  const conta=await get('/api/contas/me',{Cookie:cookieCliente});
  assert.equal(conta.status,200);
- assert.equal((await conta.json()).nick,'cliente');
+ assert.equal((await conta.json()).nick,'Cliente');
  const loja=await get('/loja',{Cookie:cookieCliente});
  assert.equal(loja.status,200);
  assert.equal(await loja.text(),renderizarLojaAprovada());
+ const visitante=await get('/distribuicao');
+ assert.equal(visitante.status,200);
+ const htmlVisitante=await visitante.text();
+ assert.equal(htmlVisitante,renderizarDistribuicaoVisitante());
+ assert.match(htmlVisitante,/tabuleiroMotorVaga6/);
+ const publica=await get('/api/loop/distribuicao-publica');
+ assert.equal(publica.status,200);
+ const estadoPublico=await publica.json();
+ assert.deepEqual(Object.keys(estadoPublico).sort(),['centro','filaA','filaB','vagas']);
+ assert.equal(estadoPublico.vagas.length,6);
+ assert.equal(estadoPublico.filaA,0);
+ assert.equal(estadoPublico.filaB,0);
+ assert.equal(JSON.stringify(estadoPublico).includes('titularId'),false);
+ assert.equal(JSON.stringify(estadoPublico).includes('cpf'),false);
  const vitrine=await get('/api/loja/catalogo',{Cookie:cookieCliente});
  assert.equal(vitrine.status,200);
  const produtos=await vitrine.json();

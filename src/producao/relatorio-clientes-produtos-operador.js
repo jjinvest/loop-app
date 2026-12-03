@@ -57,7 +57,7 @@ function criarRelatorioClientesProdutosOperador({banco}={}){
    criterio:'UNIDADES_DE_PEDIDOS_COM_PAGAMENTO_APROVADO',
    contabilizaPosicoesComoProduto:false,somenteLeitura:true};
  }
- const identidade=()=>banco.prepare('SELECT id FROM loop_real_contas WHERE nick=? COLLATE NOCASE');
+ const identidade=()=>banco.prepare('SELECT id FROM loop_real_contas WHERE nick=? COLLATE BINARY');
  const linhasTotal=()=>banco.prepare([
   'SELECT COUNT(*) AS totalLinhas,COALESCE(SUM(s.quantidade),0) AS unidades',
   'FROM loja_real_pedidos p',
@@ -156,7 +156,7 @@ function criarRelatorioClientesProdutosOperador({banco}={}){
    !Array.isArray(itens)||itens.length>limite||
    itens.some(x=>!Number.isSafeInteger(x.quantidade)||x.quantidade<1))
    falhar('RELATORIO_COMERCIAL_ITENS_INCONSISTENTES');
-  return {fonte:'SQLITE_COMERCIAL_REAL',nick:nick.toLowerCase(),
+  return {fonte:'SQLITE_COMERCIAL_REAL',nick,
    totalLinhas:t.totalLinhas,totalUnidades:t.unidades,
    ...resumoUnidades(conta.id),...resumoAvulsas(conta.id),
    // O livro registra id/status, NAO meio (PIX/cartao/boleto).
@@ -175,14 +175,14 @@ function criarRelatorioClientesProdutosOperador({banco}={}){
   if(!conta)falhar('CADASTRO_NAO_LOCALIZADO');
   const resumo=resumoAvulsas(conta.id);
   if(!resumo.classificacaoAvulsasDisponivel)
-   return {fonte:'SQLITE_COMERCIAL_REAL',nick:nick.toLowerCase(),
+   return {fonte:'SQLITE_COMERCIAL_REAL',nick,
     ...resumo,itens:[],offset,limite,temMais:false,somenteLeitura:true};
   const itens=linhasAvulsas().all(conta.id,limite,offset);
   if(!Array.isArray(itens)||itens.length>limite||itens.some(x=>
     !Number.isSafeInteger(x.quantidade)||x.quantidade<1||
     !Number.isSafeInteger(x.precoUnitCentavos)||x.precoUnitCentavos<1))
    falhar('RELATORIO_COMERCIAL_AVULSAS_INCONSISTENTES');
-  return {fonte:'SQLITE_COMERCIAL_REAL',nick:nick.toLowerCase(),
+  return {fonte:'SQLITE_COMERCIAL_REAL',nick,
    ...resumo,itens:itens.map(x=>({...x,cor:'CINZA',
     // Metodo nao consta na tabela de pedidos: status e referencia sao reais.
     formaPagamento:null})),

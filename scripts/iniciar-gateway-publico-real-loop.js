@@ -52,7 +52,7 @@ function caminhoSeguro(pathname){
  if(pathname==='/')return {status:302,location:'/minha-conta'};
  if(pathname==='/cadastro-real')return {path:'/minha-conta'};
  if(['/minha-conta','/escritorio','/loja','/convite/loja',
-    '/administrador','/administrador/entrar',
+    '/administrador','/administrador/entrar','/distribuicao',
     '/healthz','/readyz'].includes(pathname))
   return {path:pathname};
  if(/^\/(?:loja|escritorio)\/[A-Za-z]{1,12}$/.test(pathname)||
@@ -63,7 +63,7 @@ function caminhoSeguro(pathname){
  if(/^\/api\/(?:contas|operador|admin|loja|financeiro)(?:\/|$)/.test(pathname)||
     /^\/api\/loop\/banners(?:\/|$)/.test(pathname)||
     ['/api/loop/estado','/api/loop/fila',
-     '/api/loop/eventos-comerciais'].includes(pathname))
+     '/api/loop/eventos-comerciais','/api/loop/distribuicao-publica'].includes(pathname))
   return {path:pathname};
  if(pathname.startsWith('/internal/')||
     pathname.startsWith('/api/checkout')||

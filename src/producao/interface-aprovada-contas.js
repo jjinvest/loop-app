@@ -112,7 +112,7 @@
  // autenticar a conta real; nao promove convidado a operador.
  const entradaPelaLoja=parametrosEntrada.get('origem')==='loja';
  const indicadorNick=typeof ref==='string'&&/^[A-Za-z]{1,12}$/.test(ref)?
-  ref.toLowerCase():null;
+  ref:null;
  let titularesIndicados=[],redePaginando=false,redeProximoCursor=null;
  let posicaoSelecionada='';
  let nickResumoReal='';
@@ -132,6 +132,9 @@
   ACESSO_TEMPORARIAMENTE_LIMITADO:'Muitos acessos. Aguarde um momento.',
   CADASTRO_EXISTENTE:'Este nick ou e-mail já está cadastrado.',
   NICK_INVALIDO:'O nick deve ter de 1 a 12 letras.',
+  NICK_JA_EM_USO:'Este nick já está em uso.',
+  NICK_RESERVADO_POR_LINK_ANTERIOR:'Este nick está reservado por um link anterior.',
+  CONFIRMACAO_TITULAR_INVALIDA:'Confira sua senha atual e seu CPF.',
   NOME_INVALIDO:'Verifique seu nome.',
   EMAIL_INVALIDO:'Verifique o e-mail informado.',
   SENHA_INVALIDA:'Escolha uma senha de 12 a 128 caracteres.',
@@ -1566,11 +1569,24 @@
      prepararExpansaoFilasOperador();
     }
    }else if(id==='abaFinanceiro'){
-    destino.textContent='Modo da catraca: '+d.modo+
-     '\nGiros de hoje: '+d.girosHoje+
-     '\nMeta: '+d.metaCentrosDia+' centros'+
+    // Modo, giros e meta vêm do controle ativo da catraca; a caixa fictícia
+    // abaixo serve somente para estimar cobertura e nunca substitui a operação.
+    const modoRaw=d.modo;
+    const modo={PAUSADA:'Parado',MANUAL:'Manual',AUTOMATICA:'Automático'}[modoRaw]||'Indisponível';
+    const giros=Number.isSafeInteger(d.girosHoje)&&d.girosHoje>=0?d.girosHoje:null;
+    const meta=Number.isSafeInteger(d.metaCentrosDia)&&d.metaCentrosDia>=0?d.metaCentrosDia:null;
+    const conferencia=d.caixaConferencia;
+    const cobertura=conferencia?
+     '\nCaixa de conferência: '+moedaCofres.format(conferencia.saldoCentavos/100)+
+     '\nCobertura da meta: '+conferencia.ciclosCobertos+' / '+
+     (meta===null?'meta indisponível':meta+' ciclos')+
+     ' ('+conferencia.eventosCobertos+' eventos)':
+     '\nCaixa de conferência: indisponível';
+    destino.textContent='Modo da catraca: '+modo+
+     '\nGiros de hoje: '+(giros===null?'indisponível':giros)+
+     '\nMeta configurada: '+(meta===null?'indisponível':meta+' centros')+
      '\nCaixa comprovado para meta: '+(d.caixaConciliadoParaMeta?'Sim':'Não')+
-     '\nGiros: '+(d.autorizacaoFinanceiraDosGiros?'Autorizados':'Indisponíveis');
+     cobertura;
    }else{
     const p=d.pedidos||{},e=d.eventos||{},o=d.outbox||{};
     destino.textContent='Pedidos aguardando pagamento: '+(p.aguardandoPagamento??'—')+
@@ -2319,7 +2335,7 @@
    const r=await fetch('/api/admin/contas/cadastro?nick='+encodeURIComponent(nick),{credentials:'same-origin',cache:'no-store'});
    const d=await r.json();
    if(!modal.open||!modoOperadorAtual){if(modal.open)modal.close();return;}
-   if(!r.ok||!d.cadastro||d.cadastro.nick?.toLowerCase()!==nick.toLowerCase())throw Error('CADASTRO_INDISPONIVEL');
+   if(!r.ok||!d.cadastro||d.cadastro.nick!==nick)throw Error('CADASTRO_INDISPONIVEL');
    estado.remove();
    const x=d.cadastro;
    adicionar('Nome',x.nome);adicionar('Telefone',x.telefone||'Não informado');
@@ -4172,6 +4188,7 @@
    // Resumo limpo, sem códigos internos de versões e documentos no painel.
   const resumo=$('perfilCliente');
   resumo.replaceChildren();
+  const campoNovoNick=$('novoNickTitular');if(campoNovoNick)campoNovoNick.value=dados.nick;
   for(const [rotulo,valor] of [
    ['Nome',dados.nome],['Nick','@'+nickVisivel(dados.nick)],
    ['E-mail',dados.email],
@@ -4517,6 +4534,28 @@
    throw Error('OPERACAO_INDISPONIVEL');
   csrf=null;$('senhaAtual').value='';$('novaSenha').value='';
   mostrarLogin('login');dizer('Senha alterada; entre novamente.');
+ });
+ onForm('formAlterarNick',async()=>{
+  const status=$('estadoAlterarNick'),botao=$('formAlterarNick').querySelector('button[type=submit]');
+  status.textContent='Confirmando os dados do titular…';
+  botao.disabled=true;
+  try{
+   const resposta=await requisitar('/nick/trocar',{method:'POST',csrfObrigatorio:true,
+    body:{novoNick:$('novoNickTitular').value,senhaAtual:$('senhaAtualNick').value,
+     cpf:$('cpfConfirmarNick').value}});
+   if(typeof resposta.nick!=='string'||
+      resposta.linksAnterioresPreservados!==true||resposta.financeiroReal!==false)
+    throw Error('OPERACAO_INDISPONIVEL');
+   $('senhaAtualNick').value='';$('cpfConfirmarNick').value='';
+   $('novoNickTitular').value=resposta.nick;
+   await preencherLinks(resposta.nick);await carregarDados();
+   status.textContent=resposta.alterado===true?
+    'Nick alterado. Os links anteriores continuam válidos.':
+    'O nick já estava atualizado. Os links continuam válidos.';
+  }catch(e){
+   $('senhaAtualNick').value='';$('cpfConfirmarNick').value='';
+   status.textContent=erro(e);throw e;
+  }finally{botao.disabled=false;}
  });
  $('mudarParaCadastro').addEventListener('click',()=>{
   mostrarLogin('cadastro');void carregarDocumentos();

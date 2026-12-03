@@ -58,7 +58,7 @@ test('API compartilha login entre paginas e rejeita compra, cookies falsos e CSR
  assert.equal(dadosAna.status,200);
  const proprio=await dadosAna.json();
  assert.equal(proprio.email,'ana@example.invalid');
- assert.equal(proprio.nick,'ana');
+ assert.equal(proprio.nick,'Ana');
  assert.equal(proprio.nome,'Ana Exemplo');
  assert.equal(proprio.documentosAceitos.privacidade.hash,docs.privacidade.hash);
  assert.equal((await req('/api/contas/meus-dados')).status,401);
@@ -78,7 +78,7 @@ test('API compartilha login entre paginas e rejeita compra, cookies falsos e CSR
   'parametro arbitrario nao altera identidade do titular autenticado');
  const segundaConsulta=await req('/api/contas/meus-dados?titularId='+proprio.nick,
   {headers:{Cookie:cookieBia}});
- assert.equal((await segundaConsulta.json()).nick,'bia');
+ assert.equal((await segundaConsulta.json()).nick,'Bia');
  // Segundo login do mesmo nick deve exigir CAPTCHA, mesmo com senha válida.
  const ruim=await req('/api/contas/entrar',{method:'POST',body:{
   nick:'Ana',senha:'senha errada'
@@ -99,7 +99,7 @@ test('API compartilha login entre paginas e rejeita compra, cookies falsos e CSR
   nick:'Ana',senha:data.senha,captchaId:prova.captchaId,captchaResposta:codigo
  },headers:{Origin:ORIGIN}});
  assert.equal(loginComCaptcha.status,200);
- assert.equal((await loginComCaptcha.json()).nick,'ana');
+ assert.equal((await loginComCaptcha.json()).nick,'Ana');
  assert.equal((await req('/api/checkout/finalizar',{method:'POST'})).status,503);
  assert.equal((await req('/api/saques/solicitar',{method:'POST'})).status,503);
  assert.equal((await req('/api/contas/sair',{method:'POST',

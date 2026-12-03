@@ -38,8 +38,8 @@ test('canal institucional é exclusivo do titular autorizado, sem fabricar compr
  assert.equal(estado.linkLiberado,true);
  assert.equal(estado.compraHabilitadoraConfirmada,false);
  assert.equal(estado.fonte,'CANAL_INSTITUCIONAL_AUTORIZADO');
- assert.equal(verificarNickDivulgador({banco:x.db,nick:'VILELA',titularInstitucionalId:id}),true);
- assert.equal(verificarNickDivulgador({banco:x.db,nick:'VILELA'}),false);
+ assert.equal(verificarNickDivulgador({banco:x.db,nick:'Vilela',titularInstitucionalId:id}),true);
+ assert.equal(verificarNickDivulgador({banco:x.db,nick:'Vilela'}),false);
  assert.equal(consultarDivulgacao({banco:x.db,titularId:id,
   titularInstitucionalId:'titular-123e4567-e89b-12d3-a456-426614174001'}).linkLiberado,false);
  assert.equal(consultarComissoesDivulgacao({banco:x.db,titularId:id}).saldoLiberadoCentavos,0);

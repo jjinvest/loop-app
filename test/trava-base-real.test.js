@@ -6,7 +6,7 @@ const path=require('node:path');
 const os=require('node:os');
 const {verificar,hashGitBlob,ERRO}=require('../scripts/trava-base-real');
 
-test('a base REAL atual e identica ao snapshot do Railway',()=>{
+test('a árvore candidata corresponde ao inventário versionado integral',()=>{
  const result=verificar();
  assert.equal(result.ok,true);
  assert.ok(result.arquivos>800);
