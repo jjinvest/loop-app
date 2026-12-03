@@ -3568,7 +3568,7 @@
     },
     {
       "path": "test/resumo-financeiro-operador-catraca.test.js",
-      "sha": "0b1a4dc32f8a8a7b716a6b1d27cae5854f875413"
+      "sha": "89c71542179e778d8dca0550a24125424e95895b"
     },
     {
       "path": "test/retorno-saque-centro-v6.test.js",
@@ -7398,6 +7398,13 @@
       "antes": "b47561b50342b6e680ccd78e0191b8d23c42698d",
       "depois": "fdee9f82020d34ac7a1ced3160a3f373cee1c10b",
       "objetivo": "Alinhar a fixture Chromium de clique ao número completo de sete dígitos; não altera UI nem dados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/resumo-financeiro-operador-catraca.test.js",
+      "antes": "0b1a4dc32f8a8a7b716a6b1d27cae5854f875413",
+      "depois": "89c71542179e778d8dca0550a24125424e95895b",
+      "objetivo": "Atualizar a asserção estrutural para a regra que produz 78% medidos sobre o encaixe completo; validação geométrica adicional é feita em Chromium."
     }
   ]
 }

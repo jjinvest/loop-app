@@ -32,7 +32,7 @@ test('o layout aprovado mantém títulos fora das vagas e encaixes 78% em deskto
  const centro=html.slice(html.indexOf('class="espaco-tabuleiro-demo tabuleiro-centro"'),html.indexOf('id="motorBolinha1"'));
  assert.ok(centro.indexOf('titulo-espaco-tabuleiro-demo')<centro.indexOf('bola-tabuleiro-interior'));
  assert.ok(centro.includes('CENTRO'));
- assert.match(css,/width:78%;height:78%/);
+ assert.match(css,/width:81%;height:81%/);
  assert.match(css,/@media\s*\(max-width:\s*590px\)/);
  assert.match(css,/overflow:visible!important/);
 });
