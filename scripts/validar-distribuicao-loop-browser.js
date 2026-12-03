@@ -11,9 +11,9 @@ const raiz=path.resolve(__dirname,'..');
 const app=express();
 const fixture={
  vagas:[
-  {numero:12345,nickVisual:'TesteA',origemFila:'A'},
+  {numero:1234567,nickVisual:'TesteA',origemFila:'A'},
   {numero:67890,nickVisual:'TesteB',origemFila:'B'},
-  null,null,null,{numero:12345,nickVisual:'TesteA',origemFila:'A'}
+  null,null,null,{numero:1234567,nickVisual:'TesteA',origemFila:'A'}
  ],
  centro:{numero:24680,nickVisual:'Centro',origemFila:'B'},
  filaA:14,filaB:7
@@ -43,7 +43,7 @@ function paginaAutenticada(perfil){
   'const v=window.LoopTabuleiroVisual.criar({elemento:$});'+
   'loopVisualTeste.vagas.forEach((p,i)=>v.preencherVaga("tabuleiroMotorVaga"+(i+1),p));'+
   'v.preencherVaga("tabuleiroMotorCentro",loopVisualTeste.centro,true);'+
-  'v.preencherFila("motorFilaA",[{numero:12345,ordem:1,nickVisual:"TesteA",indicacoesVinculadas:2}],"A");'+
+  'v.preencherFila("motorFilaA",[{numero:1234567,ordem:1,nickVisual:"TesteA",indicacoesVinculadas:2}],"A");'+
   'v.preencherFila("motorFilaB",[{numero:67890,ordem:1,nickVisual:"TesteB",indicacoesVinculadas:1}],"B");'+
   '$("estadoTeste").textContent="Perfil "+'+JSON.stringify(perfil)+'+" · quadro sincronizado";'+
   '</script></body></html>';
@@ -96,7 +96,7 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
     assert.ok(Math.abs(b.proporcao-.78)<.025,perfil+' '+device.nome+' esfera '+i+' tamanho '+b.proporcao);
     assert.equal(b.tituloExterno,true,perfil+' '+device.nome+' título dentro da vaga '+i);
    }
-   assert.equal(medidas.bolas[0].numero,'#0012345');
+   assert.equal(medidas.bolas[0].numero,'#1234567');
    assert.equal(medidas.bolas[0].nick,'TesteA');
    assert.equal(medidas.bolas[1].numero,'#0067890');
    assert.equal(medidas.bolas[1].nick,'TesteB');
@@ -112,14 +112,14 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
    await page.evaluate(()=>{
     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
     v.preencherVaga('tabuleiroMotorVaga6',null);
-    v.preencherVaga('tabuleiroMotorVaga5',{numero:12345,nickVisual:'TesteA',origemFila:'A'});
+    v.preencherVaga('tabuleiroMotorVaga5',{numero:1234567,nickVisual:'TesteA',origemFila:'A'});
    });
    const deslocada=await page.locator('.tabuleiro-vaga-5').innerText();
-   assert.match(deslocada,/#0012345[\s\S]*TesteA/,'identidade da bola preservada ao deslocar para vaga 5');
+   assert.match(deslocada,/#1234567[\s\S]*TesteA/,'identidade da bola preservada ao deslocar para vaga 5');
    await page.locator('.tabuleiro-vaga-5 .bola-tabuleiro-interior').click();
    const detalhe=page.locator('.loop03-detalhe-bola-publico');
    await detalhe.waitFor();
-   assert.match(await detalhe.innerText(),/#0012345/);
+   assert.match(await detalhe.innerText(),/#1234567/);
    assert.match(await detalhe.innerText(),/TesteA/);
    assert.deepEqual(erros,[],perfil+' '+device.nome+': erros JavaScript');
    await page.close();

@@ -440,7 +440,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "b47561b50342b6e680ccd78e0191b8d23c42698d"
+      "sha": "fdee9f82020d34ac7a1ced3160a3f373cee1c10b"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -7391,6 +7391,13 @@
       "antes": "5466a23eba0a72a34715ea73bcd3d27832f9890b",
       "depois": "992dc807d5bdfb0438b7dffe873315383e9d2a22",
       "objetivo": "Teste do desenho aprovado agora valida 81% da área sem borda para medir cerca de 78% do encaixe externo."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "b47561b50342b6e680ccd78e0191b8d23c42698d",
+      "depois": "fdee9f82020d34ac7a1ced3160a3f373cee1c10b",
+      "objetivo": "Alinhar a fixture Chromium de clique ao número completo de sete dígitos; não altera UI nem dados."
     }
   ]
 }
