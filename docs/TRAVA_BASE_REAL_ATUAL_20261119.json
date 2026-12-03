@@ -520,7 +520,7 @@
     },
     {
       "path": "src/candidato/escritorio-cliente-integrado.css",
-      "sha": "19347217da696a6f5bfde1f03ad4a54cd0766e36"
+      "sha": "a6ab078d5e189264f47c1b4f9fb3923d926cf54c"
     },
     {
       "path": "src/candidato/operador-em-tela.js",
@@ -3660,7 +3660,7 @@
     },
     {
       "path": "test/tabuleiro-visual-unico.test.js",
-      "sha": "5466a23eba0a72a34715ea73bcd3d27832f9890b"
+      "sha": "992dc807d5bdfb0438b7dffe873315383e9d2a22"
     },
     {
       "path": "test/titularidade-cpf-termos-candidato.test.js",
@@ -7377,6 +7377,20 @@
       "antes": "e938d20f3e6c14e25f2fc1791186d63064be4737",
       "depois": "b47561b50342b6e680ccd78e0191b8d23c42698d",
       "objetivo": "Ajuste de validação case-sensitive e prova de Chromium desktop/celular conforme missão autorizada."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/candidato/escritorio-cliente-integrado.css",
+      "antes": "19347217da696a6f5bfde1f03ad4a54cd0766e36",
+      "depois": "a6ab078d5e189264f47c1b4f9fb3923d926cf54c",
+      "objetivo": "Corrigir a medida renderizada da esfera para 78% da vaga com borda; aprovado pelo proprietário. Sem alteração de cores ou motor."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/tabuleiro-visual-unico.test.js",
+      "antes": "5466a23eba0a72a34715ea73bcd3d27832f9890b",
+      "depois": "992dc807d5bdfb0438b7dffe873315383e9d2a22",
+      "objetivo": "Teste do desenho aprovado agora valida 81% da área sem borda para medir cerca de 78% do encaixe externo."
     }
   ]
 }

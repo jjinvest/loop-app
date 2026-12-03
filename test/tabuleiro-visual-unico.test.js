@@ -132,7 +132,7 @@ test('roda usa centro roxo, periferia branca, sexta verde e dourada permanente',
  visual.preencherVaga('tabuleiroMotorVaga2',{numero:23,nickVisual:'Vilela',indicacoesVinculadas:7});
  assert.equal(el.tabuleiroMotorVaga2.esfera.nick.textContent,'Vilela');
  assert.equal(el.tabuleiroMotorVaga2.children.length,0,'indicações permanecem nas filas, não dentro da bola');
- assert.match(css,/width:78%;height:78%/);
+ assert.match(css,/width:81%;height:81%/);
  visual.preencherVaga('tabuleiroMotorVaga2',{numero:24,nickVisual:'<script>'});
  assert.equal(el.tabuleiroMotorVaga2.esfera.nick.textContent,'');
  visual.preencherVaga('tabuleiroMotorVaga6',{numero:25,dourada:true});
