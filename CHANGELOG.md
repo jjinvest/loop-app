@@ -79,3 +79,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Recuperado das conexões compartilhadas o número de ciclos concluídos nas últimas 24 h. A contagem usa a data persistida de conclusão do centro e mantém separados dia civil e histórico. A regressão cobre o limite exato da janela.
 - A prova independente de mídia valida e informa vídeos ativos e suas versões. O executor recusa manifesto e chave pública resolvidos em volume ativo.
 - A suíte direcionada confirmou cinco provas de mídia, duas regressões de cadência e contagem e uma prova de isolamento do manifesto.
+- Promoção autorizada: preservados no candidato os dois workflows manuais Sandbox exclusivos de main. Os arquivos entram na trava antes do merge para que a árvore integrada mantenha a integridade validada.

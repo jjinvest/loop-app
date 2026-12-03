@@ -27,6 +27,10 @@
       "sha": "41fff953c3e8361e9205e138a7d839df78f99234"
     },
     {
+      "path": ".github/workflows/asaas-posicao-lab.yml",
+      "sha": "cb8c33cca2afca06e321ea2e633f26f6a83fc988"
+    },
+    {
       "path": ".github/workflows/asaas-sandbox-cifrar-get-railway-03nov2026.yml",
       "sha": "70d6109b859688d689fc6578965b2a179bc51954"
     },
@@ -89,6 +93,10 @@
     {
       "path": ".github/workflows/homologar-http-asaas-sandbox.yml",
       "sha": "b59152cfa5eaf92a8a30ea8a7972f49153a64cbf"
+    },
+    {
+      "path": ".github/workflows/homologar-pix-sandbox-manual.yml",
+      "sha": "fcb4db91b1d42bb2bf98567f5db817e91e5f0157"
     },
     {
       "path": ".github/workflows/identidade-real-segregada.yml",
@@ -6774,6 +6782,20 @@
       "antes": "c24b978b3a6bc7bf7e0861d95a2c0148bfcec70d",
       "depois": "5981931af180d3786dada167881a4ca8d3a28c1e",
       "objetivo": "Consolidação de ciclos persistidos em janela móvel e prova de mídia com vídeos e isolamento do manifesto."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/asaas-posicao-lab.yml",
+      "antes": null,
+      "depois": "cb8c33cca2afca06e321ea2e633f26f6a83fc988",
+      "objetivo": "Preserva o workflow manual Sandbox de main na árvore validada da promoção, sem executá-lo."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/homologar-pix-sandbox-manual.yml",
+      "antes": null,
+      "depois": "fcb4db91b1d42bb2bf98567f5db817e91e5f0157",
+      "objetivo": "Preserva o workflow manual Sandbox de main na árvore validada da promoção, sem executá-lo."
     }
   ]
 }
