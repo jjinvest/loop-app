@@ -1527,7 +1527,11 @@ test('conferência HTTP: só operador vincula e só titular autenticado lê seus
   const resposta=await fetch(espelho,{headers:{Cookie:a}});
   assert.equal(resposta.status,200);
   const e=await resposta.json();
-  const op=bancada.consultar().catraca;
+  const respostaOp=await fetch(escrita,{headers:{Cookie:admin}});
+  assert.equal(respostaOp.status,200);
+  const leituraOperador=await respostaOp.json();
+  assert.deepEqual(e,leituraOperador.distribuicao);
+  const op=leituraOperador.catraca;
   assert.equal(e.somenteLeitura,true);
   assert.equal(e.financeiroReal,false);
   assert.equal(e.sacavel,false);
@@ -1538,7 +1542,10 @@ test('conferência HTTP: só operador vincula e só titular autenticado lê seus
   assert.equal(e.centro?.numero,op.tabuleiro.centroPosicao?.numero);
   assert.deepEqual(e.vagas.map(p=>p?.numero),
    op.tabuleiro.vagasPosicoes.map(p=>p?.numero));
-  assert.equal(e.filaA.some(p=>Object.hasOwn(p,'titular')),false);
+  for(const p of [...e.filaA,...e.filaB,e.centro,...e.vagas].filter(Boolean)){
+   assert.equal(Object.hasOwn(p,'titular'),false);
+   if(!p.dourada)assert.equal(p.nome,'P'+String(p.numero).padStart(3,'0'));
+  }
  };
  await consultarEspelho();
 

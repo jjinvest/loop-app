@@ -1352,7 +1352,7 @@
     },
     {
       "path": "src/producao/bancada-modulos-loop-sqlite.js",
-      "sha": "73f0a928ea75fcce836814ec8464cb3fe9f853e9"
+      "sha": "418e1fc582a7605a77f6481879932966fcd4df3c"
     },
     {
       "path": "src/producao/banner-mosaico-sqlite.js",
@@ -1480,7 +1480,7 @@
     },
     {
       "path": "src/producao/gateway-admin-comercial.js",
-      "sha": "c8aef966d10a36d0e4c4859c91228f13e1bb6519"
+      "sha": "808fe5744d35189d7ae506ab7c7fd51f00dd9243"
     },
     {
       "path": "src/producao/harmonia-toque-real.css",
@@ -1508,7 +1508,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "720560c2f9a54fc0d57f69c7c86a83be673da62f"
+      "sha": "2735ff73fa2310d89a0276999c68060a49778752"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -1668,7 +1668,7 @@
     },
     {
       "path": "src/producao/servidor-identidade-loop.js",
-      "sha": "7c47f562bd049f68d235ab45c339f716fd059c39"
+      "sha": "6e90cc564a12ce9addc71845730bf7a2f3eb59b9"
     },
     {
       "path": "src/producao/sessao-admin-comercial-sqlite.js",
@@ -1880,7 +1880,7 @@
     },
     {
       "path": "src/shared/visor-catraca.js",
-      "sha": "19e4b0743e7dff4410193ef95a46bbddd78f8bb0"
+      "sha": "a0deb958bd2d23a7e57dda3419c0e4681243bcfe"
     },
     {
       "path": "test/acabamento-visual-unificado.test.js",
@@ -2232,7 +2232,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "437a029d4346ad30b3a4a10f4e38b04047d74520"
+      "sha": "fa2b09c98863fdc041c05ce6038bfd3fb0d368f2"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -3296,7 +3296,7 @@
     },
     {
       "path": "test/placar-compartilhado-cliente-operador-20261122.test.js",
-      "sha": "4e04c785bb0f3f8099240f4e27a1978db689f248"
+      "sha": "d4ccdc00f189f49a862954d1c545559444151d67"
     },
     {
       "path": "test/planejamento-vendas-fisicas-demo.test.js",
@@ -3416,7 +3416,7 @@
     },
     {
       "path": "test/promocao-pedido-motor-ensaio-sqlite.test.js",
-      "sha": "4cdc7f9015f24209d57b1ae3b55dc0146c0b8314"
+      "sha": "ac759c737399546cdc94d75c1afd1f1b550b5f06"
     },
     {
       "path": "test/prontidao-financeira-ensaio.test.js",
@@ -3532,7 +3532,7 @@
     },
     {
       "path": "test/relogio-fluxo-grade-financeiro.test.js",
-      "sha": "5a31d18ae807d70fff6ebf6e8b7689c281d6a9de"
+      "sha": "52f14a563a195a7f4028e001cc8e229a5104ca72"
     },
     {
       "path": "test/repositorio-catalogo-sqlite.test.js",
@@ -6803,6 +6803,69 @@
       "antes": "a248b41b8be11bb62ac9750cb03b91928b5af5e2",
       "depois": "824fa36260b8ba38fb98f2c52d81b73ae6378cc1",
       "objetivo": "CI disparado em main usa a mesma versão Node 24 validada no candidato."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/bancada-modulos-loop-sqlite.js",
+      "antes": "73f0a928ea75fcce836814ec8464cb3fe9f853e9",
+      "depois": "418e1fc582a7605a77f6481879932966fcd4df3c",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/gateway-admin-comercial.js",
+      "antes": "c8aef966d10a36d0e4c4859c91228f13e1bb6519",
+      "depois": "808fe5744d35189d7ae506ab7c7fd51f00dd9243",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "720560c2f9a54fc0d57f69c7c86a83be673da62f",
+      "depois": "2735ff73fa2310d89a0276999c68060a49778752",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/producao/servidor-identidade-loop.js",
+      "antes": "7c47f562bd049f68d235ab45c339f716fd059c39",
+      "depois": "6e90cc564a12ce9addc71845730bf7a2f3eb59b9",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "src/shared/visor-catraca.js",
+      "antes": "19e4b0743e7dff4410193ef95a46bbddd78f8bb0",
+      "depois": "a0deb958bd2d23a7e57dda3419c0e4681243bcfe",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "437a029d4346ad30b3a4a10f4e38b04047d74520",
+      "depois": "fa2b09c98863fdc041c05ce6038bfd3fb0d368f2",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/placar-compartilhado-cliente-operador-20261122.test.js",
+      "antes": "4e04c785bb0f3f8099240f4e27a1978db689f248",
+      "depois": "d4ccdc00f189f49a862954d1c545559444151d67",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/promocao-pedido-motor-ensaio-sqlite.test.js",
+      "antes": "4cdc7f9015f24209d57b1ae3b55dc0146c0b8314",
+      "depois": "ac759c737399546cdc94d75c1afd1f1b550b5f06",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
+    },
+    {
+      "data": "2026-12-03",
+      "path": "test/relogio-fluxo-grade-financeiro.test.js",
+      "antes": "5a31d18ae807d70fff6ebf6e8b7689c281d6a9de",
+      "depois": "52f14a563a195a7f4028e001cc8e229a5104ca72",
+      "objetivo": "Virada diária de Brasília e projeção única da Distribuição para Cliente e Operador. Layout e travas financeiras preservados."
     }
   ]
 }

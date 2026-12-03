@@ -80,3 +80,8 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - A prova independente de mídia valida e informa vídeos ativos e suas versões. O executor recusa manifesto e chave pública resolvidos em volume ativo.
 - A suíte direcionada confirmou cinco provas de mídia, duas regressões de cadência e contagem e uma prova de isolamento do manifesto.
 - Promoção autorizada: preservados no candidato os dois workflows manuais Sandbox exclusivos de main. Os arquivos entram na trava antes do merge para que a árvore integrada mantenha a integridade validada.
+
+### Correção do relógio e do espelhamento da Distribuição
+- A data civil de Brasília determina os contadores diários e a aplicabilidade da meta. A meta vencida sai da projeção sem reset do livro, ciclo, filas, tabuleiro ou cofres. Turnos noturnos válidos e nova programação conservam sua cadência.
+- A bancada emite uma projeção compartilhada para as duas sessões. Quadro superior, relógio, filas A/B, centro e seis vagas usam a mesma leitura e o mesmo renderizador. Identidades privadas permanecem fora do espelho.
+- As regressões cobrem virada diária, nova agenda, eventos preservados, projeções HTTP iguais nas duas sessões e atualização dos dois painéis com as sete vagas.

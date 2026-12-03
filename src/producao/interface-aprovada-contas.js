@@ -1522,13 +1522,8 @@
      if(d.fonte!=='MOTOR_LOOP_ISOLADO_COM_SNAPSHOTS_SQLITE'||
         !Array.isArray(x?.filaA)||!Array.isArray(x?.filaB))
       throw Error('RESUMO_POSICOES_TESTE_INVALIDO');
-     if(moduloLeitura==='CATRACA'&&x.financeiro){
-      const rc=await fetch('/api/admin/loop/controle',{credentials:'same-origin',cache:'no-store'});
-      if(!rc.ok)throw Error('RELOGIO_ADMIN_INDISPONIVEL');
-      const controle=await rc.json();
-      if(!modoOperadorAtual||visualTesteModulo!==moduloLeitura)return;
-      registrarFluxoDistribuicao(x,controle);
-     }
+     if(moduloLeitura==='CATRACA'&&x.financeiro)
+      registrarFluxoDistribuicao(d.distribuicao);
      if(moduloLeitura==='CATRACA'&&x.financeiro&&$('adminResumoComercial'))
       mostrarResumoComercialOperador($('adminResumoComercial'),x.indicadoresComerciais);
      const marcador=JSON.stringify([x.filaA,x.filaB,x.tabuleiro,x.financeiro?.contadores]);
@@ -2696,8 +2691,10 @@
  async function atualizarPlacarCliente(){
   if(placarClienteConsultando||modoOperadorAtual||
      $('painelConta')?.hidden!==false)return;
+  const versao=versaoEntradaOperador,token=csrf;
   placarClienteConsultando=true;
   try{
+   const espelhado=await carregarEspelhoCliente();
    const r=await fetch('/api/loop/estado',{
     credentials:'same-origin',cache:'no-store'
    });
@@ -2708,13 +2705,17 @@
       !Array.isArray(d.minhasPosicoes)||
       d.agenda?.origem!=='CATRACA_REAL_MESMO_SQLITE'||
       d.agenda?.luzesDoRelogioCompartilhado!==true)return;
-   if(modoOperadorAtual||$('painelConta')?.hidden!==false)return;
+   if(!espelhoClienteAtivo()||versao!==versaoEntradaOperador||token!==csrf)return;
    posicoesResumoReal=d.minhasPosicoes.filter(p=>Number.isSafeInteger(p.numero))
     .sort((a,b)=>a.numero-b.numero);
    if(!posicoesResumoReal.some(p=>String(p.numero)===posicaoSelecionada)){
     posicaoResumoEscolhidaManualmente=false;
     posicaoSelecionada=posicoesResumoReal.length?
      String(posicoesResumoReal[0].numero):'';
+   }
+   if(espelhado){
+    if(popupPosicoesRealAberto)preencherPopupReal();
+    return;
    }
    $('loop03TotalIntegrado').textContent=String(d.minhasPosicoes.length)+
     ' / '+String(d.limitePosicoesAtivas);
@@ -2793,6 +2794,17 @@
   }finally{placarOperadorConsultando=false;}
  }
 
+ async function carregarPlacarConferenciaOperador(){
+  const versao=versaoEntradaOperador;
+  try{
+   const r=await fetch('/api/admin/loop/testes-modulos',{
+    credentials:'same-origin',cache:'no-store'});
+   if(!r.ok)return;
+   const d=await r.json();
+   if(modoOperadorAtual&&visualTesteModulo==='CATRACA'&&versao===versaoEntradaOperador&&d.distribuicao)
+    registrarFluxoDistribuicao(d.distribuicao);
+  }catch{/* A projeção anterior permanece visível enquanto a leitura é refeita. */}
+ }
  let placarFluxoConsultando=false;
  function prepararAbasMotor(){
   if(painelMotorPreparado)return;
@@ -2803,7 +2815,7 @@
   // Somente a vista do teste recebe atualização mais rápida.
   window.setInterval(()=>{
    if(document.hidden)return;
-   if(espelhoClienteAtivo()){
+   if(espelhoClienteAtivo()&&$('conteudoTabuleiro')?.hidden===false){
     void carregarEspelhoCliente();
     return;
    }
@@ -2825,7 +2837,9 @@
    if($('conteudoTabuleiro')?.hidden===false){
     void carregarMotor();
    }else if(modoOperadorAtual&&$('painelConta')?.hidden===false){
-    void atualizarPlacarOperador();
+    if(visualTesteModulo==='CATRACA'){
+     if($('conteudoPosicoes')?.hidden!==false)void carregarPlacarConferenciaOperador();
+    }else void atualizarPlacarOperador();
    }else if(!modoOperadorAtual&&$('painelConta')?.hidden===false){
     void atualizarPlacarCliente();
    }
@@ -3632,37 +3646,47 @@
   $('adminFluxoStop').disabled=!x.catracaAtiva&&!x.porteiraAberta;
   renderizarQuadroDistribuicao($('adminFluxoAoVivoDados'),f);
  }
- function registrarFluxoDistribuicao(x,controle){
-  if(!modoOperadorAtual||visualTesteModulo!=='CATRACA'||!x.financeiro)return;
-   const agenda={...controle.agenda,luzesDoRelogioCompartilhado:false,
-    luzesDoRelogioOperador:false,...(x.financeiro?{fluxoControlado:{
-     ativa:x.catracaAtiva,modo:x.financeiro.execucao?.modo,
-     metaCentrosDia:controle.modo==='MANUAL'?0:controle.metaCentrosDia,
-     metaDataAlvo:controle.modo==='MANUAL'?null:controle.metaDataAlvo,
-     contadores:x.financeiro.contadores,
-     abertura:controle.janelaInicio,fechamento:controle.janelaFim,
-     motivo:x.financeiro.execucao?.motivo,
-     proximoEmMs:x.financeiro.execucao?.proximaLuzPrevistaEmMs??null,
-     eventos:x.tabuleiro.eventosNoCiclo,total:x.financeiro.eventos,
-     limite:x.financeiro.produtos,encerrado:x.financeiro.saldoCentavos<25000,
-     agoraServidorMs:x.financeiro.agoraServidorMs
-    }}:{})};
-   visorCatraca.registrarAgenda(agenda);
+ let ultimoTabuleiroCompartilhado=null;
+ function registrarFluxoDistribuicao(d,{tabuleiro=false}={}){
+  if(d?.fonte!=='CONFERENCIA_ISOLADA_COMPARTILHADA'||
+     d.somenteLeitura!==true||d.financeiroReal!==false||d.sacavel!==false||
+     !Array.isArray(d.filaA)||!Array.isArray(d.filaB)||d.vagas?.length!==6||
+     !Number.isSafeInteger(d.eventos)||d.eventos<0||d.eventos>6||
+     !Number.isSafeInteger(d.giros)||!d.agenda?.fluxoControlado)
+   throw Error('FONTE_DISTRIBUICAO_INVALIDA');
+  $('loop03TotalIntegrado').textContent=String(d.filaA.length+d.filaB.length);
+  $('loop03NumeroIntegrado').textContent=d.eventos+' / 6';
+  $('loop03StatusPosicao').textContent='';
+  mostrarTotaisFilasRodape(d.filaA.length,d.filaB.length,true);
+  visorCatraca.registrarAgenda(d.agenda);
+  if(!tabuleiro)return;
+  const marcador=JSON.stringify([versaoEntradaOperador,d.filaA,d.filaB,d.centro,d.vagas,d.eventos,d.giros]);
+  if(ultimoTabuleiroCompartilhado===marcador)return;
+  ++sequenciaLeituraFilas;
+  for(const fila of ['A','B']){
+   carregarPaginaFila[fila]=null;
+   $('motorFila'+fila+'Detalhes').replaceChildren();
+   visualTabuleiro.preencherFila('motorFila'+fila,d['fila'+fila],fila,{
+    exibirNomesTeste:true,reservarLugares:9
+   });
+  }
+  visualTabuleiro.preencherVaga('tabuleiroMotorCentro',d.centro,true);
+  d.vagas.forEach((p,i)=>visualTabuleiro.preencherVaga('tabuleiroMotorVaga'+(i+1),p));
+  visualTabuleiro.preencherLuzes(d.eventos);
+  visorCatraca.observar(d.giros,d.eventos,{fonte:d.fonte});
+  ultimoTabuleiroCompartilhado=marcador;
  }
  let leituraTabuleiroTesteEmCurso=false;
  async function carregarTabuleiroTesteOperador(){
   if(leituraTabuleiroTesteEmCurso)return;
+  const versao=versaoEntradaOperador,modulo=visualTesteModulo;
   leituraTabuleiroTesteEmCurso=true;
   try{
-   const [rt,rc]=await Promise.all([
-    fetch('/api/admin/loop/testes-modulos',{
-     credentials:'same-origin',cache:'no-store'}),
-    fetch('/api/admin/loop/controle',{
-     credentials:'same-origin',cache:'no-store'})
-   ]);
-   if(!rt.ok||!rc.ok)throw Error('TESTE_MOTOR_INDISPONIVEL');
-   const [d,controle]=await Promise.all([rt.json(),rc.json()]);
-   if(!modoOperadorAtual||!visualTesteModulo)return;
+   const r=await fetch('/api/admin/loop/testes-modulos',{
+    credentials:'same-origin',cache:'no-store'});
+   if(!r.ok)throw Error('TESTE_MOTOR_INDISPONIVEL');
+   const d=await r.json();
+   if(!modoOperadorAtual||versao!==versaoEntradaOperador||visualTesteModulo!==modulo)return;
    if(d.fonte!=='MOTOR_LOOP_ISOLADO_COM_SNAPSHOTS_SQLITE'||
       d.testandoModulosSeparados!==true||
       !['FILA','CATRACA'].includes(visualTesteModulo))
@@ -3678,31 +3702,34 @@
       x.tabuleiro.eventosNoCiclo<0||x.tabuleiro.eventosNoCiclo>6||
       !Number.isSafeInteger(x.tabuleiro.giros))
     throw Error('SNAPSHOT_TESTE_INVALIDO');
-   visualTabuleiro.preencherFila('motorFilaA',x.filaA,'A',
-    {exibirNomesTeste:true,reservarLugares:9});
-   visualTabuleiro.preencherFila('motorFilaB',x.filaB,'B',
-    {exibirNomesTeste:true,reservarLugares:9});
-   mostrarTotaisFilasRodape(x.filaA.length,x.filaB.length,true);
-   visualTabuleiro.preencherVaga('tabuleiroMotorCentro',
-    x.tabuleiro.centroPosicao,true);
-   for(let i=0;i<6;i++)
-    visualTabuleiro.preencherVaga('tabuleiroMotorVaga'+(i+1),
-     x.tabuleiro.vagasPosicoes[i]);
-   // Com a bancada selecionada, as lampadas exibem eventos realmente
-   // contabilizados pelo motor, e NAO os marcos previstos do relogio.
-   visualTabuleiro.preencherLuzes(x.tabuleiro.eventosNoCiclo);
-   mostrarAgendaOperador(controle);
-   registrarFluxoDistribuicao(x,controle);
-   visorCatraca.observar(x.tabuleiro.giros,x.tabuleiro.eventosNoCiclo,{fonte:'MODULO_'+visualTesteModulo});
-   $('loop03TotalIntegrado').textContent=String(x.filaA.length+x.filaB.length);
-   $('loop03NumeroIntegrado').textContent=x.tabuleiro.eventosNoCiclo+' / 6';
+   if(modulo==='CATRACA'&&x.financeiro){
+    registrarFluxoDistribuicao(d.distribuicao,{tabuleiro:true});
+   }else{
+    visualTabuleiro.preencherFila('motorFilaA',x.filaA,'A',
+     {exibirNomesTeste:true,reservarLugares:9});
+    visualTabuleiro.preencherFila('motorFilaB',x.filaB,'B',
+     {exibirNomesTeste:true,reservarLugares:9});
+    mostrarTotaisFilasRodape(x.filaA.length,x.filaB.length,true);
+    visualTabuleiro.preencherVaga('tabuleiroMotorCentro',
+     x.tabuleiro.centroPosicao,true);
+    for(let i=0;i<6;i++)
+     visualTabuleiro.preencherVaga('tabuleiroMotorVaga'+(i+1),
+      x.tabuleiro.vagasPosicoes[i]);
+    // Com a bancada selecionada, as lampadas exibem eventos realmente
+    // contabilizados pelo motor, e NAO os marcos previstos do relogio.
+    visualTabuleiro.preencherLuzes(x.tabuleiro.eventosNoCiclo);
+    visorCatraca.observar(x.tabuleiro.giros,x.tabuleiro.eventosNoCiclo,{fonte:'MODULO_'+visualTesteModulo});
+    $('loop03TotalIntegrado').textContent=String(x.filaA.length+x.filaB.length);
+    $('loop03NumeroIntegrado').textContent=x.tabuleiro.eventosNoCiclo+' / 6';
+   }
+   mostrarAgendaOperador();
    $('estadoTabuleiroIntegrado').textContent='';
    $('estadoTabuleiroIntegrado').hidden=true;
    mostrarControlesFluxoTeste(x);
    if(x.financeiro)aplicarSaldoCompartilhado(x.financeiro);
-   void carregarAbaOperador('abaPosicoes');
+   if($('conteudoPosicoes')?.hidden===false)void carregarAbaOperador('abaPosicoes');
   }catch(e){
-   if(!modoOperadorAtual||visualTesteModulo===null)return;
+   if(!modoOperadorAtual||versao!==versaoEntradaOperador||visualTesteModulo!==modulo)return;
    $('estadoTabuleiroIntegrado').textContent=
     'Consulta indisponível: '+e.message;
    $('estadoTabuleiroIntegrado').hidden=false;
@@ -3796,66 +3823,41 @@
  let consultandoEspelhoCliente=false;
 
  function espelhoClienteAtivo(){
-  return !modoOperadorAtual&&
-   new URLSearchParams(location.search).get('conferencia')==='1'&&
-   $('conteudoTabuleiro')?.hidden===false;
+  return !modoOperadorAtual&&$('painelConta')?.hidden===false;
  }
 
  async function carregarEspelhoCliente(){
-  if(consultandoEspelhoCliente)return;
+  if(consultandoEspelhoCliente)return true;
+  const versao=versaoEntradaOperador,token=csrf;
+  const atual=()=>espelhoClienteAtivo()&&versao===versaoEntradaOperador&&token===csrf;
   consultandoEspelhoCliente=true;
   try{
    const r=await fetch('/api/loop/conferencia/distribuicao',{
     credentials:'same-origin',cache:'no-store'
    });
+   if(!atual())return true;
+   if(r.status===404){ultimoTabuleiroCompartilhado=null;return false;}
    if(!r.ok)throw Error('ESPELHO_INDISPONIVEL');
    const d=await r.json();
-   if(!espelhoClienteAtivo())return;
-
-   if(d.fonte!=='CONFERENCIA_ISOLADA_COMPARTILHADA'||
-      d.somenteLeitura!==true||d.financeiroReal!==false||
-      d.sacavel!==false||!Array.isArray(d.filaA)||
-      !Array.isArray(d.filaB)||d.vagas?.length!==6)
-    throw Error('FONTE_INVALIDA');
-
-   ++sequenciaLeituraFilas;
-   const visual=window.LoopTabuleiroVisual.criar({elemento:$});
-
-   for(const fila of ['A','B']){
-    carregarPaginaFila[fila]=null;
-    $('motorFila'+fila+'Detalhes').replaceChildren();
-    visual.preencherFila('motorFila'+fila,d['fila'+fila],fila,{
-     exibirNomesTeste:true,reservarLugares:9
-    });
+   if(!atual())return true;
+   const tabuleiro=$('conteudoTabuleiro')?.hidden===false;
+   registrarFluxoDistribuicao(d,{tabuleiro});
+   if(tabuleiro){
+    $('estadoTabuleiroIntegrado').textContent='Conferência · somente leitura';
+    $('estadoTabuleiroIntegrado').hidden=false;
    }
-
-   mostrarTotaisFilasRodape(d.filaA.length,d.filaB.length,true);
-   visual.preencherVaga('tabuleiroMotorCentro',d.centro,true);
-
-   d.vagas.forEach((p,i)=>
-    visual.preencherVaga('tabuleiroMotorVaga'+(i+1),p));
-
-   visual.preencherLuzes(d.eventos);
-   visorCatraca.registrarAgenda(d.agenda);
-   visorCatraca.observar(d.giros,d.eventos,{
-    fonte:'CONFERENCIA_CLIENTE'
-   });
-
-   const aviso=$('estadoTabuleiroIntegrado');
-   aviso.textContent='CONFERÊNCIA — dados fictícios, somente leitura';
-   aviso.hidden=false;
-
   }catch{
-   if(espelhoClienteAtivo()){
-    $('estadoTabuleiroIntegrado').textContent=
-     'Conferência temporariamente indisponível.';
+   if(atual()&&$('conteudoTabuleiro')?.hidden===false){
+    $('estadoTabuleiroIntegrado').textContent='Conferência temporariamente indisponível.';
     $('estadoTabuleiroIntegrado').hidden=false;
    }
   }finally{consultandoEspelhoCliente=false;}
+  return true;
  }
  async function carregarMotor(){
   if(modoOperadorAtual)return carregarTabuleiroOperador();
-  if(espelhoClienteAtivo())return carregarEspelhoCliente();
+  if(espelhoClienteAtivo()&&await carregarEspelhoCliente())return;
+  if(modoOperadorAtual)return;
   try{
    const r=await fetch('/api/loop/estado',{
     credentials:'same-origin',cache:'no-store'

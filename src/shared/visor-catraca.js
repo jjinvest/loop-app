@@ -206,9 +206,10 @@
      fluxo.motivo==='AGUARDANDO_PORTEIRA'?'PREVISÃO · PORTEIRA FECHADA':
      fluxo.motivo==='AGUARDANDO_CENTRO'?'PREVISÃO · AGUARDANDO CENTRO':
      fluxo.motivo==='FORA_DO_HORARIO'?'FORA DO TURNO':
+     fluxo.motivo==='FORA_DA_DATA'?'AGUARDANDO PROGRAMAÇÃO':
      fluxo.modo==='LIVRE'?'FLUXO DE VENDAS':'PRÓXIMA LUZ · EVENTO';
     estado.textContent=legendaPublica(fluxo.eventos,fluxo.contadores?.eventosHoje,
-     Number.isSafeInteger(fluxo.metaCentrosDia)?fluxo.metaCentrosDia*6:null,fluxo.metaDataAlvo);
+     Number.isSafeInteger(fluxo.metaCentrosDia)?fluxo.metaCentrosDia*6:null,fluxo.dataHoje??fluxo.metaDataAlvo);
     const luzesHoje=$('loop03LuzesHoraIntegrado'),ciclosHoje=$('loop03Giros24Integrado');
     if(luzesHoje&&Number.isSafeInteger(fluxo.contadores?.eventosHoje))
      luzesHoje.textContent=fluxo.contadores.eventosHoje+' / '+(fluxo.metaCentrosDia*6);

@@ -155,19 +155,27 @@ class BancadaModulosLoopSQLite{
   let execucao=avaliarExecucaoDistribuicao({agenda,agoraMs:agora,girosHoje:contadores.ciclosHoje,
    ativa:row.catraca_ativa===1,ultimoEventoEm:cadencia?.ultimo_evento??null,
    marcoExecucaoEm:cadencia?.marco??this.agora()});
-  // Relógio armado não transforma a previsão em evento quando o centro está vazio.
-  if(row.catraca_ativa===1&&!tabuleiro.centro&&agenda.modo!=='PAUSADA')
+  const diaMeta=agenda.metaDataAlvo;
+  const turnoNoturnoAindaValido=diaMeta===execucao.dia&&agora<=execucao.fechamentoEmMs;
+  const metaDiaria=agenda.modo==='AUTOMATICA'&&
+   (!diaMeta||diaMeta===hoje||turnoNoturnoAindaValido)?agenda.metaCentrosDia:0;
+  // A ausência de centro não substitui o estado de uma meta vencida.
+  if(row.catraca_ativa===1&&!tabuleiro.centro&&agenda.modo!=='PAUSADA'&&
+     (!diaMeta||diaMeta===hoje||turnoNoturnoAindaValido))
    execucao={...execucao,podeExecutar:false,motivo:row.porteira_aberta===1?'AGUARDANDO_CENTRO':'AGUARDANDO_PORTEIRA'};
-  return {financeiroReal:false,origem:'RECEBIMENTOS_FICTICIOS_SQLITE',execucao,contadores,
+  const relogioDiario={dataHoje:hoje,metaCentrosDia:metaDiaria,
+   metaDataAlvo:metaDiaria>0?(diaMeta||hoje):null,
+   abertura:agenda.janelaInicio,fechamento:agenda.janelaFim,
+   proximoEmMs:execucao.proximaLuzPrevistaEmMs??null};
+  return {financeiroReal:false,origem:'RECEBIMENTOS_FICTICIOS_SQLITE',execucao,contadores,relogioDiario,
    // Este lote persistido contém exclusivamente vendas de PDFs.
    // Cursos e físicos não fazem parte deste cenário; não inferir vendas reais.
    vendasPorTipo:{pdfs:receb.quantidade,cursos:0,fisicos:0},
-   produtos:receb.quantidade,agoraServidorMs:this.agora(),recebidoCentavos:receb.total,distribuidoCentavos:distribuido,
+   produtos:receb.quantidade,agoraServidorMs:agora,recebidoCentavos:receb.total,distribuidoCentavos:distribuido,
    saldoCentavos:saldo,destinos,eventos,ultimos,
    comissoesDevidasCentavos:indicacoes*2500,
    bonusPorPosicao:this.db.prepare("SELECT i.indicador AS posicaoId,COUNT(*) AS indicacoes,COUNT(*)*2500 AS devidoCentavos,COALESCE(SUM(l.valor),0) AS bonusCentavos,COUNT(*)*2500-COALESCE(SUM(l.valor),0) AS pendenteCentavos FROM loop_teste_fluxo_indicacoes i LEFT JOIN loop_teste_fluxo_lancamentos l ON l.geracao=i.geracao AND l.referencia=i.referencia AND l.destino='BONUS' WHERE i.geracao=? GROUP BY i.indicador ORDER BY i.indicador").all(geracao),
-   intervaloSegundos:(()=>{const a=this.consultarAgenda();
-    return a.modo==='AUTOMATICA'&&a.metaCentrosDia>0?(((minutos(a.janelaFim)-minutos(a.janelaInicio)+1440)%1440)||1440)*60/(a.metaCentrosDia*6):null;})(),
+   intervaloSegundos:metaDiaria>0?execucao.intervaloMs/1000:null,
    comissoes:indicacoes,comissoesPendentesCentavos:indicacoes*2500-destinos.BONUS,indicadores:this.db.prepare('SELECT COUNT(DISTINCT indicador) AS n FROM loop_teste_fluxo_indicacoes WHERE geracao=?').get(geracao).n,valorEventoCentavos:25000};
  }
  _lancamento(geracao,referencia,destino,valor,posicao){
@@ -360,7 +368,8 @@ class BancadaModulosLoopSQLite{
    const visualFila=(p,i)=>({
     id:p.id,numero:p.id,ordem:i+1,nome:p.nome,titular:p.participanteId,
     nickVisual:p.nome,empresa:p.empresa===true,dourada:p.empresa===true,
-    pendente:p.statusAdesao==='PENDENTE',indicacoesVinculadas:p.indicacoesVinculadas||0
+    pendente:p.statusAdesao==='PENDENTE',aceiteEnsaio:p.statusAdesao==='ACEITE_ENSAIO',
+    origemFila:p.origemFila||p.fila,indicacoesVinculadas:p.indicacoesVinculadas||0
    });
    // Somente projeção de leitura: a posição carrega os dados que já
    // existiam na fila; não altera o snapshot, a catraca ou a contabilidade.
@@ -413,6 +422,32 @@ class BancadaModulosLoopSQLite{
    janelaFim:agenda.janelaFim,metaCentrosDia:agenda.metaCentrosDia
   };
   return result;
+ }
+ projetarDistribuicao(x){
+  const f=x?.financeiro;
+  if(f?.origem!=='RECEBIMENTOS_FICTICIOS_SQLITE'||f.financeiroReal!==false)return null;
+  const bola=(p,i)=>p?{
+   numero:p.numero,ordem:i+1,
+   nome:p.dourada?'':'P'+String(p.numero).padStart(3,'0'),
+   nomeVisualTeste:true,dourada:p.dourada===true,empresa:p.dourada===true,
+   pendente:p.pendente===true,aceiteEnsaio:p.aceiteEnsaio===true,
+   origemFila:p.origemFila,
+   indicacoesVinculadas:p.indicacoesVinculadas||0
+  }:null;
+  return {
+   fonte:'CONFERENCIA_ISOLADA_COMPARTILHADA',
+   somenteLeitura:true,financeiroReal:false,sacavel:false,
+   filaA:x.filaA.map(bola),filaB:x.filaB.map(bola),
+   centro:bola(x.tabuleiro.centroPosicao,0),
+   vagas:x.tabuleiro.vagasPosicoes.map(bola),
+   giros:x.tabuleiro.giros,eventos:x.tabuleiro.eventosNoCiclo,
+   agenda:{fluxoControlado:{
+    ...f.relogioDiario,ativa:x.catracaAtiva,modo:f.execucao.modo,
+    contadores:f.contadores,motivo:f.execucao.motivo,
+    eventos:x.tabuleiro.eventosNoCiclo,total:f.eventos,limite:f.produtos,
+    encerrado:f.saldoCentavos<25000,agoraServidorMs:f.agoraServidorMs
+   }}
+  };
  }
  comandar({idOperacao,acao,nome,posicaoId}={}){
   const fila=acao?.startsWith('FILA_'),catraca=acao?.startsWith('CATRACA_');

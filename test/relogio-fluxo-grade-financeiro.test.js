@@ -144,12 +144,12 @@ test('08–10: relógio, seis luzes e giro leem os mesmos eventos; pausa não pr
 test('Posições e Tabuleiro atualizam o mesmo visor do lote, sem depender de trocar de aba',()=>{
  const fonte=readFileSync(join(__dirname,'../src/producao/interface-aprovada-contas.js'),'utf8');
  const pos=fonte.slice(fonte.indexOf(' async function carregarAbaOperador('),fonte.indexOf(' function conferirSaldoCompartilhado('));
- assert.match(pos,/registrarFluxoDistribuicao\(x,controle\)/);
+ assert.match(pos,/registrarFluxoDistribuicao\(d\.distribuicao\b/);
  const tab=fonte.slice(fonte.indexOf(' async function carregarTabuleiroTesteOperador('),fonte.indexOf(' async function carregarTabuleiroOperador('));
- assert.match(tab,/registrarFluxoDistribuicao\(x,controle\)/);
+ assert.match(tab,/registrarFluxoDistribuicao\(d\.distribuicao\b/);
  const helper=fonte.slice(fonte.indexOf(' function registrarFluxoDistribuicao('),fonte.indexOf(' let leituraTabuleiroTesteEmCurso='));
- assert.match(helper,/eventos:x\.tabuleiro\.eventosNoCiclo/);
- assert.match(helper,/contadores:x\.financeiro\.contadores/);
+ assert.match(helper,/loop03NumeroIntegrado'\)\.textContent=d\.eventos/);
+ assert.match(helper,/visorCatraca\.registrarAgenda\(d\.agenda\)/);
  assert.doesNotMatch(helper,/CATRACA_INICIAR|method:'POST'/);
 });
 test('livro da Distribuição roteia roxos, pretos e seis eventos da dourada, conservando cofres e reserva dos bônus',t=>{

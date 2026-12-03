@@ -729,8 +729,12 @@ function montarGatewayAdminComercial(app,{
  app.get('/api/admin/loop/testes-modulos',proteger,(_req,res)=>{
   if(!bancadaOperacional)
    return res.status(503).json({erro:'BANCADA_NAO_CONFIGURADA'});
-  try{return res.set('Cache-Control','private, no-store').json(
-   bancadaOperacional.consultar());}
+  try{
+   const d=bancadaOperacional.consultar();
+   return res.set('Cache-Control','private, no-store').json({
+    ...d,distribuicao:bancadaOperacional.projetarDistribuicao(d.catraca)
+   });
+  }
   catch(e){return res.status(503).json({erro:e.codigo||'BANCADA_INDISPONIVEL'});}
  });
  app.post('/api/admin/loop/testes-modulos',proteger,validarCsrf,(req,res)=>{

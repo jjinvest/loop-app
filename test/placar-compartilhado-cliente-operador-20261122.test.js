@@ -40,7 +40,9 @@ function cenario(){
  };
  const chamadas=[],visores=[];
  const contexto={
-  modoOperadorAtual:false,visualTesteModulo:null,
+  modoOperadorAtual:false,visualTesteModulo:null,versaoEntradaOperador:1,csrf:"sessao-teste",
+  espelhoClienteAtivo:()=>!contexto.modoOperadorAtual,
+  carregarEspelhoCliente:async()=>false,
   popupPosicoesRealAberto:false,
   posicoesResumoReal:[],posicaoSelecionada:'',
   posicaoResumoEscolhidaManualmente:false,
@@ -127,4 +129,40 @@ test('placar comercial em trânsito não sobrescreve cenário selecionado',async
  await leitura;
  assert.equal(x.elementos.loop03TotalIntegrado.textContent,'—');
  assert.equal(x.visores.length,0);
+});
+
+test('placar e sete vagas aplicam a projeção da conferência em ambos os perfis',()=>{
+ const classe=codigo.slice(codigo.indexOf(' let ultimoTabuleiroCompartilhado=null;'),
+  codigo.indexOf(' let leituraTabuleiroTesteEmCurso='));
+ const posicao=(numero,origemFila,atributos={})=>({numero,ordem:1,origemFila,...atributos});
+ const d={fonte:'CONFERENCIA_ISOLADA_COMPARTILHADA',somenteLeitura:true,
+  financeiroReal:false,sacavel:false,
+  filaA:[posicao(9,'A',{dourada:true})],filaB:[posicao(10,'B',{pendente:true})],
+  centro:posicao(1,'A'),vagas:[2,3,4,5,6,7].map(i=>posicao(i,'B',{aceiteEnsaio:true})),
+  eventos:3,giros:7,agenda:{fluxoControlado:{dataHoje:'2026-12-02',
+   metaCentrosDia:0,contadores:{eventosHoje:0,ciclosHoje:0}}}};
+ const aplicar=modoOperadorAtual=>{
+  const registros=[],campos=new Map();
+  const ctx={modoOperadorAtual,versaoEntradaOperador:1,sequenciaLeituraFilas:0,
+   carregarPaginaFila:{},$:id=>{
+    if(!campos.has(id))campos.set(id,{replaceChildren(){},textContent:''});
+    return campos.get(id);
+   },
+   mostrarTotaisFilasRodape:(...x)=>registros.push(['totais',...x]),
+   visualTabuleiro:{
+    preencherFila:(...x)=>registros.push(['fila',...x]),
+    preencherVaga:(...x)=>registros.push(['vaga',...x]),
+    preencherLuzes:(...x)=>registros.push(['luzes',...x])
+   },
+   visorCatraca:{
+    registrarAgenda:x=>registros.push(['agenda',x]),
+    observar:(...x)=>registros.push(['observar',...x])
+   },d};
+  vm.runInNewContext(classe+';registrarFluxoDistribuicao(d,{tabuleiro:true});',ctx);
+  assert.equal(campos.get('loop03NumeroIntegrado').textContent,'3 / 6');
+  assert.equal(campos.get('loop03TotalIntegrado').textContent,'2');
+  assert.equal(registros.filter(x=>x[0]==='vaga').length,7);
+  return JSON.stringify(registros);
+ };
+ assert.equal(aplicar(false),aplicar(true));
 });

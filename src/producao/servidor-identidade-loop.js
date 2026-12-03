@@ -761,57 +761,13 @@ function criarAppIdentidadeLoop({contas,origemHttps,
  app.post('/api/financeiro/saques',mutation,protegido,csrf,(_req,res)=>
   res.status(503).json({erro:'SAQUE_REAL_NAO_HOMOLOGADO'}));
 
- app.get('/api/loop/conferencia/distribuicao',protegido,(req,res)=>{
+ app.get('/api/loop/conferencia/distribuicao',protegido,(_req,res)=>{
   try{
    const bancada=adminComercial?.bancadaOperacional;
    if(!bancada)return res.sendStatus(404);
-   const d=bancada.consultar();
-   const x=d.catraca,f=x?.financeiro;
-   if(d.fonte!=='MOTOR_LOOP_ISOLADO_COM_SNAPSHOTS_SQLITE'||
-      f?.origem!=='RECEBIMENTOS_FICTICIOS_SQLITE'||
-      f.financeiroReal!==false)return res.sendStatus(404);
-
-   const a=bancada.consultarAgenda();
-
-   const bola=(p,i)=>p?{
-    numero:p.numero,
-    ordem:i+1,
-    nome:p.dourada?'':'P'+String(p.numero).padStart(3,'0'),
-    nomeVisualTeste:true,
-    dourada:p.dourada===true,
-    pendente:p.pendente===true,
-    origemFila:p.origemFila,
-    indicacoesVinculadas:p.indicacoesVinculadas||0
-   }:null;
-
-   return res.set('Cache-Control','private, no-store').json({
-    fonte:'CONFERENCIA_ISOLADA_COMPARTILHADA',
-    somenteLeitura:true,
-    financeiroReal:false,
-    sacavel:false,
-    filaA:x.filaA.map(bola),
-    filaB:x.filaB.map(bola),
-    centro:bola(x.tabuleiro.centroPosicao,0),
-    vagas:x.tabuleiro.vagasPosicoes.map(bola),
-    giros:x.tabuleiro.giros,
-    eventos:x.tabuleiro.eventosNoCiclo,
-    agenda:{fluxoControlado:{
-     ativa:x.catracaAtiva,
-     modo:f.execucao?.modo,
-     metaCentrosDia:a.modo==='MANUAL'?0:a.metaCentrosDia,
-     metaDataAlvo:a.modo==='MANUAL'?null:a.metaDataAlvo,
-     contadores:f.contadores,
-     abertura:a.janelaInicio,
-     fechamento:a.janelaFim,
-     motivo:f.execucao?.motivo,
-     proximoEmMs:f.execucao?.proximaLuzPrevistaEmMs??null,
-     eventos:x.tabuleiro.eventosNoCiclo,
-     total:f.eventos,
-     limite:f.produtos,
-     encerrado:f.saldoCentavos<25000,
-     agoraServidorMs:f.agoraServidorMs
-    }}
-   });
+   const distribuicao=bancada.projetarDistribuicao(bancada.consultar().catraca);
+   if(!distribuicao)return res.sendStatus(404);
+   return res.set('Cache-Control','private, no-store').json(distribuicao);
   }catch{return res.sendStatus(503);}
  });
  app.get('/api/loop/estado',protegido,(req,res)=>{
