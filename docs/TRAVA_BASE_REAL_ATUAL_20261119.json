@@ -148,7 +148,7 @@
     },
     {
       "path": ".github/workflows/testes-loop.yml",
-      "sha": "a248b41b8be11bb62ac9750cb03b91928b5af5e2"
+      "sha": "824fa36260b8ba38fb98f2c52d81b73ae6378cc1"
     },
     {
       "path": ".github/workflows/validacao-desenvolvimento.yml",
@@ -6796,6 +6796,13 @@
       "antes": null,
       "depois": "fcb4db91b1d42bb2bf98567f5db817e91e5f0157",
       "objetivo": "Preserva o workflow manual Sandbox de main na árvore validada da promoção, sem executá-lo."
+    },
+    {
+      "data": "2026-12-03",
+      "path": ".github/workflows/testes-loop.yml",
+      "antes": "a248b41b8be11bb62ac9750cb03b91928b5af5e2",
+      "depois": "824fa36260b8ba38fb98f2c52d81b73ae6378cc1",
+      "objetivo": "CI disparado em main usa a mesma versão Node 24 validada no candidato."
     }
   ]
 }
