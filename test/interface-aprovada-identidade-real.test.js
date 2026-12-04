@@ -4,10 +4,11 @@ const assert=require('node:assert/strict');
 const {once}=require('node:events');
 const {randomBytes}=require('node:crypto');
 const {DatabaseSync}=require('node:sqlite');
-const {renderizarInterfaceAprovada}=
+const {renderizarInterfaceAprovada,renderizarTermosParticipacaoPublicos}=
  require('../src/producao/interface-aprovada-loop');
 const {IdentidadeClienteLoopReal}=
  require('../src/producao/identidade-cliente-loop-sqlite');
+const {documentoParticipacao}=require('../src/producao/regulamento-participacao-loop-v1');
 const {criarAppIdentidadeLoop}=
  require('../src/producao/servidor-identidade-loop');
 const ORIGEM='https://contas.example.invalid';
@@ -265,4 +266,23 @@ test('minhas posicoes mantém dez espaços e detalhe individual com luz vermelha
  assert.match(css,/loop03-status-confirmada/);
  assert.match(css,/loop03-status-pendente/);
  assert.match(css,/\.loop03-unidade-posicao:has\(\.loop03-posicao-detalhes\[open\]\)/);
+});
+
+test('termos de participação têm leitura pública integral sem sessão ou formulário de aceite',async t=>{
+ const titular=contas(t);
+ const app=criarAppIdentidadeLoop({contas:titular,origemHttps:ORIGEM});
+ const s=app.listen(0,'127.0.0.1');await once(s,'listening');
+ t.after(()=>new Promise(resolve=>s.close(resolve)));
+ const base='http://127.0.0.1:'+s.address().port;
+ const page=await fetch(base+'/termos-participacao');
+ assert.equal(page.status,200);
+ assert.match(page.headers.get('cache-control'),/public/);
+ assert.match(page.headers.get('content-security-policy'),/script-src 'none'/);
+ const html=await page.text(),doc=documentoParticipacao();
+ assert.match(html,/Programa de Incentivo Comercial/);
+ assert.match(html,/Termos de adesão e regulamento de participação/);
+ assert.match(html,new RegExp(doc.rotuloVersao.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+ for(const capitulo of ['CAPÍTULO I — NATUREZA E FINALIDADE','35. Declaração de aceite','FIM DO TEXTO INTEGRAL.'])assert.ok(html.includes(capitulo),capitulo);
+ assert.doesNotMatch(html,/<form|name="cpf"|type="checkbox"|CONFIRMAR PARTICIPAÇÃO/i);
+ assert.equal(renderizarTermosParticipacaoPublicos(),html);
 });

@@ -11,7 +11,7 @@
 ## Implementação candidata
 
 - Minhas Posições oferece leitura por posição em modal responsivo com superfície escura, acabamento dourado, texto integral rolável, CPF e caixa de aceite inicialmente desmarcada.
-- O botão `CONFIRMAR PARTICIPAÇÃO` fica desabilitado enquanto a revisão estiver pendente. O GET é autenticado; a rota de POST exige sessão, origem, JSON, CSRF, limite de requisições, titularidade e CPF correspondente ao cadastro.
+- O botão `CONFIRMAR PARTICIPAÇÃO` fica desabilitado enquanto a revisão estiver pendente. A leitura integral agora é pública no endpoint e em `/termos-participacao`, sem login; o POST de aceite continua exigindo sessão do titular, origem, JSON, CSRF, limite de requisições, titularidade e CPF correspondente ao cadastro.
 - O registro isolado associa titular, posição, HMAC de CPF, versão, hash, manifestação explícita e timestamp. O banco preserva o texto integral por versão; gatilhos impedem alterações/exclusões e chaves únicas impedem aceite duplicado. O CPF em claro não é persistido.
 - A confirmação não muda o estado do motor, as filas ou a posição. O serviço SQLite de aceite somente pode ser instanciado em `NODE_ENV=test`; não cria esquema nem grava no banco ativo. As tabelas de cadastro e aceites existentes não são substituídas.
 - A consulta de aceite retorna o texto exato vinculado ao hash e versão registrados. Versões posteriores podem coexistir sem apagar aceites anteriores.
@@ -81,3 +81,11 @@ Continuam pendentes, fora do código e não atestados por este ensaio: evidênci
 - CI Linux do commit `a0251be3f8d47a1f0fcb4de6608707eecf6d6a6e`: **1.845/1.845 testes aprovados, 0 falhas**, workflow [47372001716](https://github.com/jjinvest/loop-app/actions/runs/47372001716).
 - Chromium da minuta aprovou computador e celular no workflow [47372001843](https://github.com/jjinvest/loop-app/actions/runs/47372001843); Central [47372001954](https://github.com/jjinvest/loop-app/actions/runs/47372001954) e Distribuição [47372001711](https://github.com/jjinvest/loop-app/actions/runs/47372001711) também concluíram com sucesso. Os componentes visuais não foram alterados nesta integração.
 - Testes locais direcionados: 12 aprovados. Trava de integridade candidata: `TRAVA_REAL_BASE_INTEGRA=956`. Revisão enviada somente a `desenvolvimento`; sem integração com `main` ou publicação.
+
+
+## Disponibilização pública para leitura
+
+- A minuta integral também é servida em `/termos-participacao` com o mesmo acabamento escuro/dourado aprovado, layout responsivo e conteúdo escapado como texto; essa página não solicita CPF nem oferece formulário de adesão. O endpoint `/api/loop/termos-participacao` também responde sem sessão e fornece o texto/hash/versionamento para a interface já existente em Minhas Posições.
+- O gateway público foi ajustado para permitir somente `GET` nessas duas rotas. As rotas POST de aceite continuam privadas e com sessão/CSRF; em produção devolvem bloqueio enquanto revisão e evidências externas estiverem pendentes. O ensaio de aceite por CPF permanece disponível apenas em testes isolados, com CPF armazenado por HMAC e evento de auditoria sem CPF.
+- Testes HTTP confirmaram leitura sem autenticação, conteúdo completo, cache público e CSP sem scripts; escrita anônima continua 401. A rota autenticada de teste valida CPF/titular/posição, persistência, idempotência e auditoria.
+- Validação Chromium inclui agora a página pública em desktop e celular, além da apresentação existente em Minhas Posições.

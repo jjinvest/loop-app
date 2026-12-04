@@ -292,7 +292,7 @@
     },
     {
       "path": "scripts/iniciar-gateway-publico-real-loop.js",
-      "sha": "6f1022fb094244eb7bc7f77f340e3ac245dc4af2"
+      "sha": "0b8d2841593905a8b255810dcc7c7d8b974d117a"
     },
     {
       "path": "scripts/iniciar-identidade-cadastro-real.js",
@@ -480,7 +480,7 @@
     },
     {
       "path": "scripts/validar-termos-participacao-browser.js",
-      "sha": "e34d72afcd9b0c18a9b3a391750f8c867e191afe"
+      "sha": "f77663dee501844f27284c6b6c51a30cae8961b8"
     },
     {
       "path": "scripts/verificar-acesso-asaas-sandbox-preview.js",
@@ -1560,7 +1560,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-loop.js",
-      "sha": "e47999cfd0030d1114179a93341aa634a1bf185b"
+      "sha": "499c5cf9c50f519ec45756018a7add6fcf813ad5"
     },
     {
       "path": "src/producao/jornada-comercial-unificada-ensaio-sqlite.js",
@@ -1720,7 +1720,7 @@
     },
     {
       "path": "src/producao/servidor-identidade-loop.js",
-      "sha": "b2df744a20ed13687f74b9ea9f399ee53e5b875a"
+      "sha": "28c2cbb6b7b737becff33264c6b649b116802a8e"
     },
     {
       "path": "src/producao/sessao-admin-comercial-sqlite.js",
@@ -2096,7 +2096,7 @@
     },
     {
       "path": "test/api-termos-participacao-em-revisao.test.js",
-      "sha": "76ebe8e3653b5d036b9e9eb232949af8f284e025"
+      "sha": "1084bc4fa8c20b01bdf686127104d04cf0bf69ac"
     },
     {
       "path": "test/apoio/governanca-regulamento-fixture.js",
@@ -2848,7 +2848,7 @@
     },
     {
       "path": "test/gateway-publico-real-sem-laboratorio.test.js",
-      "sha": "78dc071f0a76ae97faa942b01d7c2ee6db8fc66e"
+      "sha": "0830a19b860aa4fc502d9f646d6f925542988ca4"
     },
     {
       "path": "test/gestao-proprietario-quatro-cofres-v6.test.js",
@@ -2980,7 +2980,7 @@
     },
     {
       "path": "test/interface-aprovada-identidade-real.test.js",
-      "sha": "6282976031d73a35a72f25ce0b9a500625943629"
+      "sha": "710480940d8913a6c77aade28b70224baa9959f8"
     },
     {
       "path": "test/interface-loop-03.test.js",

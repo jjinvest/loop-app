@@ -34,7 +34,17 @@ test('minuta autenticada fica em revisão e não substitui nem aceita os termos 
  const req=(path,{method='GET',body,headers={}}={})=>fetch(base+path,{method,
   headers:{...(body?{'Content-Type':'application/json'}:{}),...headers},
   ...(body?{body:JSON.stringify(body)}:{})});
- assert.equal((await req('/api/loop/termos-participacao')).status,401);
+ const leituraPublica=await req('/api/loop/termos-participacao');
+ assert.equal(leituraPublica.status,200);
+ assert.match(leituraPublica.headers.get('cache-control'),/public/);
+ const minutaPublica=await leituraPublica.json();
+ assert.equal(minutaPublica.texto,TEXTO);
+ assert.equal(minutaPublica.aceiteHabilitado,false);
+ assert.equal(minutaPublica.financeiroReal,false);
+ const escritaAnonima=await req('/api/loop/posicoes/1/participacao',{method:'POST',body:{
+  cpf:'52998224725',versao:minutaPublica.versao,hash:minutaPublica.hash,aceiteExplicito:true
+ },headers:{Origin:ORIGEM,'X-Loop-Csrf':'nao-autenticado'}});
+ assert.equal(escritaAnonima.status,401);
  const d=(await (await req('/api/contas/documentos')).json());
  const body={nome:'Titular Teste',nick:'Teste',email:'teste@example.invalid',
   senha:'SenhaDeTeste2026!',aceiteTermos:true,aceitePrivacidade:true,

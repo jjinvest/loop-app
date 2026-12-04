@@ -722,12 +722,13 @@ function criarAppIdentidadeLoop({contas,origemHttps,
   }
  });
  // Minuta de participação: documento separado dos termos de cadastro e da confirmação azul.
- app.get('/api/loop/termos-participacao',protegido,(req,res)=>{
+ app.get('/api/loop/termos-participacao',(req,res)=>{
   const versao=typeof req.query.versao==='string'?req.query.versao:null;
   try{
    const doc=aceiteRegulamentoParticipacao?
     aceiteRegulamentoParticipacao.documento(versao||undefined):documentoParticipacao();
-   return res.set('Cache-Control','private, no-store').json({...doc,
+   return res.set('Cache-Control','public, max-age=300')
+    .set('X-Content-Type-Options','nosniff').json({...doc,
     aceiteHabilitado:process.env.NODE_ENV!=='production'&&
      aceiteRegulamentoParticipacao?.aceiteEnsaioAtivo===true,
     revisaoJuridicaPendente:process.env.NODE_ENV==='production'||

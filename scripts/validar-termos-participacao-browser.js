@@ -4,6 +4,9 @@ const path=require('node:path');
 const {chromium}=require('playwright');
 const {createServer}=require('node:http');
 const {documentoParticipacao}=require('../src/producao/regulamento-participacao-loop-v1');
+const {renderizarTermosParticipacaoPublicos}=require('../src/producao/interface-aprovada-loop');
+const cssCliente=fs.readFileSync(path.join(root,'src/candidato/escritorio-cliente-integrado.css'),'utf8');
+const termosPublicos=renderizarTermosParticipacaoPublicos();
 const root=path.join(__dirname,'..');
 const js=fs.readFileSync(path.join(root,'src/producao/interface-aprovada-contas.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'src/producao/acabamento-botoes-real.css'),'utf8');
@@ -16,6 +19,9 @@ const destino=path.join(root,'artifacts','termos-participacao');
 fs.mkdirSync(destino,{recursive:true});
 (async()=>{
  const server=createServer((req,res)=>{
+  if(req.url==='/termos-participacao'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(termosPublicos);}
+  if(req.url==='/identidade/assets/cliente-integrado.css'){res.writeHead(200,{'Content-Type':'text/css'});return res.end(cssCliente);}
+  if(req.url==='/identidade/assets/botoes-real.css'){res.writeHead(200,{'Content-Type':'text/css'});return res.end(css);}
   if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
    return res.end('<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="cliente-integrado"><main id="conteudoPosicoes"><h1>Minhas Posições</h1><section id="posicao"></section></main></body></html>');}
   if(req.url==='/api/loop/termos-participacao'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
@@ -66,6 +72,20 @@ fs.mkdirSync(destino,{recursive:true});
     aceiteInicialDesmarcado:true,botaoBloqueadoEmRevisao:true,semOverflowHorizontal:true,
     documentoRolavel:true,geometria}));
    await page.close();
+   const publica=await browser.newPage({viewport:{width:cenario.width,height:cenario.height},
+    deviceScaleFactor:1,isMobile:cenario.nome==='celular',hasTouch:cenario.nome==='celular'});
+   await publica.goto('http://127.0.0.1:'+server.address().port+'/termos-participacao');
+   await publica.getByText('FIM DO TEXTO INTEGRAL.').waitFor();
+   if(await publica.getByRole('heading',{name:'LOOP 3.0'}).count()!==1)throw Error('TERMO_PUBLICO_TITULO_AUSENTE_'+cenario.nome);
+   if(await publica.locator('.loop03-regulamento-versao').textContent()!==doc.rotuloVersao)throw Error('TERMO_PUBLICO_VERSAO_AUSENTE_'+cenario.nome);
+   if(!(await publica.locator('.loop03-regulamento-leitura pre').textContent()).includes('35. Declaração de aceite'))throw Error('TERMO_PUBLICO_INCOMPLETO_'+cenario.nome);
+   if(await publica.locator('input,button[type=submit],form').count())throw Error('FORMULARIO_INDEVIDO_NA_LEITURA_PUBLICA_'+cenario.nome);
+   const caixa=await publica.locator('.loop03-regulamento-participacao').boundingBox();
+   const largura=await publica.evaluate(()=>({viewport:innerWidth,documento:document.documentElement.scrollWidth}));
+   if(!caixa||largura.documento>largura.viewport||caixa.x<0||caixa.x+caixa.width>largura.viewport)throw Error('TERMO_PUBLICO_OVERFLOW_'+cenario.nome);
+   await publica.screenshot({path:path.join(destino,'leitura-publica-'+cenario.nome+'.png'),fullPage:true});
+   console.log(JSON.stringify({cenario:cenario.nome,leituraPublica:true,textoIntegral:true,semFormularioDeAceite:true,semOverflowHorizontal:true}));
+   await publica.close();
   }
  }finally{await browser.close();await new Promise(ok=>server.close(ok));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

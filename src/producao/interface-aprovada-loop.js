@@ -7,6 +7,7 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const htmlOriginal=fs.readFileSync(path.join(__dirname,
  '../candidato/checkout-candidato-ui.html'),'utf8');
+const {documentoParticipacao}=require('./regulamento-participacao-loop-v1');
 const lojaOriginal=fs.readFileSync(path.join(__dirname,
  '../laboratorio/loja-cliente-demo.html'),'utf8');
 const ARQUIVOS=Object.freeze({
@@ -244,12 +245,36 @@ function renderizarDistribuicaoVisitante(){
   '<div class="espaco-tabuleiro-demo tabuleiro-centro" aria-label="Centro"><span class="titulo-espaco-tabuleiro-demo">CENTRO</span><div class="bola-tabuleiro-interior"><strong class="selo-posicao-demo" id="tabuleiroMotorCentro">—</strong><span class="nick-posicao-tabuleiro" aria-label="Nick do centro"></span></div></div></div></div></section>'+
   '<section class="bloco-fila-participante" aria-label="Fila B"><h2>FILA B</h2><p id="totalFilaVisitanteB">—</p></section></div></section></main></body></html>';
 }
+function escaparHtmlPublico(valor){
+ return String(valor).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+function renderizarTermosParticipacaoPublicos(){
+ const doc=documentoParticipacao();
+ return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'+
+  '<meta name="viewport" content="width=device-width, initial-scale=1">'+
+  '<meta name="description" content="Termos de participação do LOOP 3.0 para leitura pública">'+
+  '<title>LOOP 3.0 · Termos de Participação</title>'+
+  '<link rel="stylesheet" href="/identidade/assets/cliente-integrado.css">'+
+  '<link rel="stylesheet" href="/identidade/assets/botoes-real.css"></head>'+
+  '<body class="cliente-integrado"><main class="cliente-integrado" id="conteudoTermosParticipacao">'+
+  '<article class="painel loop03-regulamento-participacao" aria-labelledby="tituloTermosParticipacao">'+
+  '<header><h1 id="tituloTermosParticipacao">LOOP 3.0</h1>'+
+  '<p>Programa de Incentivo Comercial</p><h2>Termos de adesão e regulamento de participação</h2></header>'+
+  '<p class="loop03-regulamento-versao">'+escaparHtmlPublico(doc.rotuloVersao)+'</p>'+
+  '<div class="loop03-regulamento-leitura" role="region" aria-label="Texto integral dos termos" tabindex="0">'+
+  '<pre>'+escaparHtmlPublico(doc.texto)+'</pre></div>'+
+  '<p class="loop03-regulamento-status">Documento disponível para leitura.</p>'+
+  '</article></main></body></html>';
+}
 function montarInterfaceAprovada(app,{protegerLoja}={}){
  if(typeof protegerLoja!=='function')
   throw Error('PROTECAO_LOJA_OBRIGATORIA');
  const html=renderizarInterfaceAprovada();
  const htmlLoja=renderizarLojaAprovada();
  const htmlDistribuicaoVisitante=renderizarDistribuicaoVisitante();
+ const htmlTermosParticipacao=renderizarTermosParticipacaoPublicos();
  app.get(['/escritorio','/minha-conta'],(_req,res)=>
   res.set('Cache-Control','private, no-store').type('html').send(html));
  for(const [rota,arquivo] of Object.entries(ARQUIVOS)){
@@ -266,6 +291,12 @@ function montarInterfaceAprovada(app,{protegerLoja}={}){
   res.set('Cache-Control','private, no-store').type('html').send(htmlLoja));
  app.get('/distribuicao',(_req,res)=>
   res.set('Cache-Control','private, no-store').type('html').send(htmlDistribuicaoVisitante));
+ app.get('/termos-participacao',(_req,res)=>res
+  .set('Cache-Control','public, max-age=300')
+  .set('X-Content-Type-Options','nosniff')
+  .set('Content-Security-Policy',"default-src 'none'; style-src 'self'; script-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+  .type('html').send(htmlTermosParticipacao));
 }
 module.exports={renderizarInterfaceAprovada,renderizarLojaAprovada,
- renderizarDistribuicaoVisitante,montarInterfaceAprovada};
+ renderizarDistribuicaoVisitante,renderizarTermosParticipacaoPublicos,
+ montarInterfaceAprovada};

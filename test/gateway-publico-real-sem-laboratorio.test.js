@@ -93,6 +93,8 @@ test('rotas reais sem ensaio, alias de cadastro e path traversal bloqueados',()=
   '/api/admin/catalogo-midia/slots/361');
  assert.equal(caminhoSeguro('/identidade/assets/operador-fotos.js').path,
   '/identidade/assets/operador-fotos.js');
+ assert.deepEqual(caminhoSeguro('/termos-participacao'),{path:'/termos-participacao',somenteGet:true});
+ assert.deepEqual(caminhoSeguro('/api/loop/termos-participacao'),{path:'/api/loop/termos-participacao',somenteGet:true});
  assert.equal(caminhoSeguro('/api/financeiro/saques').path,'/api/financeiro/saques');
 });
 test('cookies reais retidos, tokens da previa descartados e duplicados barrados',()=>{
@@ -114,6 +116,14 @@ test('proxy de mesma origem: login, consulta e foto com conta real; sem PSP nem 
     origin:req.headers.origin,authorization:req.headers.authorization,
     token:req.headers['x-loop-interservice-token'],
     cookie:req.headers.cookie,body:Buffer.concat(blocos).toString('utf8')});
+   if(req.url==='/termos-participacao'){
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+    return res.end('<main>LOOP 3.0 FIM DO TEXTO INTEGRAL.</main>');
+   }
+   if(req.url==='/api/loop/termos-participacao'){
+    res.writeHead(200,{'Content-Type':'application/json'});
+    return res.end(JSON.stringify({texto:'35 cláusulas',aceiteHabilitado:false}));
+   }
    if(req.url==='/healthz'){
     res.writeHead(200,{'Content-Type':'application/json'});
     return res.end(JSON.stringify({estado:'SERVICO_IDENTIDADE_SEPARADO',
@@ -173,6 +183,11 @@ test('proxy de mesma origem: login, consulta e foto com conta real; sem PSP nem 
  const get=(path,o={})=>fetch(base+path,{redirect:'manual',...o});
  assert.equal((await get('/')).headers.get('location'),'/minha-conta');
  assert.equal((await get('/minha-conta')).status,200);
+ const termosHtml=await get('/termos-participacao');
+ assert.equal(termosHtml.status,200);
+ assert.match(await termosHtml.text(),/FIM DO TEXTO INTEGRAL/);
+ assert.equal((await get('/api/loop/termos-participacao')).status,200);
+ assert.equal((await get('/api/loop/termos-participacao',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:'{}'})).status,405);
  assert.equal((await get('/loja')).status,200);
  assert.equal((await get('/administrador')).status,200);
  const redirect=await get('/escritorio/VILELA');

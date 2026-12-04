@@ -50,6 +50,7 @@ function caminhoSeguro(pathname){
     /^\/api\/loop\/posicoes\/[^/]+\/confirmar-ensaio$/.test(pathname))
   return {status:410};
  if(pathname==='/')return {status:302,location:'/minha-conta'};
+ if(pathname==='/termos-participacao')return {path:pathname,somenteGet:true};
  if(pathname==='/cadastro-real')return {path:'/minha-conta'};
  if(['/minha-conta','/escritorio','/loja','/convite/loja',
     '/administrador','/administrador/entrar','/distribuicao',
@@ -59,7 +60,9 @@ function caminhoSeguro(pathname){
     /^\/identidade\/assets\/[a-zA-Z0-9._-]{1,100}$/.test(pathname)||
     /^\/administrador\/[a-z0-9-]{1,80}$/.test(pathname))
   return {path:pathname};
- if(pathname==='/api/loop/conferencia/distribuicao')return {path:pathname,somenteGet:true};
+ if(['/api/loop/conferencia/distribuicao',
+     '/api/loop/termos-participacao'].includes(pathname))
+  return {path:pathname,somenteGet:true};
  if(/^\/api\/(?:contas|operador|admin|loja|financeiro)(?:\/|$)/.test(pathname)||
     /^\/api\/loop\/banners(?:\/|$)/.test(pathname)||
     ['/api/loop/estado','/api/loop/fila',

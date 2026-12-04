@@ -201,3 +201,10 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Testes direcionados aprovaram aceite autenticado e sua auditoria sem duplicação em replay; governança HTTP (401 sem sessão, 403 sem CSRF), persistência/reabertura SQLite, revisão sintética, obrigação de teste, imutabilidade, auditoria íntegra, `integrity_check=ok` e recusa de montagem em `production`. Nenhuma evidência externa real foi fabricada; aceite definitivo e operações financeiras reais permanecem bloqueados.
 - Detalhes, rotas de ensaio e impedimentos externos: [relatório da Missão 3](docs/MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md).
 - CI Linux do commit `a0251be3f8d47a1f0fcb4de6608707eecf6d6a6e` aprovou 1.845/1.845 testes ([47372001716]); Chromium aprovou minuta ([47372001843]), Central ([47372001954]) e Distribuição ([47372001711]). Trava candidata conferida: 956 arquivos. Evidências detalhadas no [relatório Missão 3](docs/MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md).
+
+
+## 2026-12-04 — Leitura pública dos Termos LOOP 3.0
+
+- Incluída página pública responsiva `/termos-participacao` reutilizando o acabamento visual aprovado e o documento integral versionado; `/api/loop/termos-participacao` não exige sessão. O gateway público permite apenas GET para estas duas rotas.
+- A apresentação pública é somente de leitura; não solicita CPF. Aceite individual continua vinculado à sessão e CPF, com trava de produção ativa até comprovações jurídicas/financeiras/privacidade. Pagamentos reais seguem desabilitados.
+- Testes HTTP comprovam leitura anônima, texto e hash, tentativa de escrita sem sessão bloqueada e registro CPF/auditoria em fixture. Chromium valida página pública e modal aprovado em computador e celular.
