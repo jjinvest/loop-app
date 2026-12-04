@@ -33,13 +33,14 @@ const {CarrinhoInternoRealSQLite}=require('./carrinho-interno-real-sqlite');
 const {AtendimentoAkitemmSQLite}=require('./atendimento-akitemm-sqlite');
 const {projetarAgendaTabuleiroCompartilhada}=
  require('./projecao-agenda-tabuleiro-compartilhada');
+const {documentoParticipacao}=require('./regulamento-participacao-loop-v1');
 function criarAppIdentidadeLoop({contas,origemHttps,
  permitirCadastro=false,backupEstado=null,captchaCadastroObrigatorio=false,
  pedidosComerciais=null,remessasOutbox=null,catalogoVitrine=null,
  catalogoMidiaLeitura=null,adminComercial=null,
  motorLoop=null,eventosComerciais=null,tesourariaEnsaio=null,
- aceitePosicaoAzulEnsaio=null,preflightCapacidade=null,
- divulgadorInstitucionalNick=null}={}){
+ aceitePosicaoAzulEnsaio=null,aceiteRegulamentoParticipacao=null,
+ preflightCapacidade=null,divulgadorInstitucionalNick=null}={}){
  if(!contas||typeof contas.entrar!=='function'||typeof contas.sessao!=='function')
   throw Error('IDENTIDADE_REAL_NAO_CONFIGURADA');
  if(divulgadorInstitucionalNick!==null&&
@@ -74,6 +75,14 @@ function criarAppIdentidadeLoop({contas,origemHttps,
     aceitePosicaoAzulEnsaio.db!==contas.banco||
     typeof aceitePosicaoAzulEnsaio.confirmar!=='function'))
   throw Error('AZUL_ENSAIO_NAO_PODE_SER_CONFIRMACAO_REAL');
+ if(aceiteRegulamentoParticipacao!==null&&(
+    process.env.NODE_ENV==='production'||motorLoop===null||
+    aceiteRegulamentoParticipacao.db!==contas.banco||
+    aceiteRegulamentoParticipacao.motor!==motorLoop||
+    typeof aceiteRegulamentoParticipacao.documento!=='function'||
+    typeof aceiteRegulamentoParticipacao.confirmar!=='function'||
+    typeof aceiteRegulamentoParticipacao.consultarAceite!=='function'))
+  throw Error('PARTICIPACAO_ENSAIO_NAO_PODE_SER_HABILITADA_EM_PRODUCAO');
  if(preflightCapacidade!==null&&(
    motorLoop===null||preflightCapacidade.db!==contas.banco||
    preflightCapacidade.motor!==motorLoop||
@@ -685,6 +694,50 @@ function criarAppIdentidadeLoop({contas,origemHttps,
     codigo.includes('INVALIDO')?400:
     codigo.includes('INSUFICIENTE')||codigo.includes('REPLAY')?409:503
    ).json({erro:codigo});
+  }
+ });
+ // Minuta de participação: documento separado dos termos de cadastro e da confirmação azul.
+ app.get('/api/loop/termos-participacao',protegido,(req,res)=>{
+  const versao=typeof req.query.versao==='string'?req.query.versao:null;
+  try{
+   const doc=aceiteRegulamentoParticipacao?
+    aceiteRegulamentoParticipacao.documento(versao||undefined):documentoParticipacao();
+   return res.set('Cache-Control','private, no-store').json({...doc,
+    aceiteHabilitado:process.env.NODE_ENV!=='production'&&
+     aceiteRegulamentoParticipacao?.aceiteEnsaioAtivo===true,
+    revisaoJuridicaPendente:process.env.NODE_ENV==='production'||
+     aceiteRegulamentoParticipacao?.aceiteEnsaioAtivo!==true,
+    financeiroReal:false});
+  }catch(e){return res.status(404).json({erro:e.codigo||'DOCUMENTO_PARTICIPACAO_INDISPONIVEL'});}
+ });
+ app.get('/api/loop/posicoes/:posicaoId/participacao',protegido,(req,res)=>{
+  if(!aceiteRegulamentoParticipacao)return res.status(404).json({erro:'ACEITE_PARTICIPACAO_NAO_HABILITADO'});
+  const posicaoId=Number(req.params.posicaoId);
+  try{
+   const aceite=aceiteRegulamentoParticipacao.consultarAceite({
+    titularId:req.conta.titularId,posicaoId});
+   return res.set('Cache-Control','private, no-store').json({aceite});
+  }catch(e){return res.status(400).json({erro:e.codigo||'CONSULTA_PARTICIPACAO_INDISPONIVEL'});}
+ });
+ app.post('/api/loop/posicoes/:posicaoId/participacao',mutation,protegido,csrf,(req,res)=>{
+  if(!aceiteRegulamentoParticipacao||process.env.NODE_ENV==='production'||
+     !aceiteRegulamentoParticipacao.aceiteEnsaioAtivo)
+   return res.status(503).json({erro:'PARTICIPACAO_EM_REVISAO',financeiroReal:false});
+  const b=req.body,posicaoId=Number(req.params.posicaoId);
+  if(!b||Array.isArray(b)||Object.keys(b).sort().join(',')!==
+     'aceiteExplicito,cpf,hash,versao')
+   return res.status(400).json({erro:'ACEITE_PARTICIPACAO_INVALIDO'});
+  if(!limite(res,'confirmar',req.conta.titularId+':PARTICIPACAO:'+posicaoId))return;
+  try{
+   const resultado=aceiteRegulamentoParticipacao.confirmar({
+    titularId:req.conta.titularId,posicaoId,cpf:b.cpf,
+    aceiteExplicito:b.aceiteExplicito,versao:b.versao,hash:b.hash});
+   return res.set('Cache-Control','private, no-store').json(resultado);
+  }catch(e){
+   const codigo=e.codigo||'ACEITE_PARTICIPACAO_INDISPONIVEL';
+   const status=codigo.includes('INVALIDO')||codigo.includes('NAO_CONFERE')?400:
+    codigo.includes('PERTENCE')||codigo.includes('DIVERGENTE')||codigo.includes('REPLAY')?409:503;
+   return res.status(status).json({erro:codigo,financeiroReal:false});
   }
  });
  // Aceite individual da AZUL no mesmo SQLite, com titular da sessao e

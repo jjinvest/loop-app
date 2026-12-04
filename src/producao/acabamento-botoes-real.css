@@ -1280,3 +1280,65 @@ body.loop03-modo-operador #adminFluxoAoVivoDados .loop03-distribuicao-partes>.lo
 body.loop03-modo-operador #adminFluxoAoVivoDados .loop03-distribuicao-partes>.loop03-compras-coluna+ .loop03-compras-coluna{
  border-left:1px solid #b79a617d;
 }
+
+/* Termos de participação LOOP 3.0: superfície isolada em Minhas Posições. */
+.cliente-integrado #conteudoPosicoes .loop03-abrir-regulamento-participacao{
+ min-height:42px;margin-top:10px;padding:9px 14px;border:1px solid #bd974b;
+ border-radius:10px;background:linear-gradient(120deg,#382c16,#211b13);
+ color:#f4d58f;font-weight:800;cursor:pointer
+}
+.loop03-regulamento-participacao{
+ width:min(760px,calc(100vw - 28px));max-width:none;max-height:min(92dvh,900px);
+ box-sizing:border-box;margin:auto;padding:clamp(16px,3vw,28px);
+ overflow:auto;border:1px solid #b99751;border-radius:18px;
+ background:linear-gradient(155deg,#171725,#0d0e15 70%);color:#f3eee1;
+ box-shadow:0 20px 70px #000b
+}
+.loop03-regulamento-participacao::backdrop{background:#050509c9;backdrop-filter:blur(3px)}
+.loop03-regulamento-participacao header{text-align:center;margin-bottom:16px}
+.loop03-regulamento-participacao h2{margin:0;color:#f3d58f;letter-spacing:.12em;font-size:1.65rem}
+.loop03-regulamento-participacao header p{margin:6px 0;color:#d9c28d;font-weight:650}
+.loop03-regulamento-participacao h3{margin:18px 0 0;color:#fff4d5;font-size:1.12rem}
+.loop03-regulamento-participacao .loop03-regulamento-versao{
+ margin:0 0 10px;color:#dfca99;font-size:.9rem;text-align:center
+}
+.loop03-regulamento-leitura{
+ max-height:min(46dvh,480px);min-height:180px;overflow:auto;
+ border:1px solid #8c7139;border-radius:12px;background:#0b0c12;
+ padding:14px;overscroll-behavior:contain
+}
+.loop03-regulamento-leitura:focus-visible{outline:2px solid #f0d28a;outline-offset:2px}
+.loop03-regulamento-leitura pre{
+ margin:0;color:#eee8d9;font:inherit;font-size:.92rem;line-height:1.6;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+.loop03-regulamento-form{display:grid;gap:10px;margin-top:16px}
+.loop03-regulamento-form>label:not(.loop03-regulamento-aceite){font-weight:750;color:#f2d893}
+.loop03-regulamento-form input[name=cpf]{
+ width:100%;min-height:44px;box-sizing:border-box;padding:9px 12px;
+ border:1px solid #806c43;border-radius:9px;background:#10111a;color:#fff;
+ font:inherit;letter-spacing:.04em
+}
+.loop03-regulamento-aceite{display:flex;align-items:flex-start;gap:10px;line-height:1.45}
+.loop03-regulamento-aceite input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#d4ae5e}
+.loop03-regulamento-status{min-height:1.4em;margin:0;color:#e5d7b5;font-size:.9rem}
+.loop03-regulamento-confirmar{
+ min-height:48px;padding:12px 18px;border:1px solid #f1d58e;border-radius:11px;
+ background:linear-gradient(115deg,#e4bd62,#a77a28);color:#19140b;
+ font-weight:900;letter-spacing:.035em;cursor:pointer
+}
+.loop03-regulamento-confirmar:disabled{opacity:.54;cursor:not-allowed;filter:saturate(.7)}
+.loop03-regulamento-fechar{
+ display:block;min-height:42px;margin:10px auto 0;padding:8px 18px;
+ border:1px solid #746747;border-radius:9px;background:#22212a;color:#eee4cc;cursor:pointer
+}
+@media(max-width:600px){
+ .loop03-regulamento-participacao{
+  width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:15px 13px;
+  border-radius:14px
+ }
+ .loop03-regulamento-participacao h2{font-size:1.4rem}
+ .loop03-regulamento-leitura{max-height:42dvh;min-height:150px;padding:11px}
+ .loop03-regulamento-leitura pre{font-size:.87rem;line-height:1.52}
+ .loop03-regulamento-confirmar{width:100%}
+}

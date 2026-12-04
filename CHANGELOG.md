@@ -2,6 +2,15 @@
 
 Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
 
+## [Em desenvolvimento] — 2026-12-04 — Termos de adesão e regulamento LOOP 3.0
+
+- Reproduzidas em módulo versionado as 35 cláusulas fornecidas pelo proprietário; hash SHA-256 `a527813b38d233c03b78994783f27a24a6e0f15b1bb1d69d3501a4a443f7706a`. Documentos de cadastro vigentes permanecem separados.
+- Preparada leitura responsiva em Minhas Posições com fundo escuro e acabamento dourado. O checkbox inicia desmarcado e `CONFIRMAR PARTICIPAÇÃO` fica bloqueado até revisão.
+- Criado registro aditivo imutável somente para teste isolado: titular, posição, HMAC do CPF, versão/hash, aceite explícito e timestamp; sem mudança no motor, posição, fila, banco ativo ou movimentação financeira.
+- Acrescentadas rotas autenticadas para leitura e recuperação do documento aceito; a mutação exige sessão, origem, CSRF, limite de tentativas, CPF e titularidade. O aceite não é habilitado em produção e a persistência isolada recusa `NODE_ENV=production`.
+- Conferência técnica das divergências das cláusulas 3, 6, 9, 15, 20–22, 27–29 e 32 registrada em [relatório Missão 3](docs/MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md), sem alterar o texto aprovado.
+- Testes direcionados locais: 7 aprovados (5 SQLite + 2 HTTP autenticados). Chromium local indisponível no Termux/Android; workflow Linux/Chromium incluído para capturas PC/celular. Trava local aprovada com 952 arquivos; CI Linux integral e Chromium remoto ainda pendentes. Sem commit, promoção ou publicação até validação.
+
 ## [Em desenvolvimento] — 2026-12-04 — Destinação interna simulada dos cofres
 
 - No ciclo normal de seis eventos, os eventos internos 2, 4 e 6 passam a seguir Reserva, Investimento e Reserva. A simulação de três lançamentos de R$ 250 deve refletir R$ 250 em Investimento e R$ 500 em Reserva nos resumos compartilhados do Operador e da Central.

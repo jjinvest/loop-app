@@ -1,3 +1,5 @@
+> **TERMOS DE PARTICIPAÇÃO — minuta versão 1.0 em revisão:** [relatório técnico e divergências funcionais](MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md). Documento segregado dos termos de cadastro; aceite desabilitado até revisão jurídica e funcional.
+
 > **FORNECEDORES AKITEMM — estrutura universal em desenvolvimento:** Central manual/CSV preservada; contrato de adaptador v2, sincronização Sandbox, snapshots de revisão, cotação com estoque/cobertura e operações idempotentes fictícias documentados em [Guia de adaptadores](GUIA_ADAPTADORES_FORNECEDORES_AKITEMM.md). Nenhum parceiro real homologado; produção bloqueia sincronização e despacho Sandbox. A revisão atual aguarda CI Linux e Chromium antes de aprovação.
 
 > **Política vigente de integração e publicação.** Trabalhar exclusivamente em `desenvolvimento`. A promoção para `main` e a publicação no Railway dependem de aprovação explícita do proprietário. Referências antigas a branches e procedimentos de publicação registram o contexto da época. Consulte [AGENTS.md](../AGENTS.md) e [a documentação central](README.md).

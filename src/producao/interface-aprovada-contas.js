@@ -3004,6 +3004,127 @@
  }
 
 
+ // Minuta independente dos documentos de cadastro e do aceite azul de ensaio.
+ // O backend mantém o botão bloqueado enquanto a revisão jurídica estiver pendente.
+ function abrirTermosParticipacao(posicaoId){
+  if(modoOperadorAtual||!csrf||!Number.isSafeInteger(posicaoId)||posicaoId<1)return;
+  let dialog=document.getElementById('loop03RegulamentoParticipacao');
+  if(!dialog){
+   dialog=document.createElement('dialog');
+   dialog.id='loop03RegulamentoParticipacao';
+   dialog.className='loop03-regulamento-participacao';
+   dialog.setAttribute('aria-labelledby','loop03RegulamentoTitulo');
+   const topo=document.createElement('header');
+   const titulo=document.createElement('h2');titulo.id='loop03RegulamentoTitulo';
+   titulo.textContent='LOOP 3.0';
+   const subtitulo=document.createElement('p');
+   subtitulo.textContent='Programa de Incentivo Comercial';
+   const confirmacao=document.createElement('h3');
+   confirmacao.textContent='Confirmação de participação';
+   topo.append(titulo,subtitulo,confirmacao);
+   const versao=document.createElement('p');versao.className='loop03-regulamento-versao';
+   versao.textContent='Carregando versão dos termos…';
+   const leitura=document.createElement('div');
+   leitura.className='loop03-regulamento-leitura';
+   leitura.setAttribute('role','region');leitura.setAttribute('aria-label','Texto integral dos termos');
+   leitura.tabIndex=0;
+   const texto=document.createElement('pre');texto.textContent='Carregando texto integral…';
+   leitura.append(texto);
+   const form=document.createElement('form');form.className='loop03-regulamento-form';
+   const labelCpf=document.createElement('label');labelCpf.htmlFor='loop03RegulamentoCpf';
+   labelCpf.textContent='CPF do titular';
+   const cpf=document.createElement('input');cpf.id='loop03RegulamentoCpf';
+   cpf.name='cpf';cpf.type='text';cpf.inputMode='numeric';cpf.pattern='[0-9]{11}';
+   cpf.maxLength=11;cpf.autocomplete='off';cpf.required=true;
+   cpf.placeholder='11 números';
+   const checkLabel=document.createElement('label');checkLabel.className='loop03-regulamento-aceite';
+   const check=document.createElement('input');check.type='checkbox';check.required=true;
+   check.checked=false;
+   checkLabel.append(check,document.createTextNode(
+    ' Li, compreendi e aceito os termos de participação do LOOP 3.0.'));
+   const status=document.createElement('p');status.className='loop03-regulamento-status';
+   status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+   status.textContent='Minuta em revisão jurídica e funcional. A confirmação está indisponível.';
+   const confirmarBtn=document.createElement('button');confirmarBtn.type='submit';
+   confirmarBtn.className='loop03-regulamento-confirmar';
+   confirmarBtn.textContent='CONFIRMAR PARTICIPAÇÃO';confirmarBtn.disabled=true;
+   const atualizarDisponibilidade=()=>{
+    const termosAtuais=dialog._termosParticipacao;
+    confirmarBtn.disabled=!(termosAtuais?.aceiteHabilitado===true&&
+     termosAtuais?.revisaoJuridicaPendente!==true&&
+     cpf.value.length===11&&check.checked);
+   };
+   cpf.addEventListener('input',atualizarDisponibilidade);
+   check.addEventListener('change',atualizarDisponibilidade);
+   const fechar=document.createElement('button');fechar.type='button';
+   fechar.className='loop03-regulamento-fechar';fechar.textContent='Fechar';
+   fechar.addEventListener('click',()=>dialog.close());
+   form.append(labelCpf,cpf,checkLabel,status,confirmarBtn);
+   dialog.append(topo,versao,leitura,form,fechar);
+   document.body.append(dialog);
+   dialog.addEventListener('close',()=>{cpf.value='';check.checked=false;});
+   form.addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const termos=dialog._termosParticipacao;
+    if(!termos||!termos.aceiteHabilitado||!check.checked||!cpf.reportValidity()||!csrf)return;
+    confirmarBtn.disabled=true;status.textContent='Registrando a confirmação individual…';
+    try{
+     const resp=await fetch('/api/loop/posicoes/'+dialog.dataset.posicao+'/participacao',{
+      method:'POST',credentials:'same-origin',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-Loop-Csrf':csrf},
+      body:JSON.stringify({cpf:cpf.value,aceiteExplicito:true,
+       versao:termos.versao,hash:termos.hash})
+     });
+     const d=await resp.json().catch(()=>({}));
+     if(!resp.ok)throw Object.assign(Error(d.erro||'PARTICIPACAO_INDISPONIVEL'),{status:resp.status});
+     if(d.financeiroReal!==false||d.posicaoId!==Number(dialog.dataset.posicao))
+      throw Error('RESPOSTA_PARTICIPACAO_INVALIDA');
+     cpf.value='';check.checked=false;
+     status.textContent='Confirmação individual registrada.';
+     confirmarBtn.disabled=true;
+    }catch(e){status.textContent=erro(e);confirmarBtn.disabled=false;}
+   });
+  }
+  const form=dialog.querySelector('form');
+  const cpf=form.querySelector('input[name=cpf]');
+  const check=form.querySelector('input[type=checkbox]');
+  const button=form.querySelector('button[type=submit]');
+  const status=form.querySelector('[role=status]');
+  const versao=dialog.querySelector('.loop03-regulamento-versao');
+  const texto=dialog.querySelector('.loop03-regulamento-leitura pre');
+  dialog.dataset.posicao=String(posicaoId);dialog._termosParticipacao=null;
+  cpf.value='';check.checked=false;button.disabled=true;
+  versao.textContent='Carregando versão dos termos…';
+  texto.textContent='Carregando texto integral…';
+  status.textContent='Minuta em revisão jurídica e funcional. A confirmação está indisponível.';
+  if(!dialog.open)dialog.showModal();
+  void fetch('/api/loop/termos-participacao',{credentials:'same-origin',cache:'no-store'})
+   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.erro||'TERMOS_INDISPONIVEIS');return d;})
+   .then(d=>{
+    if(typeof d.texto!=='string'||d.texto.length<2000||
+       !/^[a-f0-9]{64}$/.test(d.hash||'')||typeof d.versao!=='string')
+     throw Error('DOCUMENTO_PARTICIPACAO_INVALIDO');
+    dialog._termosParticipacao=d;
+    versao.textContent=d.rotuloVersao||('Versão dos termos: '+d.versao);
+    texto.textContent=d.texto;
+    status.textContent=d.aceiteHabilitado===true&&d.revisaoJuridicaPendente!==true?
+     'Leia o texto integral e confirme sua participação.':
+     'Minuta em revisão jurídica e funcional. A confirmação está indisponível.';
+   }).catch(()=>{
+    texto.textContent='Não foi possível carregar a minuta integral. Tente novamente.';
+    status.textContent='Documento de participação indisponível.';
+   });
+ }
+ function renderizarEntradaTermosParticipacao(corpo,pos){
+  if(!pos||modoOperadorAtual)return;
+  const acao=document.createElement('button');
+  acao.type='button';acao.className='loop03-abrir-regulamento-participacao';
+  acao.textContent='Ler termos de participação';
+  acao.setAttribute('aria-label','Ler termos e confirmar participação da posição '+pos.numero);
+  acao.addEventListener('click',()=>abrirTermosParticipacao(pos.numero));
+  corpo.append(acao);
+ }
+
  // Controles de CPF/Termos existentes nos DEZ cartões da própria conta.
  // A área recolhida conserva a malha 3x por fileira aprovada, inclusive
  // nos cartões vazios. Nenhum CPF é salvo ou confirmado só pela interface.
@@ -4118,6 +4239,7 @@
     renderizarControlesCpfTermos(corpo,pos,vaga,
      Boolean(pos?.aguardandoCpfTermos&&
       d.confirmacaoAzulEnsaioDisponivel===true));
+    renderizarEntradaTermosParticipacao(corpo,pos);
     card.append(corpo);
     grade.appendChild(card);
    }
