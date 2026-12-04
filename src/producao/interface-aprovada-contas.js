@@ -3996,7 +3996,9 @@
  }
  async function carregarMotor(){
   if(modoOperadorAtual)return carregarTabuleiroOperador();
-  if(espelhoClienteAtivo()&&await carregarEspelhoCliente())return;
+  // O espelho da distribuição não contém os cartões de Minhas Posições.
+  // Atualizá-lo nunca substitui a consulta autenticada do estado do titular.
+  if(espelhoClienteAtivo())await carregarEspelhoCliente();
   if(modoOperadorAtual)return;
   try{
    const r=await fetch('/api/loop/estado',{

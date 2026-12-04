@@ -5,9 +5,11 @@ on:
   # definitiva no navegador, sem contaminar o banco real com fixtures.
   pull_request:
     branches:
+      - desenvolvimento
       - feature/unificar-escritorio-real-20261105
   push:
     branches:
+      - desenvolvimento
       - feature/unificar-escritorio-real-20261105
     paths:
       - 'scripts/validar-identidade-real-navegador.js'

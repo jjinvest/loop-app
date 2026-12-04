@@ -209,3 +209,10 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - A apresentação pública é somente de leitura; não solicita CPF. Aceite individual continua vinculado à sessão e CPF, com trava de produção ativa até comprovações jurídicas/financeiras/privacidade. Pagamentos reais seguem desabilitados.
 - Testes HTTP comprovam leitura anônima, texto e hash, tentativa de escrita sem sessão bloqueada e registro CPF/auditoria em fixture. Chromium valida página pública e modal aprovado em computador e celular.
 - CI final da leitura pública: Linux 1.846/1.846 testes no commit `74cc1dedebf429a491ecd70baec0b6f76b48d13d` ([47374647172]); Chromium aprovou Termos desktop/celular ([47374647213], capturas [15860792423]), Central ([47374647482]) e Distribuição ([47374647020]). Trava candidata íntegra: 956 arquivos.
+
+
+## 2026-12-04 — Correção do carregamento de Minhas Posições
+
+- Removido o curto-circuito que tratava a resposta do espelho de distribuição como se também trouxesse os cartões individuais. O cliente agora atualiza o espelho e sempre consulta `/api/loop/estado` autenticado para montar os cartões, identificadores, estados e indicações.
+- A comparação com `51f49619` confirma que o curto-circuito já existia antes da Missão 3; a inclusão dos termos não modificou o carregador. A regressão automatizada força o espelho a responder HTTP 200 e exige a consulta subsequente do estado autenticado e a renderização dos dez cartões.
+- A prova Chromium autenticada passou a executar em pushes/PRs de `desenvolvimento`, em computador e celular. Termos, telas, dados, regras e operações financeiras permanecem inalterados.
