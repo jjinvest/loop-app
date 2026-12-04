@@ -1382,6 +1382,8 @@ async function main(){
    assert.equal(await page.locator('#motorBolinha6')
     .evaluate(el=>el.classList.contains('loop03-marcador-aceso')),false);
    if(item.largura<=860)await page.locator('#loop03MenuIntegrado').click();
+   await page.route('**/api/loop/conferencia/distribuicao',route=>
+    route.fulfill({status:200,contentType:'application/json',body:'{}'}));
    const espelhoPosicoes=await page.evaluate(async()=>{
     const r=await fetch('/api/loop/conferencia/distribuicao',{
      credentials:'same-origin',cache:'no-store'});
@@ -1395,6 +1397,7 @@ async function main(){
    const estadoAutenticado=await (await respostaEstadoPosicoes).json();
    assert.ok(Array.isArray(estadoAutenticado.minhasPosicoes),
     'a aba consulta o estado autenticado mesmo com o espelho HTTP 200');
+   await page.unroute('**/api/loop/conferencia/distribuicao');
    await page.locator('#posicoesPainel').filter({hasText:/#1[\s\S]*Fila B/}).waitFor();
    assert.equal(await page.locator('#posicoesPainel .loop03-unidade-posicao').count(),10,
     'a aba mostra os dez espaços, mesmo com uma só posição');

@@ -219,3 +219,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 
 - A validação Chromium autenticada revelou que o fixture ainda normalizava o nick para minúsculas, contrariando a regra vigente case-sensitive. Corrigidas somente as expectativas do teste para preservar a grafia; a regra e a interface não foram alteradas.
 - Fixture Chromium ajustado para usar nick sintético compatível com a grafia transmitida pelo convite da loja; não altera regra de nick nem fluxo de produto.
+- A regressão de Minhas Posições injeta uma resposta isolada HTTP 200 do espelho (sem depender da bancada) e verifica a consulta autenticada do motor; a fixture é removida logo após essa prova.
