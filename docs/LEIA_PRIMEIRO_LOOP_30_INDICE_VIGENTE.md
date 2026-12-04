@@ -494,3 +494,4 @@ Atualizado em 22/10/2026. **Esta é a porta de entrada para retomar o projeto ra
 
 ## 2026-12-04 — Termos LOOP acessíveis para leitura pública
 - `/termos-participacao` e `GET /api/loop/termos-participacao` exibem a versão integral sem login. O gateway libera somente GET. O aceite não é público e permanece desabilitado em produção; sua rota continua exigindo autenticação e CPF, sem habilitar operações financeiras. O visual Minhas Posições permanece preservado.
+- CI da leitura pública dos Termos aprovado em `74cc1dedebf429a491ecd70baec0b6f76b48d13d`: Linux 1.846/1.846; Chromium Termos desktop/celular [47374647213], Central [47374647482] e Distribuição [47374647020]. Capturas dos Termos: artefato [15860792423](https://github.com/jjinvest/loop-app/actions/runs/47374647213/artifacts/15860792423). Mantém aceite definitivo e dinheiro real bloqueados.

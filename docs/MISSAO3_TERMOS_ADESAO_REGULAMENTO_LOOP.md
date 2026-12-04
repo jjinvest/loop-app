@@ -89,3 +89,9 @@ Continuam pendentes, fora do código e não atestados por este ensaio: evidênci
 - O gateway público foi ajustado para permitir somente `GET` nessas duas rotas. As rotas POST de aceite continuam privadas e com sessão/CSRF; em produção devolvem bloqueio enquanto revisão e evidências externas estiverem pendentes. O ensaio de aceite por CPF permanece disponível apenas em testes isolados, com CPF armazenado por HMAC e evento de auditoria sem CPF.
 - Testes HTTP confirmaram leitura sem autenticação, conteúdo completo, cache público e CSP sem scripts; escrita anônima continua 401. A rota autenticada de teste valida CPF/titular/posição, persistência, idempotência e auditoria.
 - Validação Chromium inclui agora a página pública em desktop e celular, além da apresentação existente em Minhas Posições.
+
+### Validação e publicação autorizada — leitura pública
+
+- Revisão funcional aprovada em `74cc1dedebf429a491ecd70baec0b6f76b48d13d`. CI Linux: **1.846/1.846 testes, 0 falhas**, [run 47374647172](https://github.com/jjinvest/loop-app/actions/runs/47374647172).
+- Chromium aprovou leitura pública e modal de Minhas Posições em computador/celular, [run 47374647213](https://github.com/jjinvest/loop-app/actions/runs/47374647213), capturas no artefato [15860792423](https://github.com/jjinvest/loop-app/actions/runs/47374647213/artifacts/15860792423). Central [47374647482](https://github.com/jjinvest/loop-app/actions/runs/47374647482) e Distribuição [47374647020](https://github.com/jjinvest/loop-app/actions/runs/47374647020) também passaram.
+- Os 25 testes direcionados locais passaram; trava candidata íntegra com 956 arquivos. A revisão foi promovida/publicada somente após estes checks; veja as evidências do deploy e da consulta pública registradas abaixo após a implantação.
