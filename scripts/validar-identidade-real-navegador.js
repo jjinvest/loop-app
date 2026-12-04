@@ -1174,7 +1174,7 @@ async function main(){
     url.searchParams.get('cadastro')==='1');
    await cadastro.locator('#painelCadastro').waitFor({state:'visible'});
    assert.equal(await cadastro.locator('#cadastroIndicador').inputValue(),
-    nick);
+    nick.toLowerCase());
    assert.equal(await cadastro.locator('#cadastroIndicadorAviso').count(),0);
    assert.equal(await cadastro.locator('#conviteIndicadorEntrada').count(),0);
    await cadastro.locator('#cadastroNome').fill('Pessoa Convidada');
