@@ -1131,13 +1131,13 @@ async function main(){
    await cadastro.goto(base+'/escritorio/'+nick);
    assert.equal(new URL(cadastro.url()).pathname,'/escritorio');
    assert.equal(new URL(cadastro.url()).searchParams.get('ref'),
-    nick.toLowerCase(),'o link personalizado deve identificar o indicador');
+    nick,'o link personalizado deve preservar a grafia do indicador');
    await cadastro.locator('#painelCadastro').waitFor({state:'visible'});
    assert.equal(await cadastro.locator('#painelLogin').isHidden(),true,
     'visitante com convite válido chega diretamente ao cadastro');
    assert.equal(await cadastro.locator('#conviteIndicadorEntrada').count(),0);
    assert.equal(await cadastro.locator('#cadastroIndicador').inputValue(),
-    nick.toLowerCase());
+    nick);
    assert.equal(await cadastro.locator('#cadastroIndicadorAviso').count(),0);
    assert.equal(await cadastro.locator('#versaoTermosCadastro').textContent(),'LOOP-TERMOS-CADASTRO');
    assert.equal(await cadastro.locator('#versaoPrivacidadeCadastro').textContent(),'LOOP-PRIVACIDADE-CADASTRO');
@@ -1174,7 +1174,7 @@ async function main(){
     url.searchParams.get('cadastro')==='1');
    await cadastro.locator('#painelCadastro').waitFor({state:'visible'});
    assert.equal(await cadastro.locator('#cadastroIndicador').inputValue(),
-    nick.toLowerCase());
+    nick);
    assert.equal(await cadastro.locator('#cadastroIndicadorAviso').count(),0);
    assert.equal(await cadastro.locator('#conviteIndicadorEntrada').count(),0);
    await cadastro.locator('#cadastroNome').fill('Pessoa Convidada');

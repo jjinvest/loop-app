@@ -216,3 +216,5 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Removido o curto-circuito que tratava a resposta do espelho de distribuição como se também trouxesse os cartões individuais. O cliente agora atualiza o espelho e sempre consulta `/api/loop/estado` autenticado para montar os cartões, identificadores, estados e indicações.
 - A comparação com `51f49619` confirma que o curto-circuito já existia antes da Missão 3; a inclusão dos termos não modificou o carregador. A regressão automatizada força o espelho a responder HTTP 200 e exige a consulta subsequente do estado autenticado e a renderização dos dez cartões.
 - A prova Chromium autenticada passou a executar em pushes/PRs de `desenvolvimento`, em computador e celular. Termos, telas, dados, regras e operações financeiras permanecem inalterados.
+
+- A validação Chromium autenticada revelou que o fixture ainda normalizava o nick para minúsculas, contrariando a regra vigente case-sensitive. Corrigidas somente as expectativas do teste para preservar a grafia; a regra e a interface não foram alteradas.
