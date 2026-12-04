@@ -179,16 +179,22 @@ test('backup preserva catálogo, custos e auditoria íntegra, mas revoga sessão
  custos.atualizarPrecoVenda({produtoId:'p01',distribuidorId:'dist01',
   precoAnteriorCentavos:19000,precoVendaCentavos:19900,
   revisaoPrecoEsperada:0});
- assert.equal(trilha.verificar().total,4);
+ custos.atualizarEstimativas({produtoId:'p01',distribuidorId:'dist01',
+  impostosEstimadosCentavos:500,taxasEstimadasCentavos:250,
+  orcamentoPromocionalCentavos:null,revisaoEsperada:0});
+ assert.equal(trilha.verificar().total,5);
  manutencao.alterar({suspensa:true,revisaoEsperada:0,
   motivo:'CORRECAO_TECNICA'});
- assert.equal(trilha.verificar().total,5);
+ assert.equal(trilha.verificar().total,6);
  assert.equal(validarIdentidade(x.arquivo).administracaoIncluida,true);
  const feito=await criarBackupIdentidadeReal({
   origem:x.arquivo,destino:x.backup,
   chaveBackup:x.chaveBackup,autorizado:true
  });
  assert.equal(feito.administracaoIncluida,true);
+ const validacaoComEstimativas=validarIdentidade(x.arquivo);
+ assert.equal(validacaoComEstimativas.administracaoIncluida,true);
+ assert.equal(x.banco.prepare('SELECT COUNT(*) n FROM loja_real_estimativas_historico').get().n,1);
  const restore=await restaurarBackupIdentidadeReal({
   origem:x.backup,destino:x.restauro,
   chaveBackup:x.chaveBackup,autorizado:true
@@ -200,7 +206,7 @@ test('backup preserva catálogo, custos e auditoria íntegra, mas revoga sessão
  const reaberta=new AuditoriaOperacionalSQLite({
   banco:bd,chaveAuditoria
  });
- assert.equal(reaberta.verificar().total,5);
+ assert.equal(reaberta.verificar().total,6);
  const restaurada=new ManutencaoComercialSQLite({
   banco:bd,auditoria:reaberta
  });
@@ -212,6 +218,11 @@ test('backup preserva catálogo, custos e auditoria íntegra, mas revoga sessão
  const item=c.consultarOferta({produtoId:'p01',distribuidorId:'dist01'});
  assert.equal(item.precoVendaCentavos,19900);
  assert.equal(item.custoFornecedorCentavos,12500);
+ assert.equal(item.impostosEstimadosCentavos,500);
+ assert.equal(item.taxasEstimadasCentavos,250);
+ assert.equal(item.orcamentoPromocionalCentavos,null);
+ assert.equal(item.margemEstimativaCompleta,false);
+ assert.equal(bd.prepare('SELECT COUNT(*) n FROM loja_real_estimativas_historico').get().n,1);
  assert.throws(()=>c.definirCusto({
   produtoId:'p01',distribuidorId:'dist01',
   custoUnitCentavos:11000,revisaoEsperada:1

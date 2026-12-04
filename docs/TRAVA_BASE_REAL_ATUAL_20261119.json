@@ -1340,7 +1340,7 @@
     },
     {
       "path": "src/producao/auditoria-operacional-sqlite.js",
-      "sha": "ce112c08e0b55fc9aa0a427a98bd92d377f4ef77"
+      "sha": "12d826760299dd99671c7a10fa9cd75272c72ad4"
     },
     {
       "path": "src/producao/avaliacoes-produto-akitemm-sqlite.js",
@@ -1356,7 +1356,7 @@
     },
     {
       "path": "src/producao/backup-identidade-real.js",
-      "sha": "0d24de6562cc5d2f871c8c965ac0bb5aab721130"
+      "sha": "635761eede6602aee8f5d04922b479ed9a260fa8"
     },
     {
       "path": "src/producao/backup-midia-offsite.js",
@@ -1444,7 +1444,7 @@
     },
     {
       "path": "src/producao/controle-economico-loja-sqlite.js",
-      "sha": "213587b166e9a28ebd4ef2d16b1d6fcdde692a43"
+      "sha": "8011e785efd25f0098e6fcd595c1732c502a49a8"
     },
     {
       "path": "src/producao/convergencia-unificada-financeira-ensaio.js",
@@ -1528,11 +1528,11 @@
     },
     {
       "path": "src/producao/interface-admin-comercial-aprovada.js",
-      "sha": "2c895eccc73163e25524ddc7f63d4acfa4934f13"
+      "sha": "bfe133c00b14b5873eede9cee520eaedc928b50a"
     },
     {
       "path": "src/producao/interface-admin-comercial-client.js",
-      "sha": "ee575a06b29f5d41ca233c4a0e6f872903bca8e0"
+      "sha": "0ff8c32b80b44948cb22586a2d9d165f89ab4ed7"
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
@@ -1684,7 +1684,7 @@
     },
     {
       "path": "src/producao/rotas-admin-economia-akitemm.js",
-      "sha": "b9b286d0105be237d1b0ff775309561a6d8d304e"
+      "sha": "cb144e9f68155dc4a10be9394c85e2409e5901e1"
     },
     {
       "path": "src/producao/rotas-catalogo-midia-operador.js",
@@ -1932,7 +1932,7 @@
     },
     {
       "path": "test/admin-comercial-integracao-operacional.test.js",
-      "sha": "e64b08f0986609f5e5d441428613e58fe6ffc0e6"
+      "sha": "1772c0892de13dfe903075569c6abd5803735254"
     },
     {
       "path": "test/admin-economia-privado-akitemm.test.js",
@@ -2248,7 +2248,7 @@
     },
     {
       "path": "test/backup-identidade-real-restauracao.test.js",
-      "sha": "8efea6fb21fb069e464189172ed1f69d5d64b215"
+      "sha": "5d3d0e2393757e77f2f729a8820197d67c01b8af"
     },
     {
       "path": "test/backup-midia-offsite.test.js",
@@ -2556,7 +2556,7 @@
     },
     {
       "path": "test/controle-economico-loja-sqlite.test.js",
-      "sha": "3413fa7752d2d02bb0d00dea820c5b9ba6ed79cc"
+      "sha": "4f9f6bafe858e8511ccaefc73c871e0155f88dbf"
     },
     {
       "path": "test/convergencia-unificada-financeira-ensaio.test.js",
@@ -7454,5 +7454,11 @@
       "objetivo": "Workflow de CI dedicado à validação Chromium da Central administrativa em desktop/celular; não publica em produção.",
       "antes": null
     }
-  ]
+  ],
+  "candidatoDesenvolvimento": {
+    "branch": "desenvolvimento",
+    "baseGit": "4bb2d3e33a23a7e345384d01178f68bb896db28e",
+    "estado": "AGUARDANDO_CI_E_APROVACAO",
+    "publicado": false
+  }
 }

@@ -167,6 +167,8 @@ test('admin aprovado: login distinto, cadastrar produto/oferta, editar preços e
  const html=await htmlRes.text();
  for(const campo of ['formNovoProduto','formNovaOferta',
   'formEconomiaProduto','salvarPrecoAdmin','salvarCustoAdmin',
+  'impostosEstimadosAdmin','taxasEstimadasAdmin','orcamentoPromocionalAdmin',
+  'margemEstimadaAdmin','salvarEstimativasAdmin',
   'listaProdutosAdmin','exportarCatalogoAdmin','exportarPedidosAdmin',
   'suspenderComercialAdmin','retomarComercialAdmin','estadoManutencaoAdmin',
   'corProdutoAdmin','corTipoAdmin','salvarCorAdmin','estadoCorAdmin',
@@ -189,6 +191,8 @@ test('admin aprovado: login distinto, cadastrar produto/oferta, editar preços e
  assert.match(codigo,/salvarNovaOferta/);
  assert.match(codigo,/salvarPrecoAdmin/);
  assert.match(codigo,/salvarCustoAdmin/);
+ assert.match(codigo,/salvarEstimativasAdmin/);
+ assert.match(codigo,/produtos-estimativas/);
  assert.match(codigo,/formEconomiaProduto/);
  assert.match(codigo,/alterarManutencao/);
  assert.match(codigo,/atualizarJornadaAdmin/);
@@ -243,6 +247,7 @@ test('admin aprovado: login distinto, cadastrar produto/oferta, editar preços e
  assert.equal(dados.ofertas.length,1);
  assert.equal(dados.ofertas[0].custoFornecedorCentavos,null);
  assert.equal(dados.ofertas[0].precoVendaCentavos,18900);
+ assert.equal(dados.ofertas[0].margemEstimativaCompleta,false);
  const list=await get('/api/admin/comercial/produtos-cadastrados',{
   Cookie:cookieAdmin
  });
@@ -268,15 +273,29 @@ test('admin aprovado: login distinto, cadastrar produto/oferta, editar preços e
  assert.equal(dados.precoVendaCentavos,19900);
  assert.equal(dados.custoFornecedorCentavos,12500);
  assert.equal(dados.diferencaBrutaCentavos,7400);
+ const estimativas=await post('/produtos-estimativas/tenis_001/distribuidor_A',{
+  impostosEstimadosCentavos:500,taxasEstimadasCentavos:1000,
+  orcamentoPromocionalCentavos:250,revisaoEsperada:0
+ });
+ assert.equal(estimativas.status,200);
+ dados=await estimativas.json();
+ assert.equal(dados.margemEstimadaCentavos,5650);
+ assert.equal(dados.margemEstimativaCompleta,true);
+ assert.equal(dados.valoresEfetivamenteApurados,false);
+ const estimativasSemCsrf=await post('/produtos-estimativas/tenis_001/distribuidor_A',{
+  impostosEstimadosCentavos:null,taxasEstimadasCentavos:null,
+  orcamentoPromocionalCentavos:null,revisaoEsperada:1
+ },{Cookie:cookieAdmin,Origin:ORIGEM,'Content-Type':'application/json'});
+ assert.equal(estimativasSemCsrf.status,403);
  const auditoria=await get('/api/admin/comercial/auditoria',{
   Cookie:cookieAdmin
  });
  assert.equal(auditoria.status,200);
  const historico=await auditoria.json();
  assert.equal(historico.auditoriaIntegra,true);
- assert.equal(historico.totalHistorico,4);
+ assert.equal(historico.totalHistorico,5);
  assert.deepEqual(historico.eventos.map(e=>e.acao),[
-  'PRECO_VENDA_ALTERADO','CUSTO_FORNECEDOR_ALTERADO',
+  'ESTIMATIVAS_COMERCIAIS_ALTERADAS','PRECO_VENDA_ALTERADO','CUSTO_FORNECEDOR_ALTERADO',
   'OFERTA_RASCUNHO_CRIADA','PRODUTO_CRIADO'
  ]);
  assert.equal(JSON.stringify(historico).includes('CredencialPrivada'),false);

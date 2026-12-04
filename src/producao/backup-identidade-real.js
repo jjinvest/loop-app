@@ -71,6 +71,11 @@ const TABELAS_ADMIN=Object.freeze([
  'loja_real_sessoes_admin','loja_real_limite_login_admin',
  'loja_real_auditoria_admin','loja_real_manutencao_comercial'
 ]);
+// Estimativas fiscais/comerciais são um grupo opcional versionado: backups
+// anteriores permanecem restauráveis, e snapshots novos levam a série inteira.
+const TABELAS_ESTIMATIVAS_COMERCIAIS=Object.freeze([
+ 'loja_real_estimativas_ofertas','loja_real_estimativas_historico'
+]);
 // Tabelas de anúncios, regiões e avaliações da loja REAL.
 const TABELAS_FORNECEDORES_UNIVERSAIS=Object.freeze([
  'loja_real_fornecedores_api','loja_real_fornecedor_tentativas',
@@ -184,7 +189,8 @@ function validarIdentidade(arquivo){
   const todos=[...TABELAS,...TABELAS_CONTATO,...TABELAS_ADMIN,...TABELAS_COMERCIAIS,
    ...TABELAS_MOTOR,...TABELAS_PROJECAO,...TABELAS_HISTORICO,...TABELAS_CATRACA_ADMIN,...TABELAS_CATRACA_CAIXA,
    ...TABELAS_POSICOES_VITRINE,...TABELAS_CATALOGO_OPERADOR,
-   ...TABELAS_FORNECEDORES_UNIVERSAIS,...TABELAS_BANNERS_LOOP,
+   ...TABELAS_FORNECEDORES_UNIVERSAIS,...TABELAS_ESTIMATIVAS_COMERCIAIS,
+   ...TABELAS_BANNERS_LOOP,
    ...TABELAS_TESOURARIA_ENSAIO,
    ...TABELAS_PROMOCAO_ENSAIO,...TABELAS_LOTES_ENSAIO,
    ...TABELAS_PREFLIGHT,...TABELAS_RECUPERACAO,...TABELAS_LIVRO,
@@ -700,6 +706,32 @@ function validarIdentidade(arquivo){
    ver('loja_real_avaliacoes_verificadas',[
     'id','produto_id','pedido_id','nome_exibicao','nota',
     'comentario','verificada','visivel']);
+  }
+  const temEstimativas=TABELAS_ESTIMATIVAS_COMERCIAIS.some(x=>lista.includes(x));
+  if(temEstimativas&&TABELAS_ESTIMATIVAS_COMERCIAIS.some(x=>!lista.includes(x)))
+   falha('BACKUP_ESTIMATIVAS_COMERCIAIS_PARCIAL');
+  if(temEstimativas){
+   for(const [tab,colunas] of [
+    ['loja_real_estimativas_ofertas',['produto_id','distribuidor_id','sku',
+     'impostos_estimados_centavos','taxas_estimadas_centavos',
+     'orcamento_promocional_centavos','revisao','atualizado_em']],
+    ['loja_real_estimativas_historico',['id','produto_id','distribuidor_id',
+     'sku','impostos_anteriores_centavos','impostos_novos_centavos',
+     'taxas_anteriores_centavos','taxas_novas_centavos',
+     'promocao_anterior_centavos','promocao_nova_centavos','revisao','alterado_em']]
+   ]){
+    const achadas=b.prepare('PRAGMA table_info('+tab+')').all().map(x=>x.name);
+    if(colunas.some(x=>!achadas.includes(x)))
+     falha('BACKUP_ESTIMATIVAS_COMERCIAIS_ESQUEMA_INCOMPLETO');
+   }
+   const divergente=b.prepare([
+    'SELECT produto_id FROM loja_real_estimativas_ofertas',
+    'WHERE revisao<1 OR atualizado_em<1 OR',
+    '(impostos_estimados_centavos IS NOT NULL AND impostos_estimados_centavos NOT BETWEEN 0 AND 100000000) OR',
+    '(taxas_estimadas_centavos IS NOT NULL AND taxas_estimadas_centavos NOT BETWEEN 0 AND 100000000) OR',
+    '(orcamento_promocional_centavos IS NOT NULL AND orcamento_promocional_centavos NOT BETWEEN 0 AND 100000000) LIMIT 1'
+   ].join(' ')).get();
+   if(divergente)falha('BACKUP_ESTIMATIVAS_COMERCIAIS_DIVERGENTE');
   }
   // O arquivo de ciclos e opcional em backups antigos. Quando existe,
   // exige cadeia inteira, seis eventos por giro e dados iguais ao motor.

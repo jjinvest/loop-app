@@ -9,6 +9,7 @@ Entrada única para continuidade. A branch desenvolvimento é a única base de t
 - [Comando mestre](COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md)
 - [CHANGELOG](../CHANGELOG.md)
 - [Guia de adaptadores universais de fornecedores AKITEMM](GUIA_ADAPTADORES_FORNECEDORES_AKITEMM.md)
+- [Missão 2 — financeiro interno e precificação AKITEMM](MISSAO2_FINANCEIRO_INTERNO_PRECIFICACAO_AKITEMM.md)
 - [Inventário de branches](INVENTARIO_CONSOLIDACAO_BRANCHES_20261201.md)
 - [Conferência das 26 reservadas e preparação da promoção](limpeza-branches/REVISAO_RESERVADAS_20261203.md)
 

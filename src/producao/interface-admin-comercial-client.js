@@ -25,16 +25,44 @@
   const seguro=manutencao?.suspensa===true;
   $('salvarPrecoAdmin').disabled=bloqueado||seguro||!selecionado;
   $('salvarCustoAdmin').disabled=bloqueado||seguro||!selecionado;
+  $('salvarEstimativasAdmin').disabled=bloqueado||seguro||!selecionado||!csrf;
   $('recarregarProdutos').disabled=bloqueado;
   $('salvarNovoProduto').disabled=bloqueado||seguro||!csrf;
   $('salvarNovaOferta').disabled=bloqueado||seguro||!csrf;
   $('salvarCorAdmin').disabled=bloqueado||seguro||!csrf||!classificacaoDisponivel||!$('corProdutoAdmin').value;
  }
+ function atualizarPreviaMargem(){
+  if(!selecionado)return;
+  let custo=selecionado.custoFornecedorCentavos;
+  if(Number.isSafeInteger(custo)){
+   const texto=$('produtoCustoAdmin').value.trim();
+   if(texto)custo=validarDinheiro(texto,true);
+  }
+  if(!Number.isSafeInteger(custo)){
+   $('margemEstimadaAdmin').textContent='Margem estimada indisponível até cadastrar o custo do fornecedor.';
+   return;
+  }
+  const campos=[['impostosEstimadosAdmin','IMPOSTOS'],
+   ['taxasEstimadasAdmin','TAXAS'],['orcamentoPromocionalAdmin','ORCAMENTO_PROMOCIONAL']];
+  let margem=validarDinheiro($('produtoPrecoAdmin').value)-custo;
+  const pendentes=[];
+  for(const [campo,nome] of campos){
+   const texto=$(campo).value.trim();
+   if(!texto){pendentes.push(nome);continue;}
+   margem-=validarDinheiro(texto,true);
+  }
+  margem=Math.round(margem);
+  $('margemEstimadaAdmin').textContent=pendentes.length?
+   'Margem não calculada; informe todos os componentes para evitar presumir valores ausentes: '+pendentes.join(', ')+'.':
+   'Margem estimada com todos os componentes informados: '+formatar(margem)+' · valor não apurado.';
+ }
  function limparSelecao(){
   selecionado=null;
   for(const id of ['produtoIdAdmin','distribuidorIdAdmin','skuAdmin',
-   'produtoPrecoAdmin','produtoCustoAdmin'])$(id).value='';
+   'produtoPrecoAdmin','produtoCustoAdmin','impostosEstimadosAdmin',
+   'taxasEstimadasAdmin','orcamentoPromocionalAdmin'])$(id).value='';
   $('diferencaBrutaAdmin').textContent='Diferença bruta: selecione um produto.';
+  $('margemEstimadaAdmin').textContent='Margem estimada: selecione um produto.';
   travar(false);
  }
  function selecionar(oferta){
@@ -48,6 +76,16 @@
   $('diferencaBrutaAdmin').textContent='Diferença bruta estimada: '+
    formatar(oferta.diferencaBrutaCentavos)+
    ' (antes de frete, tarifas e impostos)';
+  const preencher=(id,valor)=>$(id).value=Number.isSafeInteger(valor)?
+   (valor/100).toFixed(2).replace('.',','):'';
+  preencher('impostosEstimadosAdmin',oferta.impostosEstimadosCentavos);
+  preencher('taxasEstimadasAdmin',oferta.taxasEstimadasCentavos);
+  preencher('orcamentoPromocionalAdmin',oferta.orcamentoPromocionalCentavos);
+  const pendentes=oferta.componentesEstimativaPendentes||[];
+  $('margemEstimadaAdmin').textContent=oferta.margemEstimadaCentavos===null?
+   'Margem não calculada; informe os componentes estimados ausentes: '+pendentes.join(', ')+'.':
+   'Margem estimada com todos os componentes informados: '+
+   formatar(oferta.margemEstimadaCentavos)+' · valor não apurado.';
   travar(false);
   status('Produto '+oferta.produtoId+' · distribuidor '+oferta.distribuidorId+
    ' selecionado. Informe os valores e clique em Salvar.');
@@ -202,7 +240,14 @@
   const idProd=encodeURIComponent(anterior.produtoId);
   const idDist=encodeURIComponent(anterior.distribuidorId);
   let caminho,body;
-  if(tipo==='preco'){
+  if(tipo==='estimativas'){
+   const opcional=id=>{const v=$(id).value.trim();return v===''?null:validarDinheiro(v,true);};
+   caminho='/produtos-estimativas/'+idProd+'/'+idDist;
+   body={impostosEstimadosCentavos:opcional('impostosEstimadosAdmin'),
+    taxasEstimadasCentavos:opcional('taxasEstimadasAdmin'),
+    orcamentoPromocionalCentavos:opcional('orcamentoPromocionalAdmin'),
+    revisaoEsperada:anterior.revisaoEstimativas||0};
+  }else if(tipo==='preco'){
    caminho='/produtos-preco/'+idProd+'/'+idDist;
    body={
     precoVendaCentavos:validarDinheiro($('produtoPrecoAdmin').value),
@@ -224,7 +269,7 @@
     throw Error('Produto da resposta não corresponde ao selecionado.');
    await atualizar();
    await consultarAuditoria();
-   status((tipo==='preco'?'Preço de venda':'Custo do fornecedor')+
+   status((tipo==='preco'?'Preço de venda':tipo==='custo'?'Custo do fornecedor':'Estimativas comerciais')+
     ' salvo com sucesso e histórico de revisão registrado.');
   }catch(e){
    if(e.message.includes('Dados alterados'))await atualizar();
@@ -441,6 +486,16 @@
  $('salvarCustoAdmin').addEventListener('click',()=>{
   void salvar('custo').catch(e=>status(e.message));
  });
+ $('salvarEstimativasAdmin').addEventListener('click',()=>{
+  void salvar('estimativas').catch(e=>status(e.message));
+ });
+ for(const campo of ['produtoPrecoAdmin','produtoCustoAdmin',
+  'impostosEstimadosAdmin','taxasEstimadasAdmin','orcamentoPromocionalAdmin'])
+  $(campo).addEventListener('input',()=>{
+   try{atualizarPreviaMargem();}catch{
+    $('margemEstimadaAdmin').textContent='Revise os valores informados para calcular a estimativa.';
+   }
+  });
  $('formEconomiaProduto').addEventListener('submit',e=>e.preventDefault());
  for(const nome of ['exportarCatalogoAdmin','exportarPedidosAdmin']){
   $(nome).addEventListener('click',e=>{

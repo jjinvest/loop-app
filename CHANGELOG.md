@@ -9,6 +9,16 @@ Registro central de alterações. Histórico anterior preservado no [índice vig
 - Nicks passam a comparar caixa de letras, a troca exige sessão, CSRF, senha atual e confirmação de CPF, e aliases mantêm links anteriores. A migração NOCASE preserva dados e FKs; o backup cifrado valida e cobre aliases.
 - Testes direcionados de identidade, API, motor, caixa e renderer aprovados conforme [relatório desta revisão](docs/AJUSTES_FINAIS_DISTRIBUICAO_ESPELHAMENTO_03DEZ2026.md). Validação visual em navegador, superfície de visitante e restauração no Termux permanecem pendentes; nenhuma promoção ou publicação executada.
 
+## [Em desenvolvimento] — 2026-12-04 — Financeiro interno e precificação AKITEMM
+
+- Revisado o percurso técnico de indicação: obrigação projetada, crédito reconhecido no livro imutável e disponibilidade permanecem estados distintos. Saques continuam bloqueados; cobertura bancária real não foi comprovada e depende de conciliação contábil/jurídica.
+- Registrado que a proposta de redirecionamento de três depósitos veio sem origem/destinos/valores; nenhum lançamento ou regra foi alterado. Mapeados os componentes que exigirão validação antes de qualquer proposta implementável.
+- Adicionados campos opcionais por oferta para impostos e taxas estimados e orçamento promocional, com revisão concorrente, auditoria e histórico imutável. Margem só é calculada com todos os componentes conhecidos; nenhum valor desconhecido vira zero ou valor apurado. Exportação inclui as estimativas e sua completude.
+- Formulário administrativo conectado por rota protegida com sessão, origem e CSRF. Campos opcionais não modificam a publicação; custo fornecedor já era opcional. Catálogo público não recebe custo nem estimativas.
+- Backup valida e inclui o grupo de tabelas de estimativas quando presente, sem rejeitar backups históricos sem essas tabelas.
+- Testes direcionados de economia e Central/API: 9 aprovados. Validação/restauração final do backup no Termux limitada por `EACCES` em hard link; requer CI Linux. Sem banco ativo, dinheiro real, promoção ou publicação.
+- Relatório técnico: [Missão 2 — financeiro interno e precificação](docs/MISSAO2_FINANCEIRO_INTERNO_PRECIFICACAO_AKITEMM.md).
+
 ## [Em desenvolvimento] — 2026-12-04 — Estrutura universal de fornecedores AKITEMM
 
 - Acrescentado contrato versionado v2 de adaptador, mantendo v1; suporte explícito a conexão Sandbox, catálogo validado, disponibilidade, cobertura, frete, status, rastreamento, envio idempotente, cancelamento e devolução.

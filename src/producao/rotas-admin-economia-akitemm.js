@@ -264,6 +264,37 @@ function criarRouterAdminEconomiaAkitemm({
     return res.status(503).json({erro:'ECONOMIA_INDISPONIVEL'});
    }
   });
+ router.post('/produtos-estimativas/:produtoId/:distribuidorId',
+  express.json({limit:'4kb',strict:true}),
+  (req,res,next)=>{
+   if(req.get('origin')!==origem)
+    return res.status(403).json({erro:'ORIGEM_ADMIN_INVALIDA'});
+   if(!req.is('application/json'))
+    return res.status(415).json({erro:'JSON_OBRIGATORIO'});
+   next();
+  },validarCsrfAdmin,(req,res)=>{
+   const b=req.body;
+   if(!b||Array.isArray(b)||
+      Object.keys(b).sort().join(',')!==
+       'impostosEstimadosCentavos,orcamentoPromocionalCentavos,revisaoEsperada,taxasEstimadasCentavos')
+    return res.status(400).json({erro:'CAMPOS_INVALIDOS'});
+   try{
+    return res.json(controle.atualizarEstimativas({
+     produtoId:req.params.produtoId,
+     distribuidorId:req.params.distribuidorId,
+     impostosEstimadosCentavos:b.impostosEstimadosCentavos,
+     taxasEstimadasCentavos:b.taxasEstimadasCentavos,
+     orcamentoPromocionalCentavos:b.orcamentoPromocionalCentavos,
+     revisaoEsperada:b.revisaoEsperada
+    }));
+   }catch(e){
+    if(e.codigo==='REVISAO_ESTIMATIVAS_EM_CONFLITO')
+     return res.status(409).json({erro:e.codigo});
+    if(['ESTIMATIVAS_COMERCIAIS_INVALIDAS','OFERTA_NAO_EXISTE'].includes(e.codigo))
+     return res.status(400).json({erro:e.codigo});
+    return res.status(503).json({erro:'ECONOMIA_INDISPONIVEL'});
+   }
+  });
  router.get('/contador/catalogo.csv',(_req,res)=>{
   try{
    const csv=controle.csvContador({limite:500});

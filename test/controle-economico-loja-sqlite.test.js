@@ -100,3 +100,36 @@ test('custo não cadastrado não é presumido, e SKU inexistente não recebe cus
   produtoId:'camiseta',distribuidorId:'inexistente'
  }),null);
 });
+
+
+test('estimativas opcionais persistem por oferta, calculam margem estimada e mantêm histórico imutável',t=>{
+ const x=preparar(t);
+ x.custos.definirCusto({produtoId:'camiseta',distribuidorId:'wedrop',
+  custoUnitCentavos:11500});
+ let v=x.custos.consultarOferta({produtoId:'camiseta',distribuidorId:'wedrop'});
+ assert.equal(v.margemEstimadaCentavos,null);
+ assert.equal(v.margemEstimativaCompleta,false);
+ assert.deepEqual(v.componentesEstimativaPendentes,['IMPOSTOS','TAXAS','ORCAMENTO_PROMOCIONAL']);
+ const salvo=x.custos.atualizarEstimativas({produtoId:'camiseta',
+  distribuidorId:'wedrop',impostosEstimadosCentavos:500,
+  taxasEstimadasCentavos:1000,orcamentoPromocionalCentavos:250,
+  revisaoEsperada:0});
+ assert.equal(salvo.margemEstimadaCentavos,5750);
+ assert.equal(salvo.margemEstimativaCompleta,true);
+ assert.equal(salvo.valoresEfetivamenteApurados,false);
+ assert.equal(salvo.lucroLiquidoCalculado,false);
+ assert.equal(salvo.tributosApurados,false);
+ assert.equal(salvo.revisaoEstimativas,1);
+ assert.throws(()=>x.custos.atualizarEstimativas({produtoId:'camiseta',
+  distribuidorId:'wedrop',impostosEstimadosCentavos:500,
+  taxasEstimadasCentavos:1000,orcamentoPromocionalCentavos:250,
+  revisaoEsperada:0}),{codigo:'REVISAO_ESTIMATIVAS_EM_CONFLITO'});
+ assert.throws(()=>x.banco.prepare(
+  'DELETE FROM loja_real_estimativas_historico').run(),/AUDITORIA_IMUTAVEL/);
+ const outro=x.custos.consultarOferta({produtoId:'camiseta',distribuidorId:'segundo'});
+ assert.equal(outro.impostosEstimadosCentavos,null);
+ assert.equal(outro.margemEstimadaCentavos,null);
+ const csv=x.custos.csvContador();
+ assert.match(csv,/"camiseta";"wedrop";"WD_001";"190,00";"115,00";"75,00";"NAO";"NAO";"1";"5,00";"10,00";"2,50";"57,50";"SIM"/);
+ assert.equal(x.banco.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+});
