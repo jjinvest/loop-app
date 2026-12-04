@@ -480,7 +480,7 @@
     },
     {
       "path": "scripts/validar-termos-participacao-browser.js",
-      "sha": "f77663dee501844f27284c6b6c51a30cae8961b8"
+      "sha": "34c25d19a48a6dd50e13f34cf8ff0dc3abd5094c"
     },
     {
       "path": "scripts/verificar-acesso-asaas-sandbox-preview.js",
