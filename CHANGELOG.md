@@ -137,3 +137,10 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Registrada a situação individual de Mercado Pago, Celcoin, Banco Inter e Asaas, separando recebimentos, split, pagamentos, webhooks e conciliação, em [Integrações Externas](docs/conhecimento-loop-30/12_INTEGRACOES_EXTERNAS.md).
 - Não foi reproduzida falha interna nesta revisão; não houve mudança funcional, acesso a credenciais/serviços, alteração de dados ou operação financeira. Checkout e operações reais seguem bloqueados.
 - Testes direcionados: 72 aprovados, 0 falhas, 0 ignorados, com fixtures e bancos isolados. CI completo e sincronização de `desenvolvimento` pendentes. Credenciais e homologação sandbox externas permanecem pendentes para cada parceiro/provedor.
+## 2026-12-04 — Prova externa read-only Asaas em desenvolvimento
+
+- Ampliado o guard do workflow `asaas-sandbox-verificar-pix-03nov2026.yml` para aceitar `workflow_dispatch` em `desenvolvimento`, sem alterar endpoint, referência fixa nem métodos GET. Nenhum POST ou movimento foi incluído.
+- Atualizado somente o hash Git-blob do workflow no manifesto candidato; verificador da trava e âncoras externas preservados. `node scripts/trava-base-real.js` aprovou 943 arquivos.
+- Detalhada a matriz de implementação versus dependências externas de fornecedores, Mercado Pago, Celcoin, Inter e Asaas em [Integrações Externas](docs/conhecimento-loop-30/12_INTEGRACOES_EXTERNAS.md).
+- CI Linux do commit `2ad4c032bf317ca2f6f7c154b26bf60c1d4fbd1e`: `Validacao desenvolvimento` passou; validação Chromium da Central passou; Chromium da Distribuição ainda em execução na consulta.
+- Prova autenticada read-only Asaas Sandbox pendente do disparo e conclusão pelo GitHub Actions.

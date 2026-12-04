@@ -44,6 +44,23 @@ Esta seção registra a conferência do código vigente em `desenvolvimento`; n�
 
 O plano modular lista papéis e candidatos, mas declara autenticação/contrato não comprovados e todas as operações reais fechadas. Receber, liquidar, repartir e pagar são capacidades distintas; nenhuma combinação de plano, webhook recebido, fixture ou consulta de status libera fundos. Nenhuma chamada externa foi feita nesta revisão.
 
+### Refinamento de prontidão Sandbox — 04/12/2026
+
+A credencial `ASAAS_SANDBOX_API_KEY` está cadastrada como secret de Actions; o valor não foi lido nem copiado. O verificador existente foi liberado também por `workflow_dispatch` em `desenvolvimento`, mantendo-o GET-only, fixo ao pagamento Sandbox de teste já registrado e sem log de dados pessoais. O hash Git-blob do arquivo foi atualizado apenas no manifesto candidato; o verificador e as âncoras externas permanecem intactos. A validação autenticada será registrada após a conclusão do workflow.
+
+| Integração/etapa | Código existente | Trabalho ainda necessário | Dependência externa |
+| --- | --- | --- | --- |
+| Fornecedor: cadastro e oferta | Cadastro manual/CSV, histórico, vínculo produto-SKU e contratos internos de estoque/status/frete/pedido | Adaptador do fornecedor escolhido e conexão de credenciais, mais cotação regional, confirmação de estoque, pedido, status e entrega ligados às rotas | Parceiro, regiões autorizadas, API/documentação e credencial Sandbox |
+| Asaas: recebimento AKITEMM | Criação Pix e consulta/reconciliação de pedido no Sandbox em módulo isolado; webhook/staging e provas idempotentes; GET remoto por secret | Completar a homologação externa autenticada por etapa e manter a montagem só no ambiente isolado; não conectar o fluxo ao financeiro real | Secret Sandbox está cadastrado; falta prova externa das etapas ainda não executadas. Produção requer contrato, KYC, limites e aprovação adicionais |
+| Celcoin: recebimento | OAuth Sandbox + GET de participantes Pix somente | Adaptador de cobrança, consulta do pagamento/liquidação, webhook autenticado, correlação, replay e reconciliação | Segredos de Sandbox não aparecem nos secrets do repositório; credenciais, produto contratado e homologação são necessários além do código |
+| Celcoin: repartição | Apenas planejador e histórico fictício; split descrito para contas BaaS internas | Adaptador de split e reconciliação de cada perna; esclarecer que o destino contratado suporta o fluxo pretendido | Contrato/escopo Celcoin e contas Sandbox; split interno não prova repasse a Inter ou Mercado Pago |
+| Banco Inter: custódia e transferência | Nome lógico/candidato no plano e conciliadores de fixtures | Cliente API, autenticação/certificado, titularidade, saldo, extrato, transferência, confirmação e estorno | Conta empresarial aprovada, app/certificado, escopos API Banking e homologação Inter |
+| Mercado Pago: custódia da loja | Nome lógico/candidato e projeções de roteamento; sem adaptador MP | Conector de relatórios Account Money: solicitar/consultar/baixar/validar arquivo, correlacionar IDs e conciliar. Recebimento por MP exige decisão de produto e adaptador próprio; split/pagamento também não existem | Conta comercial aprovada, credenciais/escopos, layout e homologação das APIs de Reports e de cada operação escolhida |
+| Pagamentos/Pix-out | Interface e planejamento; GET Asaas para observar transferências, sem comando de escrita de pagamento | Adaptador de envio/consulta/estorno idempotente, saldo e titularidade, autorização, reserva, conciliação e contingência por instituição | Contrato Pix-out, credenciais, limites, saldo real e homologação. Asaas/Celcoin são candidatos, não provedores aprovados |
+| Split/repartição externa | Cálculo e roteamento de ensaio; sem conector operacional entre PSP e bancos externos | Implementar API específica após fixar recebedor/destinos, custo/tarifa, idempotência por perna e tratamento de reversão | Contrato do produto de split, confirmação dos destinos suportados e homologação externa; credenciais sozinhas não completam o módulo |
+
+Nenhum módulo desta tabela está liberado para operação real. As adaptações apenas de leitura e os conectores Sandbox de cobrança são distintos de integração com as rotas comerciais/financeiras reais. Não houve POST externo. A prova externa Asaas a seguir é uma consulta GET autenticada do registro Sandbox preexistente; não repete os 72 testes locais.
+
 ### Evidência e pendências concretas
 
 - Passaram 72 testes direcionados de cadastro/canais e fornecedores, cotação e frete, outbox/idempotência, catálogo/carrinho, conciliação read-only, Asaas, Celcoin e travas modulares; zero falhas, zero skips. Os fixtures e bancos desses testes são isolados.

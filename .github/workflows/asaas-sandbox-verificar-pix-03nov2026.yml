@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   conferir:
-    if: github.repository == 'jjinvest/loop-app' && github.ref == 'refs/heads/fix/teste-escrita-catraca-20261014'
+    if: github.repository == 'jjinvest/loop-app' && (github.ref == 'refs/heads/fix/teste-escrita-catraca-20261014' || github.ref == 'refs/heads/desenvolvimento')
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
