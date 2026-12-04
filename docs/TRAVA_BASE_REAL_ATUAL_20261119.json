@@ -1356,7 +1356,7 @@
     },
     {
       "path": "src/producao/backup-identidade-real.js",
-      "sha": "6de53e85afc067697367fa6322a7bec61b86a715"
+      "sha": "0d24de6562cc5d2f871c8c965ac0bb5aab721130"
     },
     {
       "path": "src/producao/backup-midia-offsite.js",
@@ -2248,7 +2248,7 @@
     },
     {
       "path": "test/backup-identidade-real-restauracao.test.js",
-      "sha": "6fae5fe50717f17775ec9357ed694ca5b84b9b4e"
+      "sha": "8efea6fb21fb069e464189172ed1f69d5d64b215"
     },
     {
       "path": "test/backup-midia-offsite.test.js",

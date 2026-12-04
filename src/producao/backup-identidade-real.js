@@ -72,6 +72,11 @@ const TABELAS_ADMIN=Object.freeze([
  'loja_real_auditoria_admin','loja_real_manutencao_comercial'
 ]);
 // Tabelas de anúncios, regiões e avaliações da loja REAL.
+const TABELAS_FORNECEDORES_UNIVERSAIS=Object.freeze([
+ 'loja_real_fornecedores_api','loja_real_fornecedor_tentativas',
+ 'loja_real_fornecedor_catalogo','loja_real_fornecedor_catalogo_eventos',
+ 'loja_real_fornecedor_operacoes'
+]);
 const TABELAS_CATALOGO_OPERADOR=Object.freeze([
  'loja_real_anuncios_operador',
  'loja_real_rascunhos_cadastro',
@@ -179,7 +184,7 @@ function validarIdentidade(arquivo){
   const todos=[...TABELAS,...TABELAS_CONTATO,...TABELAS_ADMIN,...TABELAS_COMERCIAIS,
    ...TABELAS_MOTOR,...TABELAS_PROJECAO,...TABELAS_HISTORICO,...TABELAS_CATRACA_ADMIN,...TABELAS_CATRACA_CAIXA,
    ...TABELAS_POSICOES_VITRINE,...TABELAS_CATALOGO_OPERADOR,
-   ...TABELAS_BANNERS_LOOP,
+   ...TABELAS_FORNECEDORES_UNIVERSAIS,...TABELAS_BANNERS_LOOP,
    ...TABELAS_TESOURARIA_ENSAIO,
    ...TABELAS_PROMOCAO_ENSAIO,...TABELAS_LOTES_ENSAIO,
    ...TABELAS_PREFLIGHT,...TABELAS_RECUPERACAO,...TABELAS_LIVRO,
@@ -602,6 +607,49 @@ function validarIdentidade(arquivo){
     if(recuperacao.verificar().integridade!=='OK')
      falha('BACKUP_RECUPERACAO_RESERVAS_INTEGRA');
    }catch{falha('BACKUP_RECUPERACAO_RESERVAS_DIVERGENTE');}
+  }
+  const temFornecedores=TABELAS_FORNECEDORES_UNIVERSAIS.some(x=>lista.includes(x));
+  if(temFornecedores){
+   if(TABELAS_FORNECEDORES_UNIVERSAIS.some(x=>!lista.includes(x)))
+    falha('BACKUP_FORNECEDORES_UNIVERSAIS_PARCIAL');
+   const colunas=(t,esperadas)=>{
+    const nomes=b.prepare('PRAGMA table_info('+t+')').all().map(x=>x.name);
+    if(esperadas.some(x=>!nomes.includes(x)))
+     falha('BACKUP_FORNECEDORES_UNIVERSAIS_ESQUEMA_INVALIDO');
+   };
+   colunas('loja_real_fornecedores_api',[
+    'fornecedor_id','nome','adaptador_id','ambiente','referencia_credencial',
+    'automatico','estado','conexao_verificada_em','revisao','criado_em','atualizado_em']);
+   colunas('loja_real_fornecedor_tentativas',[
+    'tentativa_id','fornecedor_id','operacao','resultado','codigo','ocorrido_em']);
+   colunas('loja_real_fornecedor_catalogo',[
+    'fornecedor_id','sku','titulo','descricao','preco_centavos',
+    'quantidade','disponivel','cobertura_json','hash_item','sincronizado_em']);
+   colunas('loja_real_fornecedor_catalogo_eventos',[
+    'lote_id','fornecedor_id','quantidade','sha256','ocorrido_em']);
+   colunas('loja_real_fornecedor_operacoes',[
+    'fornecedor_id','operacao','chave_idempotencia','pedido_parceiro_id',
+    'estado','referencia_resposta','payload_hash','ocorrido_em']);
+   const invalido=b.prepare([
+    "SELECT 1 FROM loja_real_fornecedores_api WHERE ambiente<>'SANDBOX'",
+    "OR automatico NOT IN (0,1) OR revisao<1 OR criado_em<1 OR atualizado_em<1",
+    "OR referencia_credencial NOT GLOB 'AKITEMM_FORNECEDOR_SANDBOX_*' LIMIT 1"
+   ].join(' ')).get();
+   const hashInvalido=b.prepare([
+    'SELECT 1 FROM loja_real_fornecedor_catalogo WHERE length(hash_item)<>64',
+    "OR hash_item GLOB '*[^a-f0-9]*' OR quantidade<0 OR preco_centavos<1 LIMIT 1"
+   ].join(' ')).get();
+   const eventoInvalido=b.prepare([
+    'SELECT 1 FROM loja_real_fornecedor_catalogo_eventos WHERE length(sha256)<>64',
+    "OR sha256 GLOB '*[^a-f0-9]*' OR quantidade<0 OR ocorrido_em<1 LIMIT 1"
+   ].join(' ')).get();
+   const operacaoInvalida=b.prepare([
+    "SELECT 1 FROM loja_real_fornecedor_operacoes WHERE estado NOT IN ('INDETERMINADO','CONFIRMADO')",
+    'OR length(payload_hash)<>64 OR payload_hash GLOB',
+    "'*[^a-f0-9]*' OR ocorrido_em<1 LIMIT 1"
+   ].join(' ')).get();
+   if(invalido||hashInvalido||eventoInvalido||operacaoInvalida)
+    falha('BACKUP_FORNECEDORES_UNIVERSAIS_DIVERGENTE');
   }
   // Não aceitar snapshot administrativo parcial. Pedidos e remessas
   // são conferidos semanticamente, sem inferir conciliação bancária.

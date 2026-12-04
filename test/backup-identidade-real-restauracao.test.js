@@ -572,5 +572,15 @@ test('backup da identidade protege anúncios, taxas locais e avaliação não pu
    "SELECT COUNT(*) n FROM loja_real_avaliacoes_verificadas"
   ).get().n,0);
   assert.equal(validarIdentidade(x.restauro).integridade,'ok');
+  const tabelasFornecedor=restaurado.prepare([
+   "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN (",
+   "'loja_real_fornecedores_api','loja_real_fornecedor_tentativas',",
+   "'loja_real_fornecedor_catalogo','loja_real_fornecedor_catalogo_eventos',",
+   "'loja_real_fornecedor_operacoes')"
+  ].join(' ')).get().n;
+  assert.equal(tabelasFornecedor,5,'backup/restauração cobre o grupo universal completo');
+  x.banco.exec('DROP TABLE loja_real_fornecedor_catalogo');
+  assert.throws(()=>validarIdentidade(x.arquivo),
+   {codigo:'BACKUP_FORNECEDORES_UNIVERSAIS_PARCIAL'});
  }finally{restaurado.close();x.banco.close();}
 });

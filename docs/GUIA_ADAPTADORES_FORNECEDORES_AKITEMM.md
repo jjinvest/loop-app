@@ -18,7 +18,7 @@ Nenhum fornecedor real foi cadastrado ou homologado por esta implementação. O 
 
 ## Persistência e rastreabilidade
 
-FornecedoresUniversaisSQLite grava referências não secretas, configuração por fornecedor, tentativas sem payload, eventos com hash de cada sincronização, snapshot atual de catálogo e operações idempotentes. Endereço e itens são transmitidos somente ao adaptador chamado em Sandbox, não são registrados nas tentativas. Respostas e logs da Central não contêm credenciais. Um timeout deixa operação INDETERMINADO; reenviar com a mesma chave é bloqueado até a consulta por chave reconciliar o estado.
+FornecedoresUniversaisSQLite grava referências não secretas, configuração por fornecedor, tentativas sem payload, eventos com hash de cada sincronização, snapshot atual de catálogo e operações idempotentes. As cinco tabelas universais estão cobertas pelo backup integral cifrado da identidade; backups parciais ou hashes inválidos falham fechados. Endereço e itens são transmitidos somente ao adaptador chamado em Sandbox, não são registrados nas tentativas. Respostas e logs da Central não contêm credenciais. Um timeout deixa operação INDETERMINADO; reenviar com a mesma chave é bloqueado até a consulta por chave reconciliar o estado.
 
 Rotas da Central reutilizam a sessão do Administrador e CSRF. Não existe campo para inserir segredo. A rota de cotação recebe CEP e SKU/quantidade, valida estoque e cobertura e não envia pedido. Frete/catálogo não equivalem a pagamento. O CSV/manual continua separado e nenhuma importação é promovida automaticamente a uma API.
 
