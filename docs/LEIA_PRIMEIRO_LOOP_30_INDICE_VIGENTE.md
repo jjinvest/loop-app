@@ -476,3 +476,7 @@ Atualizado em 22/10/2026. **Esta é a porta de entrada para retomar o projeto ra
 - Dados de simulacao nao podem aparecer como saldo bancario, lucro, pagamento efetivado ou receita real. Exibir origem, data, versao do teste e situacao da verificacao. Nao alterar visual aprovado sem autorizacao; evoluir funcionalidade com fonte verificavel.
 - Nao confundir o teste hipotetico de 1000 transferencias de R$ 250 com a regra operacional: douradas surgem individualmente por conversao azul na vaga 6; sua contagem, ciclo e roteamento precisam de historico real.
 - Regra comercial: PDF R$ 250 × 1 qualifica uma posicao; produto R$ 190 × 1 nao qualifica; produto R$ 190 × 2 qualifica uma posicao por pedido conforme configuracao. Excedente de R$ 130 nao se torna automaticamente evento de R$ 250.
+
+## 2026-12-04 — Minuta dos termos LOOP 3.0 preparada para revisão
+- A versão 1.0 com as 35 cláusulas do proprietário está isolada dos termos vigentes, ligada à apresentação por posição e disponível somente para leitura nesta etapa. O aceite autenticado permanece desabilitado até revisão jurídica e funcional.
+- CI Linux do commit `6d473d5c8c333f20416bb63f7bf6365efc74a7ec` aprovou 1.839/1.839 testes; Chromium da minuta passou em desktop e celular com capturas no [artefato 15848642968](https://github.com/jjinvest/loop-app/actions/runs/47350612290/artifacts/15848642968). Central e Distribuição Chromium também passaram. Detalhes técnicos e divergências: [relatório da Missão 3](./MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md).
