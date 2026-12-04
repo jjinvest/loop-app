@@ -131,3 +131,9 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Workflow Chromium em desenvolvimento mede os encaixes e títulos e registra capturas de Operador, Cliente e Visitante em 1365×900 e 390×844, usando somente fixtures fictícias.
 - A primeira renderização Chromium mediu 75,3% porque a porcentagem CSS excluía a borda externa. Ajustado o tamanho para 81% da área interna, que produz aproximadamente 78% do diâmetro externo; a suíte do motor/desenho foi retestada sem alteração de paleta ou lógica.
 - No celular, o Chromium também mostrou o aro mais espesso do centro em 75,1%. Ajustada somente a escala interna do centro; as seis vagas e a paleta não mudaram. A prova mede individualmente as sete esferas em todos os perfis e dispositivos.
+## 2026-12-03 — Integrações externas AKITEMM e LOOP
+
+- Conferidos o cadastro manual/CSV de fornecedores, persistência e trilha de auditoria, cotação de estoque/frete, cotação multi-distribuidor e outbox de pedidos. A preparação de expedição mantém idempotência, cifra do endereço e revisão manual em estado indeterminado, mas não está conectada a rotas externas.
+- Registrada a situação individual de Mercado Pago, Celcoin, Banco Inter e Asaas, separando recebimentos, split, pagamentos, webhooks e conciliação, em [Integrações Externas](docs/conhecimento-loop-30/12_INTEGRACOES_EXTERNAS.md).
+- Não foi reproduzida falha interna nesta revisão; não houve mudança funcional, acesso a credenciais/serviços, alteração de dados ou operação financeira. Checkout e operações reais seguem bloqueados.
+- Testes direcionados: 72 aprovados, 0 falhas, 0 ignorados, com fixtures e bancos isolados. CI completo e sincronização de `desenvolvimento` pendentes. Credenciais e homologação sandbox externas permanecem pendentes para cada parceiro/provedor.

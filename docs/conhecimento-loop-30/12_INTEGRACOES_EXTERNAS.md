@@ -20,4 +20,36 @@ A confirmação de pagamentos reais, Pix, split, fornecedor, tributos e conformi
 - [Código: src/producao/pedidos-fornecedor-outbox.js](../../src/producao/pedidos-fornecedor-outbox.js)
 - [Código: src/adapters/email-recuperacao-resend.js](../../src/adapters/email-recuperacao-resend.js)
 
+
+## Revisão de implementação — 03/12/2026
+
+Esta seção registra a conferência do código vigente em `desenvolvimento`; não altera a captura histórica acima, não comprova conexões externas e não autoriza operação financeira.
+
+### AKITEMM e fornecedores
+
+- O cadastro manual e a importação CSV de fornecedor persistem no SQLite do catálogo e mantêm revisão/histórico. CSV passa por prévia antes da confirmação; os registros de estoque importados não são tratados como estoque confirmado por API. O cadastro por si só não conecta um fornecedor.
+- `RegistroFornecedores` é um registro em memória de adaptadores. A consulta de estoque e status depende de adaptador implementado; frete não tem fallback estimado. A cotação transmite CEP e SKU/quantidade, sem nome, CPF ou endereço completo, e valida preço/prazo/opção/expiração retornados.
+- O mecanismo de múltiplos distribuidores seleciona oferta pela prioridade administrativa e disponibilidade consultada, congela preço e frete em cotação cifrada e mantém `checkoutReal:false`. Restrição regional e cobertura de entrega só podem ser afirmadas a partir da resposta de um fornecedor homologado; neste estado não há prova para nenhuma região.
+- O outbox durável de pedidos existe como preparação interna: requer pagamento conciliado, pedido imutável aprovado e custo do fornecedor liberado; usa chave idempotente e cifra o endereço. Em timeout após possível envio, marca `INDETERMINADO` e exige reconciliação, sem reenvio cego. Ele não está montado nas rotas HTTP. Não há envio externo, atualização de entrega nem rastreio real conectados.
+- A Central expõe cadastro/canal manual e CSV; as consultas de catálogo e histórico interno seguem separadas. Sem fornecedor e frete homologados, o estado de loja mantém fornecedores ativos em zero e checkout real fechado. Nenhum dado foi alterado nesta revisão.
+
+### Situação por provedor e etapa
+
+| Provedor | Recebimentos | Repartição/split | Pagamentos/saques | Webhooks e conciliação |
+| --- | --- | --- | --- | --- |
+| Mercado Pago | Sem adaptador de API identificado; aparece somente como candidato de custódia da loja no plano | Sem implementação ou prova | Sem implementação ou prova | Sem conexão verificada |
+| Celcoin | Prova disponível apenas de OAuth Sandbox e consulta GET de participantes Pix; não recebe cobranças | Sem split conectado | Sem transferência/Pix conectado | A consulta read-only não comprova webhook nem liquidação |
+| Banco Inter | Sem cliente/API ou autenticação identificados; aparece como rota planejada de custódia LOOP | Sem implementação | Sem implementação | Sem extrato ou webhook autenticado conectado |
+| Asaas | Adaptador de Sandbox consulta por GET cobrança, transferência e saldo; a prova Celcoin/Asaas não cria cobranças. Há também prova manual histórica de Sandbox separada | Sem split conectado | Sem transferência/Pix conectado | Há código Sandbox de webhook e conciliação por fontes declaradas; isso não certifica entrega, liquidação nem conexão atual. O verificador de produção Asaas é GET-only e não cria transações |
+
+O plano modular lista papéis e candidatos, mas declara autenticação/contrato não comprovados e todas as operações reais fechadas. Receber, liquidar, repartir e pagar são capacidades distintas; nenhuma combinação de plano, webhook recebido, fixture ou consulta de status libera fundos. Nenhuma chamada externa foi feita nesta revisão.
+
+### Evidência e pendências concretas
+
+- Passaram 72 testes direcionados de cadastro/canais e fornecedores, cotação e frete, outbox/idempotência, catálogo/carrinho, conciliação read-only, Asaas, Celcoin e travas modulares; zero falhas, zero skips. Os fixtures e bancos desses testes são isolados.
+- Não foi encontrada falha interna reproduzível nesse escopo que justificasse mudar lógica, dados ou rotas. Por isso, esta revisão corrige a documentação de estado e mantém as travas existentes, sem adicionar conectores artificiais.
+- Para avançar com fornecedor: identificação do parceiro escolhido, regiões cobertas, contrato/documentação de API, credencial de sandbox, catálogo/SKUs autorizados e endpoints de cotação/estoque/pedido/status/rastreio.
+- Para avançar cada PSP/banco: credenciais de sandbox autorizadas por titular, documentação/escopo de API e webhooks, contas de teste, referências fictícias e comprovantes de homologação por etapa (recebimento, split e pagamento), além de autorização para consultar esses ambientes. Mercado Pago e Inter ainda precisam da implementação do adaptador após definição formal do fluxo.
+- Não foram consultados segredos locais, bancos ativos nem serviços externos; operações reais, checkout, cobranças, split, transferências e saques continuam desabilitados.
+
 [Voltar ao índice geral](README.md).
