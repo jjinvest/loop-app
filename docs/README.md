@@ -8,6 +8,7 @@ Entrada única para continuidade. A branch desenvolvimento é a única base de t
 - [Essência única](LEIA_PRIMEIRO_ESSENCIA_UNICA_LOOP_AKITEMM_21NOV2026.md)
 - [Comando mestre](COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md)
 - [CHANGELOG](../CHANGELOG.md)
+- [Guia de adaptadores universais de fornecedores AKITEMM](GUIA_ADAPTADORES_FORNECEDORES_AKITEMM.md)
 - [Inventário de branches](INVENTARIO_CONSOLIDACAO_BRANCHES_20261201.md)
 - [Conferência das 26 reservadas e preparação da promoção](limpeza-branches/REVISAO_RESERVADAS_20261203.md)
 

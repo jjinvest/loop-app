@@ -933,6 +933,88 @@
    void acionarBancadaCentral(acao,{posicaoId});
   });
  $('atualizarLoopAdmin').addEventListener('click',()=>void atualizarMotorAdministrativo());
+ async function pedirFornecedorUniversal(caminho,{method='GET',body}={}){
+  const resp=await fetch('/api/admin/catalogo-midia/fornecedores/universais'+caminho,{
+   method,credentials:'same-origin',cache:'no-store',
+   headers:{...(body?{'Content-Type':'application/json',
+    'X-Loop-Admin-Csrf':csrf}:{})},
+   ...(body?{body:JSON.stringify(body)}:{})
+  });
+  const d=await resp.json().catch(()=>({}));
+  if(!resp.ok)throw Error(d.erro||('HTTP_'+resp.status));
+  return d;
+ }
+ async function atualizarFornecedoresUniversais(){
+  const area=$('listaFornecedoresUniversais');
+  if(!area)return;
+  area.textContent='Consultando fornecedores e integrações...';
+  try{
+   const d=await pedirFornecedorUniversal('');
+   area.replaceChildren();
+   const itens=[
+    ...d.fornecedoresManuais.map(x=>({nome:x.nome,estado:'Cadastro manual/CSV',
+     detalhe:x.produtos+' produto(s) · API desconectada'})),
+    ...d.integracoes.map(x=>({nome:x.nome,estado:x.estado,
+     detalhe:'Sandbox · catálogo '+(x.apiHomologada?'homologado':'não homologado')+
+      ' · checkout real '+(x.checkoutReal?'liberado':'bloqueado')+
+      ' · credencial '+(x.credencialConfigurada?'referenciada':'ausente')+
+      ' · pedidos pendentes '+x.pedidosPendentes+
+      ' · falhas 24h '+x.falhasUltimas24h+
+      ' · última sincronização '+(x.ultimaSincronizacao?
+       new Date(x.ultimaSincronizacao.ocorridoEm).toLocaleString('pt-BR'):
+       'não realizada'),
+     id:x.fornecedorId}))
+   ];
+   if(!itens.length){area.textContent='Nenhum fornecedor conectado por API. Cadastros manuais e CSV permanecem independentes.';return;}
+   for(const item of itens){
+    const bloco=document.createElement('div');bloco.className='produto-admin-item';
+    const info=document.createElement('div');
+    const titulo=document.createElement('strong');titulo.textContent=item.nome;
+    const detalhe=document.createElement('small');detalhe.textContent=item.estado+' · '+item.detalhe;
+    info.append(titulo,detalhe);bloco.append(info);
+    if(item.id){
+     for(const [acao,rotulo] of [['conexao','Validar Sandbox'],['catalogo','Sincronizar catálogo']]){
+      const b=document.createElement('button');b.type='button';b.textContent=rotulo;
+      b.dataset.fornecedorId=item.id;b.dataset.fornecedorAcao=acao;bloco.append(b);
+     }
+    }
+    area.append(bloco);
+   }
+  }catch(e){area.textContent='Situação indisponível: '+e.message;}
+ }
+ $('formFornecedorUniversal')?.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const estado=$('estadoFornecedoresUniversais');
+  if(!csrf){estado.textContent='Sessão administrativa não validada.';return;}
+  estado.textContent='Salvando referência Sandbox...';
+  try{
+   const d=await pedirFornecedorUniversal('',{method:'POST',body:{
+    fornecedorId:$('fornecedorUniversalId').value.trim(),
+    nome:$('fornecedorUniversalNome').value.trim(),
+    adaptadorId:$('fornecedorAdaptadorId').value.trim(),
+    referenciaCredencial:$('fornecedorCredencialRef').value.trim(),
+    automatico:$('fornecedorSyncAutomatico').checked
+   }});
+   estado.textContent='Configuração '+d.fornecedorId+' salva. O valor secreto não foi enviado nem gravado.';
+   e.currentTarget.reset();await atualizarFornecedoresUniversais();
+  }catch(err){estado.textContent='Configuração não salva: '+err.message;}
+ });
+ $('listaFornecedoresUniversais')?.addEventListener('click',async e=>{
+  const botao=e.target.closest('button[data-fornecedor-acao]');
+  if(!botao)return;
+  const area=$('estadoFornecedoresUniversais');
+  botao.disabled=true;area.textContent='Executando operação Sandbox...';
+  try{
+   const id=encodeURIComponent(botao.dataset.fornecedorId);
+   const d=await pedirFornecedorUniversal('/'+id+'/'+botao.dataset.fornecedorAcao,
+    {method:'POST',body:{}});
+   area.textContent=botao.dataset.fornecedorAcao==='conexao'?
+    'Conexão comprovada no Sandbox; nenhum fornecedor real homologado.':
+    'Catálogo Sandbox sincronizado ('+d.produtos+' item(ns)); permanece em rascunho e não vendável.';
+   await atualizarFornecedoresUniversais();
+  }catch(err){area.textContent='Operação não executada: '+err.message;}
+  finally{botao.disabled=false;}
+ });
  (async()=>{
   try{
    const dados=await pedir('/sessao');

@@ -382,6 +382,15 @@ test('classificação ausente na composição é ligada ao catálogo, escolhida 
  const headers={Cookie:cookie,Origin:ORIGEM,'Content-Type':'application/json',
   'X-Loop-Admin-Csrf':sessao.csrfToken};
  const post=(path,body)=>fetch(base+api+path,{method:'POST',headers,body:JSON.stringify(body)});
+ const paginaAdmin=await fetch(base+'/administrador',{headers:{Cookie:cookie}});
+ assert.match(await paginaAdmin.text(),/Fornecedores · integrações universais/);
+ assert.equal((await fetch(base+'/api/admin/catalogo-midia/fornecedores/universais')).status,401);
+ const fornecedores=await fetch(base+'/api/admin/catalogo-midia/fornecedores/universais',{headers:{Cookie:cookie}});
+ assert.equal(fornecedores.status,200);
+ assert.equal((await fornecedores.json()).checkoutReal,false);
+ const configFornecedor=await fetch(base+'/api/admin/catalogo-midia/fornecedores/universais',{method:'POST',headers,body:JSON.stringify({fornecedorId:'nao-conectado',nome:'Adaptador ausente',adaptadorId:'adaptador-ausente',referenciaCredencial:'AKITEMM_FORNECEDOR_SANDBOX_A',automatico:false})});
+ assert.equal(configFornecedor.status,409);
+ assert.equal((await configFornecedor.json()).erro,'FORNECEDOR_ADAPTADOR_NAO_CADASTRADO');
  assert.equal((await post('/produtos-cadastrar',{produtoId:'produto-1',
   titulo:'Produto de classificação manual',descricao:'Cadastro de conferência'})).status,201);
  const inexistente=x.banco.prepare('SELECT COUNT(*) AS n FROM loop_real_regras_cor').get().n;

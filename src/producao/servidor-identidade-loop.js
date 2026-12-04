@@ -104,7 +104,16 @@ function criarAppIdentidadeLoop({contas,origemHttps,
    auditoria:adminComercial?.auditoria||null}):null;
  const anunciosManuais=catalogoVitrine?
   new AnunciosManuaisAkitemmSQLite({banco:contas.banco,
-   auditoria:adminComercial?.auditoria||null}):null;
+   auditoria:adminComercial?.auditoria||null,
+   registroFornecedores:adminComercial?.registroFornecedores,
+   resolverCredencial:adminComercial?.resolverCredencialFornecedores,
+   nodeEnv:adminComercial?.nodeEnv}):null;
+ if(process.env.AKITEMM_FORNECEDORES_SANDBOX_AGENDADOR==='true'){
+  if(process.env.NODE_ENV==='production'||!anunciosManuais)
+   throw Error('AGENDADOR_FORNECEDOR_SANDBOX_NAO_PERMITIDO');
+  const intervalo=Number(process.env.AKITEMM_FORNECEDORES_INTERVALO_MS||900000);
+  anunciosManuais.fornecedores.iniciarAgendador({intervaloMs:intervalo});
+ }
  const entregaLocal=catalogoVitrine?
   new EntregaLocalAkitemmSQLite({banco:contas.banco,
    auditoria:adminComercial?.auditoria||null}):null;

@@ -9,6 +9,14 @@ Registro central de alterações. Histórico anterior preservado no [índice vig
 - Nicks passam a comparar caixa de letras, a troca exige sessão, CSRF, senha atual e confirmação de CPF, e aliases mantêm links anteriores. A migração NOCASE preserva dados e FKs; o backup cifrado valida e cobre aliases.
 - Testes direcionados de identidade, API, motor, caixa e renderer aprovados conforme [relatório desta revisão](docs/AJUSTES_FINAIS_DISTRIBUICAO_ESPELHAMENTO_03DEZ2026.md). Validação visual em navegador, superfície de visitante e restauração no Termux permanecem pendentes; nenhuma promoção ou publicação executada.
 
+## [Em desenvolvimento] — 2026-12-04 — Estrutura universal de fornecedores AKITEMM
+
+- Acrescentado contrato versionado v2 de adaptador, mantendo v1; suporte explícito a conexão Sandbox, catálogo validado, disponibilidade, cobertura, frete, status, rastreamento, envio idempotente, cancelamento e devolução.
+- Adicionado registro SQLite multi-fornecedor: credenciais apenas por referência externa, tentativas sem payload, eventos hash de sincronização, catálogo em revisão sem publicação e operações com bloqueio de reenvio após timeout indeterminado.
+- Conectadas rotas da Central com autenticação e CSRF e painel compatível com a identidade existente. Produção bloqueia sincronização e despacho Sandbox; checkout e dinheiro real continuam bloqueados.
+- Documentação: Guia de adaptadores e Integrações externas.
+- Testes direcionados: 39 aprovados antes do CI. A primeira execução Linux aprovou 1.828/1.830 e revelou que as cinco tabelas novas não estavam cobertas pelo validador do backup integral da identidade. A allowlist e a validação estrutural/hash foram ampliadas para incluir o grupo universal completo; execução Linux final pendente. Os dois workflows Chromium aprovaram desktop/celular. Trava REAL local aprovada com 946 entradas, verificador e âncoras externas preservados.
+
 ## [Em desenvolvimento] — 2026-12-01
 
 ### Organização
@@ -131,3 +139,16 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Workflow Chromium em desenvolvimento mede os encaixes e títulos e registra capturas de Operador, Cliente e Visitante em 1365×900 e 390×844, usando somente fixtures fictícias.
 - A primeira renderização Chromium mediu 75,3% porque a porcentagem CSS excluía a borda externa. Ajustado o tamanho para 81% da área interna, que produz aproximadamente 78% do diâmetro externo; a suíte do motor/desenho foi retestada sem alteração de paleta ou lógica.
 - No celular, o Chromium também mostrou o aro mais espesso do centro em 75,1%. Ajustada somente a escala interna do centro; as seis vagas e a paleta não mudaram. A prova mede individualmente as sete esferas em todos os perfis e dispositivos.
+## 2026-12-03 — Integrações externas AKITEMM e LOOP
+
+- Conferidos o cadastro manual/CSV de fornecedores, persistência e trilha de auditoria, cotação de estoque/frete, cotação multi-distribuidor e outbox de pedidos. A preparação de expedição mantém idempotência, cifra do endereço e revisão manual em estado indeterminado, mas não está conectada a rotas externas.
+- Registrada a situação individual de Mercado Pago, Celcoin, Banco Inter e Asaas, separando recebimentos, split, pagamentos, webhooks e conciliação, em [Integrações Externas](docs/conhecimento-loop-30/12_INTEGRACOES_EXTERNAS.md).
+- Não foi reproduzida falha interna nesta revisão; não houve mudança funcional, acesso a credenciais/serviços, alteração de dados ou operação financeira. Checkout e operações reais seguem bloqueados.
+- Testes direcionados: 72 aprovados, 0 falhas, 0 ignorados, com fixtures e bancos isolados. CI completo e sincronização de `desenvolvimento` pendentes. Credenciais e homologação sandbox externas permanecem pendentes para cada parceiro/provedor.
+## 2026-12-04 — Prova externa read-only Asaas em desenvolvimento
+
+- Ampliado o guard do workflow `asaas-sandbox-verificar-pix-03nov2026.yml` para aceitar `workflow_dispatch` em `desenvolvimento`, sem alterar endpoint, referência fixa nem métodos GET. Nenhum POST ou movimento foi incluído.
+- Atualizado somente o hash Git-blob do workflow no manifesto candidato; verificador da trava e âncoras externas preservados. `node scripts/trava-base-real.js` aprovou 943 arquivos.
+- Detalhada a matriz de implementação versus dependências externas de fornecedores, Mercado Pago, Celcoin, Inter e Asaas em [Integrações Externas](docs/conhecimento-loop-30/12_INTEGRACOES_EXTERNAS.md).
+- CI Linux do commit `2ad4c032bf317ca2f6f7c154b26bf60c1d4fbd1e`: `Validacao desenvolvimento` passou; validação Chromium da Central passou; Chromium da Distribuição ainda em execução na consulta.
+- Prova autenticada read-only Asaas Sandbox aprovada no GitHub Actions [`47243062745`](https://github.com/jjinvest/loop-app/actions/runs/47243062745): GET HTTP 200, referência/valor/titularidade do cliente de teste conferidos, estado `RECEIVED`, zero escrita; não comprova liquidação bancária. No HEAD `73a3fde4`, passaram CI Linux [`47243134522`](https://github.com/jjinvest/loop-app/actions/runs/47243134522) (`npm ci` + `npm test`), Chromium Central [`47243134500`](https://github.com/jjinvest/loop-app/actions/runs/47243134500) e Distribuição [`47243134599`](https://github.com/jjinvest/loop-app/actions/runs/47243134599).
