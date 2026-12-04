@@ -1,5 +1,11 @@
 # CHANGELOG — LOOP 3.0 / AKITEMM
 
+## [Em desenvolvimento] — 2026-12-04 — Leitura dos termos vigentes em Minhas Posições
+
+- O campo “Ler os termos vigentes”, dentro do painel CPF dos cartões existentes, agora consulta o documento versionado de participação da Missão 3 e apresenta suas 35 cláusulas aprovadas integralmente, sem reescrevê-las.
+- Mantidos os cartões, CPF, caixa de concordância, botão e estados de confirmação; esta alteração não habilita aceite nem altera ativação, permissões ou regras financeiras.
+- Teste direcionado `test/termos-minhas-posicoes-vigentes.test.js` verifica a resposta integral e os controles preservados.
+
 Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
 
 ## [Em desenvolvimento] — 2026-12-04 — Termos de adesão e regulamento LOOP 3.0

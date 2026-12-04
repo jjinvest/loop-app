@@ -3162,14 +3162,21 @@
     if(!doc.open||carregado||carregando)return;
     carregando=true;
     conteudo.textContent='Consultando o documento vigente...';
-    void requisitar('/documentos-leitura').then(d=>{
-     const termos=d?.termos;
-     if(d.financeiroReal!==false||!termos||
-        typeof termos.texto!=='string'||termos.texto.length<100||
-        typeof termos.versao!=='string'||!termos.versao||
+    void fetch('/api/loop/termos-participacao',{
+     credentials:'same-origin',cache:'no-store'
+    }).then(async r=>{
+     const dados=await r.json().catch(()=>({}));
+     if(!r.ok)throw Error(dados.erro||'TERMOS_INDISPONIVEIS');
+     return dados;
+    }).then(termos=>{
+     const clausulas=typeof termos?.texto==='string'?
+      termos.texto.match(/^\d{1,2}\. /gm)||[]:[];
+     if(termos?.financeiroReal!==false||
+        typeof termos.texto!=='string'||termos.texto.length<2000||
+        clausulas.length!==35||typeof termos.versao!=='string'||!termos.versao||
         !/^[a-f0-9]{64}$/.test(termos.hash||''))
       throw Error('TERMOS_INDISPONIVEIS');
-     conteudo.textContent=(/^LOOP-TERMOS-CADASTRO-/.test(termos.versao)?'LOOP-TERMOS-CADASTRO':'Versão: '+termos.versao)+'\n'+termos.texto;
+     conteudo.textContent=(termos.rotuloVersao||'Versão: '+termos.versao)+'\n'+termos.texto;
      carregado=true;
     }).catch(()=>{
      conteudo.textContent='Termos indisponíveis nesta consulta. Tente novamente.';
