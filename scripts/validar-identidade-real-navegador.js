@@ -12,6 +12,7 @@ const {once}=require('node:events');
 const {randomBytes}=require('node:crypto');
 const {DatabaseSync}=require('node:sqlite');
 const {chromium}=require('playwright');
+const {documentoParticipacao}=require('../src/producao/regulamento-participacao-loop-v1');
 const {gerarPngTeste}=require('./fixtures/gerar-png-teste');
 const {MotorLoopIntegradoSQLite}=require('../src/producao/motor-loop-integrado-sqlite');
 const {SessaoAdminComercialSQLite,COOKIE_ADMIN}=
@@ -1421,10 +1422,15 @@ async function main(){
    assert.equal(await vazio.locator('input[type=checkbox]').isDisabled(),true);
    assert.equal(await vazio.getByRole('button',{name:'Confirmar CPF e termos'}).isDisabled(),true);
    await vazio.locator('.loop03-documento-posicao > summary').click();
-   await vazio.locator('.loop03-documento-posicao p').filter({hasText:/Versão:/})
+   const campoTermos=vazio.locator('.loop03-documento-posicao p');
+   await campoTermos.filter({hasText:/Versão 1\.0 — Minuta para revisão/})
     .waitFor({state:'visible'});
-   assert.ok((await vazio.locator('.loop03-documento-posicao p').innerText()).length>100,
-    'texto integral dos termos vigentes sem documento inventado');
+   const documento=await campoTermos.evaluate(el=>el.textContent);
+   const termosAprovados=documentoParticipacao();
+   assert.equal(documento,termosAprovados.rotuloVersao+'\n'+termosAprovados.texto,
+    'o campo exibe sem alterações o documento aprovado integral');
+   assert.equal((documento.match(/^\d{1,2}\. /gm)||[]).length,35,
+    'o campo contém as 35 cláusulas');
    await vazio.locator('.loop03-controles-cpf-termos > summary').click();
    assert.equal(await page.locator('#posicoesPainel .loop03-controles-cpf-termos[open]').count(),0);
 
