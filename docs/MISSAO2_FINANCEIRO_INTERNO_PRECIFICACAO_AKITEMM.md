@@ -14,7 +14,21 @@ A carteira usa `loop_real_indicacoes_validas_financeiro` e o livro financeiro im
 
 A arquitetura registrada separa operação comercial AKITEMM dos três cofres internos do LOOP: esquerda/investimento, centro/participação de clientes e direita/suporte/reserva. A referência histórica de cinco eventos detalha destinações existentes; a nota de bônus especifica cobertura de bônus somente pela reserva, sem antecipação pelo caixa central. Os documentos mais antigos têm parâmetros e valores históricos que não devem ser usados isoladamente como regra atual.
 
-O pedido recebido menciona alterar o destino de “três depósitos”, mas não especifica quais depósitos, valores, eventos de origem nem destinos propostos. Sem essa informação e sem validação contábil e jurídica, **nenhuma regra, código, livro, saldo ou histórico foi alterado**. A proposta, quando detalhada, impactará no mínimo: mapeamento de evento→cofre, entradas e saídas dos cofres de investimento/reserva, cobertura das obrigações de bônus, conciliação de origem/destino e relatórios/exportações contábeis. Qualquer tratamento deverá preservar os lançamentos originais e registrar ajustes como novos eventos conciliados, sem reclassificar nem apagar o histórico.
+### Proposta documentada — evento 6
+
+O proprietário propôs redirecionar somente o **sexto evento** do ciclo normal do cofre de investimento para o cofre de reserva. O mapeamento vigente continua 1/3/5 → `LOOP_CENTRO`, 2/6 → `LOOP_ESQUERDA`, 4 → `LOOP_DIREITA`. A proposta para ciclos futuros, condicionada a validação contábil e jurídica, seria:
+
+| Evento | Origem operacional | Destino vigente | Destino proposto | Valor de referência do ensaio |
+|---|---|---|---|---:|
+| 2 | `vendaId` do segundo evento válido do ciclo | `LOOP_ESQUERDA` — investimento | `LOOP_ESQUERDA` — investimento | R$ 250,00 |
+| 4 | `vendaId` do quarto evento válido do ciclo | `LOOP_DIREITA` — reserva/suporte | `LOOP_DIREITA` — reserva/suporte | R$ 250,00 |
+| 6 | `vendaId` do sexto evento válido do ciclo | `LOOP_ESQUERDA` — investimento | `LOOP_DIREITA` — reserva | R$ 250,00 |
+
+No modelo matemático de um ciclo normal completo, isso mudaria a referência de investimento de R$ 500,00 para R$ 250,00, e a de reserva de R$ 250,00 para R$ 500,00; os três eventos do centro permaneceriam iguais. Esses valores vêm do cenário/teste de referência, não são extratos, depósitos, saldos ou prova de caixa real. Não foi possível consultar os lançamentos atuais do banco de produção em modo somente leitura nesta sessão; não afirmo IDs ou valores bancários reais.
+
+A regra especial **DOURADA_INTEGRAL_V2** permanece fora da proposta: quando a posição central pertence à empresa, os seis eventos continuam destinados a `LOOP_DOURADAS`. Ciclos concluídos, lançamentos, snapshots e históricos existentes não seriam reclassificados; eventual mudança poderia valer apenas para novos ciclos após decisão formal e implementação aprovada.
+
+Antes de qualquer alteração operacional, contabilidade e jurídico precisam avaliar origem e titularidade dos fundos, liquidez e segregação da reserva, obrigações de bônus e demais compromissos, tratamento fiscal/contratual, conciliação e data de vigência. Até lá, **nenhuma regra, código, livro, saldo ou histórico foi alterado**.
 
 Referências: `ARQUITETURA_FINANCEIRA_CAIXAS_E_SPLIT.md`, `DIRETRIZES_ESCRITORIOS_E_CAIXAS.md` e `BONUS_CONFIRMACAO_RESERVA_26NOV2026.md`.
 

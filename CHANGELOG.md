@@ -12,11 +12,11 @@ Registro central de alterações. Histórico anterior preservado no [índice vig
 ## [Em desenvolvimento] — 2026-12-04 — Financeiro interno e precificação AKITEMM
 
 - Revisado o percurso técnico de indicação: obrigação projetada, crédito reconhecido no livro imutável e disponibilidade permanecem estados distintos. Saques continuam bloqueados; cobertura bancária real não foi comprovada e depende de conciliação contábil/jurídica.
-- Registrado que a proposta de redirecionamento de três depósitos veio sem origem/destinos/valores; nenhum lançamento ou regra foi alterado. Mapeados os componentes que exigirão validação antes de qualquer proposta implementável.
+- Documentada, sem execução, a proposta de redirecionar o evento 6 de `LOOP_ESQUERDA` para `LOOP_DIREITA` em ciclos futuros, com valores de referência do ensaio e efeito matemático nos totais. Regra dourada V2, ciclos anteriores, saldos e históricos ficam preservados; execução condicionada à validação contábil e jurídica.
 - Adicionados campos opcionais por oferta para impostos e taxas estimados e orçamento promocional, com revisão concorrente, auditoria e histórico imutável. Margem só é calculada com todos os componentes conhecidos; nenhum valor desconhecido vira zero ou valor apurado. Exportação inclui as estimativas e sua completude.
 - Formulário administrativo conectado por rota protegida com sessão, origem e CSRF. Campos opcionais não modificam a publicação; custo fornecedor já era opcional. Catálogo público não recebe custo nem estimativas.
 - Backup valida e inclui o grupo de tabelas de estimativas quando presente, sem rejeitar backups históricos sem essas tabelas.
-- Testes direcionados de economia e Central/API: 9 aprovados. Validação/restauração final do backup no Termux limitada por `EACCES` em hard link; requer CI Linux. Sem banco ativo, dinheiro real, promoção ou publicação.
+- Testes direcionados de economia e Central/API: 9 aprovados. CI Linux do commit `62836c0d` aprovou `npm test`; Chromium aprovou Distribuição e Central em desktop/celular. A restauração do backup passou no CI Linux (no Termux, o hard link local retornou `EACCES`). Sem banco ativo, dinheiro real, promoção ou publicação.
 - Relatório técnico: [Missão 2 — financeiro interno e precificação](docs/MISSAO2_FINANCEIRO_INTERNO_PRECIFICACAO_AKITEMM.md).
 
 ## [Em desenvolvimento] — 2026-12-04 — Estrutura universal de fornecedores AKITEMM

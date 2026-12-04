@@ -7458,7 +7458,13 @@
   "candidatoDesenvolvimento": {
     "branch": "desenvolvimento",
     "baseGit": "4bb2d3e33a23a7e345384d01178f68bb896db28e",
-    "estado": "AGUARDANDO_CI_E_APROVACAO",
+    "commitValidado": "62836c0d70deee96b8d2b1d8f26ad5b3b0964164",
+    "ciLinuxRun": "47270236368",
+    "ciChromiumRuns": [
+      "47270236275",
+      "47270236261"
+    ],
+    "estado": "CI_APROVADO_AGUARDANDO_APROVACAO",
     "publicado": false
   }
 }
