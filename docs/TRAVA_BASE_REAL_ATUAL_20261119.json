@@ -7674,12 +7674,12 @@
   ],
   "candidatoDesenvolvimento": {
     "branch": "desenvolvimento",
-    "baseGit": "4bb2d3e33a23a7e345384d01178f68bb896db28e",
-    "commitValidado": "62836c0d70deee96b8d2b1d8f26ad5b3b0964164",
-    "ciLinuxRun": "47270236368",
+    "baseGit": "638b41fc1b572b614e57b2cfd31ca6509b9d7153",
+    "commitValidado": "abbf1682959036e34533c4ef4333469335aebb46",
+    "ciLinuxRun": "47323383830",
     "ciChromiumRuns": [
-      "47270236275",
-      "47270236261"
+      "47323383666",
+      "47323383879"
     ],
     "estado": "CI_APROVADO_AGUARDANDO_APROVACAO",
     "publicado": false
@@ -7687,10 +7687,15 @@
   "revisaoPendente": {
     "branch": "desenvolvimento",
     "baseGit": "638b41fc1b572b614e57b2cfd31ca6509b9d7153",
-    "estado": "AGUARDANDO_CI_LINUX_E_REVISAO",
+    "estado": "CI_APROVADO_AGUARDANDO_APROVACAO",
     "publicacaoAutorizada": false,
     "verificadorAlterado": false,
     "ancoraExternaAlterada": false,
-    "pathsAtualizados": 31
+    "pathsAtualizados": 31,
+    "ciLinuxRun": "47323383830",
+    "ciChromiumRuns": [
+      "47323383666",
+      "47323383879"
+    ]
   }
 }
