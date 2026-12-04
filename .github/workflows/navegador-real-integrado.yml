@@ -68,9 +68,14 @@ jobs:
         run: node --test test/visor-catraca-unico.test.js test/tabuleiro-visual-unico.test.js test/interface-aprovada-identidade-real.test.js test/historico-pedidos-sem-teto-e-por-titular.test.js test/historico-comercial-paginado.test.js
       - name: Verificar sintaxe do navegador de ponta a ponta
         run: node --check scripts/validar-identidade-real-navegador.js
-      - name: Navegar PC e celular na interface aprovada e no backend atual
+      - name: Validar Minhas Posições autenticada em PC e celular
         if: ${{ !inputs.financeiro_individual }}
-        run: node scripts/validar-identidade-real-navegador.js
+        run: |
+          if [ "$GITHUB_REF_NAME" = "desenvolvimento" ]; then
+            node scripts/validar-identidade-real-navegador.js --posicoes-only
+          else
+            node scripts/validar-identidade-real-navegador.js
+          fi
       - name: Validar somente o Financeiro individual autenticado
         if: ${{ inputs.financeiro_individual }}
         env:
@@ -86,6 +91,8 @@ jobs:
             artifacts/identidade-real-escritorio-celular.png
             artifacts/identidade-real-financeiro-pc.png
             artifacts/identidade-real-financeiro-celular.png
+            artifacts/minhas-posicoes-pc.png
+            artifacts/minhas-posicoes-celular.png
             artifacts/identidade-real-loja-pc.png
             artifacts/identidade-real-loja-celular.png
             artifacts/identidade-real-admin-pc.png

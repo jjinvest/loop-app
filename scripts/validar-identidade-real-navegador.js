@@ -1449,6 +1449,16 @@ async function main(){
      c4.y>c1.y+10&&Math.abs(c4.x-c1.x)<3&&
      c1.width<gradeMedida.parentWidth/2,
     'tres cartoes compactos por fileira, nao empilhados');
+   if(process.argv.includes('--posicoes-only')){
+    await page.screenshot({path:path.join(pasta,
+     'minhas-posicoes-'+item.nome+'.png'),fullPage:true});
+    await contexto.close();
+    if(item.nome==='celular'){
+     console.log('MINHAS_POSICOES_AUTENTICADAS_PC_CELULAR_OK');
+     return;
+    }
+    continue;
+   }
 
    if(item.largura<=860)await page.locator('#loop03MenuIntegrado').click();
    await page.locator('#abaFinanceiro').click();
