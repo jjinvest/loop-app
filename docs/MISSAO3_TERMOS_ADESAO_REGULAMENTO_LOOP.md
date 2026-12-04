@@ -75,3 +75,9 @@ Sem alterar o texto, sua hash SHA-256, o modal ou o CSS aprovados, esta revisão
 ### Impedimentos externos para ativação
 
 Continuam pendentes, fora do código e não atestados por este ensaio: evidência real de origem/cobertura e reconciliação bancária/PSP; publicação e validação comercial dos critérios; parecer jurídico; política de privacidade e prazo/base de conservação aprovados. Mesmo com a API de ensaio integrada, ela não grava no ambiente produtivo e não substitui essas provas.
+
+### CI da integração autenticada
+
+- CI Linux do commit `a0251be3f8d47a1f0fcb4de6608707eecf6d6a6e`: **1.845/1.845 testes aprovados, 0 falhas**, workflow [47372001716](https://github.com/jjinvest/loop-app/actions/runs/47372001716).
+- Chromium da minuta aprovou computador e celular no workflow [47372001843](https://github.com/jjinvest/loop-app/actions/runs/47372001843); Central [47372001954](https://github.com/jjinvest/loop-app/actions/runs/47372001954) e Distribuição [47372001711](https://github.com/jjinvest/loop-app/actions/runs/47372001711) também concluíram com sucesso. Os componentes visuais não foram alterados nesta integração.
+- Testes locais direcionados: 12 aprovados. Trava de integridade candidata: `TRAVA_REAL_BASE_INTEGRA=956`. Revisão enviada somente a `desenvolvimento`; sem integração com `main` ou publicação.
