@@ -51,7 +51,7 @@ fs.mkdirSync(destino,{recursive:true});
    const rotulo=await page.locator('dialog.loop03-regulamento-participacao .loop03-regulamento-versao').textContent();
    if(rotulo!==doc.rotuloVersao)throw Error('VERSAO_AUSENTE_'+cenario.nome+': '+JSON.stringify(rotulo));
    if(await page.getByRole('checkbox').isChecked())throw Error('ACEITE_INICIA_MARCADO_'+cenario.nome);
-   if(!(await page.getByRole('button',{name:'CONFIRMAR PARTICIPAÇÃO'}).isDisabled()))throw Error('ACEITE_LIBERADO_DURANTE_REVISAO_'+cenario.nome);
+   if(!(await page.getByRole('button',{name:'CONFIRMAR PARTICIPAÇÃO',exact:true}).isDisabled()))throw Error('ACEITE_LIBERADO_DURANTE_REVISAO_'+cenario.nome);
    const geometria=await page.evaluate(()=>({
     viewport:innerWidth,scroll:document.documentElement.scrollWidth,
     dialog:document.querySelector('dialog').getBoundingClientRect().toJSON(),
