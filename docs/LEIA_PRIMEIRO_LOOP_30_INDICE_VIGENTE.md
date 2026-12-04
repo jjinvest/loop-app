@@ -480,3 +480,7 @@ Atualizado em 22/10/2026. **Esta é a porta de entrada para retomar o projeto ra
 ## 2026-12-04 — Minuta dos termos LOOP 3.0 preparada para revisão
 - A versão 1.0 com as 35 cláusulas do proprietário está isolada dos termos vigentes, ligada à apresentação por posição e disponível somente para leitura nesta etapa. O aceite autenticado permanece desabilitado até revisão jurídica e funcional.
 - CI Linux do commit `6d473d5c8c333f20416bb63f7bf6365efc74a7ec` aprovou 1.839/1.839 testes; Chromium da minuta passou em desktop e celular com capturas no [artefato 15848642968](https://github.com/jjinvest/loop-app/actions/runs/47350612290/artifacts/15848642968). Central e Distribuição Chromium também passaram. Detalhes técnicos e divergências: [relatório da Missão 3](./MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md).
+
+## 2026-12-04 — Controles de governança da minuta LOOP
+- Versões/hash imutáveis para critérios comerciais e política de privacidade; registro auditável das evidências de origem e obrigações referencia lançamentos BONUS existentes sem alterar o livro ou saldo; aceites vinculam termos, critérios e privacidade, com CPF somente em HMAC.
+- Implementação e testes em isolamento, ainda sem rotas produtivas. Sem extratos/PSP conciliados, lista comercial real publicada, parecer jurídico ou política de retenção aprovada, a prontidão permanece fechada e o aceite não está disponível. [Relatório e impedimentos](./MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md).

@@ -22,14 +22,17 @@ class AceiteRegulamentoParticipacaoSQLite{
   'loop_real_documentos_participacao_ensaio',
   'loop_real_aceites_participacao_ensaio'
  ]);
- constructor({banco,motor,chaveCpf,agora=()=>Date.now(),aceiteEnsaioAtivo=false}={}){
+ constructor({banco,motor,chaveCpf,agora=()=>Date.now(),aceiteEnsaioAtivo=false,governanca=null,criteriosComerciaisVersao=null,politicaPrivacidadeVersao=null}={}){
   if(process.env.NODE_ENV!=='test')falha('PARTICIPACAO_ENSAIO_SOMENTE_TESTE');
   if(!banco||typeof banco.prepare!=='function'||typeof banco.exec!=='function'||
      !motor||motor.banco!==banco||typeof motor.consultar!=='function'||
      !Buffer.isBuffer(chaveCpf)||chaveCpf.length!==32||typeof agora!=='function'||
-     typeof aceiteEnsaioAtivo!=='boolean')falha('PARTICIPACAO_CUSTODIA_INVALIDA');
+     typeof aceiteEnsaioAtivo!=='boolean'||(governanca!==null&&(governanca.db!==banco||typeof governanca.prontidao!=='function'))||
+     (aceiteEnsaioAtivo&&(!governanca||typeof criteriosComerciaisVersao!=='string'||typeof politicaPrivacidadeVersao!=='string')))falha('PARTICIPACAO_CUSTODIA_INVALIDA');
   this.db=banco;this.motor=motor;this.chave=Buffer.from(chaveCpf);
-  this.agora=agora;this.aceiteEnsaioAtivo=aceiteEnsaioAtivo;
+  this.agora=agora;this.aceiteEnsaioSolicitado=aceiteEnsaioAtivo;
+  this.governanca=governanca;this.criteriosComerciaisVersao=criteriosComerciaisVersao;
+  this.politicaPrivacidadeVersao=politicaPrivacidadeVersao;
   banco.exec([
    'PRAGMA foreign_keys=ON;',
    'CREATE TABLE IF NOT EXISTS loop_real_documentos_participacao_ensaio(',
@@ -47,8 +50,12 @@ class AceiteRegulamentoParticipacaoSQLite{
    'cpf_hmac TEXT NOT NULL CHECK(length(cpf_hmac)=64),versao TEXT NOT NULL,hash TEXT NOT NULL,',
    'aceite_explicito INTEGER NOT NULL CHECK(aceite_explicito=1),',
    'confirmado_em INTEGER NOT NULL CHECK(confirmado_em>0),',
+   'criterios_versao TEXT NOT NULL,criterios_hash TEXT NOT NULL CHECK(length(criterios_hash)=64),',
+   'privacidade_versao TEXT NOT NULL,privacidade_hash TEXT NOT NULL CHECK(length(privacidade_hash)=64),',
    'FOREIGN KEY(versao,hash) REFERENCES loop_real_documentos_participacao_ensaio(versao,hash) ON DELETE RESTRICT,',
-   'PRIMARY KEY(posicao_id,versao));',
+   'PRIMARY KEY(posicao_id,versao),',
+   'FOREIGN KEY(criterios_versao,criterios_hash) REFERENCES loop_real_reg_criterios_ensaio(versao,hash) ON DELETE RESTRICT,',
+   'FOREIGN KEY(privacidade_versao,privacidade_hash) REFERENCES loop_real_reg_privacidade_ensaio(versao,hash) ON DELETE RESTRICT);',
    'CREATE TRIGGER IF NOT EXISTS loop_participacao_aceite_sem_update',
    'BEFORE UPDATE ON loop_real_aceites_participacao_ensaio',
    "BEGIN SELECT RAISE(ABORT,'ACEITE_PARTICIPACAO_IMUTAVEL'); END;",
@@ -66,6 +73,18 @@ class AceiteRegulamentoParticipacaoSQLite{
   ].join(' ')).get(VERSAO,HASH);
   if(salvo?.texto!==TEXTO)falha('DOCUMENTO_PARTICIPACAO_HASH_DIVERGENTE');
  }
+ get aceiteEnsaioAtivo(){
+  if(!this.aceiteEnsaioSolicitado||!this.governanca)return false;
+  return this.governanca.prontidao({criteriosVersao:this.criteriosComerciaisVersao,
+   privacidadeVersao:this.politicaPrivacidadeVersao}).podeAceitar===true;
+ }
+ _requisitos(){
+  if(!this.aceiteEnsaioAtivo)falha('PARTICIPACAO_EM_REVISAO');
+  const p=this.governanca.prontidao({criteriosVersao:this.criteriosComerciaisVersao,
+   privacidadeVersao:this.politicaPrivacidadeVersao});
+  if(!p.podeAceitar||!p.criterios||!p.privacidade)falha('PARTICIPACAO_CONTROLES_EXTERNOS_PENDENTES');
+  return p;
+ }
  _agora(){const n=this.agora();if(!Number.isSafeInteger(n)||n<=0)falha('PARTICIPACAO_RELOGIO_INVALIDO');return n;}
  documento(versao=VERSAO){
   if(typeof versao!=='string'||versao.length>80)falha('VERSAO_PARTICIPACAO_INVALIDA');
@@ -79,7 +98,7 @@ class AceiteRegulamentoParticipacaoSQLite{
    aceiteHabilitado:atual&&this.aceiteEnsaioAtivo};
  }
  confirmar({titularId,posicaoId,cpf,versao,hash,aceiteExplicito=false}={}){
-  if(!this.aceiteEnsaioAtivo)falha('PARTICIPACAO_EM_REVISAO');
+  const prontidao=this._requisitos();
   if(!TITULAR.test(titularId||'')||!Number.isSafeInteger(posicaoId)||posicaoId<1||
      !cpfValido(cpf)||aceiteExplicito!==true||typeof versao!=='string'||
      typeof hash!=='string'||!/^[a-f0-9]{64}$/.test(hash))
@@ -104,24 +123,31 @@ class AceiteRegulamentoParticipacaoSQLite{
    ).get(titularId);
    if(!contato||!igualHex(contato.cpf_hmac,cpfHmac))falha('PARTICIPACAO_CPF_NAO_CONFERE');
    const anterior=this.db.prepare(
-    'SELECT titular_id,cpf_hmac,versao,hash FROM loop_real_aceites_participacao_ensaio WHERE posicao_id=? AND versao=?'
+    'SELECT titular_id,cpf_hmac,versao,hash,criterios_versao,criterios_hash,privacidade_versao,privacidade_hash FROM loop_real_aceites_participacao_ensaio WHERE posicao_id=? AND versao=?'
    ).get(posicaoId,versao);
    if(anterior){
     if(anterior.titular_id!==titularId||!igualHex(anterior.cpf_hmac,cpfHmac)||
-       anterior.versao!==versao||anterior.hash!==hash)
+       anterior.versao!==versao||anterior.hash!==hash||
+       anterior.criterios_versao!==prontidao.criterios.versao||anterior.criterios_hash!==prontidao.criterios.hash||
+       anterior.privacidade_versao!==prontidao.privacidade.versao||anterior.privacidade_hash!==prontidao.privacidade.hash)
      falha('PARTICIPACAO_ACEITE_REPLAY_DIVERGENTE');
     this.db.exec('COMMIT');
     return {repetido:true,titularId,posicaoId,versao,hash,
+     criterios:prontidao.criterios,privacidade:prontidao.privacidade,
      financeiroReal:false,estado:'ACEITE_ENSAIO'};
    }
    const confirmadoEm=this._agora();
    this.db.prepare([
     'INSERT INTO loop_real_aceites_participacao_ensaio',
-    '(posicao_id,titular_id,cpf_hmac,versao,hash,aceite_explicito,confirmado_em)',
-    'VALUES(?,?,?,?,?,1,?)'
-   ].join(' ')).run(posicaoId,titularId,cpfHmac,versao,hash,confirmadoEm);
+    '(posicao_id,titular_id,cpf_hmac,versao,hash,aceite_explicito,confirmado_em,',
+    'criterios_versao,criterios_hash,privacidade_versao,privacidade_hash)',
+    'VALUES(?,?,?,?,?,1,?,?,?,?,?)'
+   ].join(' ')).run(posicaoId,titularId,cpfHmac,versao,hash,confirmadoEm,
+    prontidao.criterios.versao,prontidao.criterios.hash,
+    prontidao.privacidade.versao,prontidao.privacidade.hash);
    this.db.exec('COMMIT');
    return {repetido:false,titularId,posicaoId,versao,hash,confirmadoEm,
+    criterios:prontidao.criterios,privacidade:prontidao.privacidade,
     financeiroReal:false,estado:'ACEITE_ENSAIO'};
   }catch(e){if(this.db.isTransaction)this.db.exec('ROLLBACK');throw e;}
  }
@@ -129,7 +155,8 @@ class AceiteRegulamentoParticipacaoSQLite{
   if(!TITULAR.test(titularId||'')||!Number.isSafeInteger(posicaoId)||posicaoId<1)
    falha('PARTICIPACAO_CONSULTA_INVALIDA');
   const a=this.db.prepare([
-   'SELECT titular_id,posicao_id,versao,hash,aceite_explicito,confirmado_em',
+   'SELECT titular_id,posicao_id,versao,hash,aceite_explicito,confirmado_em,',
+   'criterios_versao,criterios_hash,privacidade_versao,privacidade_hash',
    'FROM loop_real_aceites_participacao_ensaio WHERE titular_id=? AND posicao_id=?',
    'ORDER BY confirmado_em DESC LIMIT 1'
   ].join(' ')).get(titularId,posicaoId);
@@ -148,7 +175,9 @@ class AceiteRegulamentoParticipacaoSQLite{
    'JOIN loop_real_documentos_participacao_ensaio d ON d.versao=a.versao AND d.hash=a.hash'
   ].join(' ')).all();
   if(!documentos.some(d=>d.versao===VERSAO&&d.hash===HASH&&d.texto===TEXTO)||
-     aceites.some(a=>a.aceite_explicito!==1||a.confirmado_em<=0))
+     aceites.some(a=>a.aceite_explicito!==1||a.confirmado_em<=0||
+      typeof a.criterios_versao!=='string'||!/^[a-f0-9]{64}$/.test(a.criterios_hash)||
+      typeof a.privacidade_versao!=='string'||!/^[a-f0-9]{64}$/.test(a.privacidade_hash)))
    falha('PARTICIPACAO_AUDITORIA_DIVERGENTE');
   return {documentos:documentos.length,aceites:aceites.length,financeiroReal:false};
  }

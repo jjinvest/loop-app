@@ -13,6 +13,7 @@ const {VERSAO,HASH,TEXTO}=
  require('../src/producao/regulamento-participacao-loop-v1');
 const {AceiteRegulamentoParticipacaoSQLite}=
  require('../src/producao/aceite-regulamento-participacao-sqlite');
+const {prepararGovernancaTeste}=require('./apoio/governanca-regulamento-fixture');
 const {MotorLoopIntegradoSQLite}=
  require('../src/producao/motor-loop-integrado-sqlite');
 const ORIGEM='https://participacao.example.invalid';
@@ -87,7 +88,10 @@ test('API isolada registra aceite autenticado, idempotente e por posição, sem 
  const posicaoAna=motor.registrarCompraEnsaio({titularId:a.titularId,pedidoId:'pedido-ana-17'}).posicaoId;
  const posicaoBia=motor.registrarCompraEnsaio({titularId:b.titularId,pedidoId:'pedido-bia-21'}).posicaoId;
  const positions=new Map([[a.titularId,[posicaoAna]],[b.titularId,[posicaoBia]]]);
- const servico=new AceiteRegulamentoParticipacaoSQLite({banco,motor,chaveCpf:chaveEmail,aceiteEnsaioAtivo:true});
+ const controles=prepararGovernancaTeste(banco,{criarLivro:false});
+ const servico=new AceiteRegulamentoParticipacaoSQLite({banco,motor,chaveCpf:chaveEmail,aceiteEnsaioAtivo:true,
+  governanca:controles.governanca,criteriosComerciaisVersao:controles.criterios.versao,
+  politicaPrivacidadeVersao:controles.privacidade.versao});
  const app=criarAppIdentidadeLoop({contas,motorLoop:motor,
   aceiteRegulamentoParticipacao:servico,origemHttps:ORIGEM});
  const server=app.listen(0,'127.0.0.1');await once(server,'listening');
@@ -121,6 +125,8 @@ test('API isolada registra aceite autenticado, idempotente e por posição, sem 
  assert.equal(registro.documento.texto,TEXTO);
  assert.equal(registro.hash,HASH);
  assert.equal(registro.aceite_explicito,1);
+ assert.equal(registro.criterios_versao,'CRITERIOS-TESTE-1');
+ assert.equal(registro.privacidade_versao,'PRIVACIDADE-TESTE-1');
  const semAcesso=await fetch(base+'/api/loop/posicoes/'+posicaoAna+'/participacao',
   {headers:{Cookie:bia.cookie}});assert.equal((await semAcesso.json()).aceite,null);
  assert.deepEqual(positions.get(a.titularId),[posicaoAna]);
