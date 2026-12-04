@@ -1397,8 +1397,15 @@ async function main(){
    const estadoAutenticado=await (await respostaEstadoPosicoes).json();
    assert.ok(Array.isArray(estadoAutenticado.minhasPosicoes),
     'a aba consulta o estado autenticado mesmo com o espelho HTTP 200');
+   const posicaoUm=estadoAutenticado.minhasPosicoes.find(p=>p.numero===1);
+   assert.ok(Number.isSafeInteger(posicaoUm?.indicacoesQualificadasEnsaio),
+    'o estado autenticado fornece o total de indicações da posição');
    await page.unroute('**/api/loop/conferencia/distribuicao');
    await page.locator('#posicoesPainel').filter({hasText:/#1[\s\S]*Fila B/}).waitFor();
+   assert.equal(await page.locator(
+    '#posicoesPainel .loop03-unidade-posicao:first-child .loop03-posicao-resumo-curto'
+   ).innerText(),'Fila B · '+posicaoUm.indicacoesQualificadasEnsaio+' indicação(ões)',
+    'o cartão exibe as indicações da mesma resposta autenticada');
    assert.equal(await page.locator('#posicoesPainel .loop03-unidade-posicao').count(),10,
     'a aba mostra os dez espaços, mesmo com uma só posição');
    assert.equal(await page.locator('#posicoesPainel .loop03-posicao-vazia').count(),9);

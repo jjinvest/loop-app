@@ -221,3 +221,4 @@ Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR
 - Fixture Chromium ajustado para usar nick sintético compatível com a grafia transmitida pelo convite da loja; não altera regra de nick nem fluxo de produto.
 - A regressão de Minhas Posições injeta uma resposta isolada HTTP 200 do espelho (sem depender da bancada) e verifica a consulta autenticada do motor; a fixture é removida logo após essa prova.
 - O CI de desenvolvimento passou a executar o cenário autenticado isolado de Minhas Posições em computador e celular, gerando capturas sem dados pessoais após conferir o espelho HTTP 200, a consulta do estado, IDs, estados, indicações e dez cartões. Os demais fluxos Chromium permanecem fora desse cenário direcionado.
+- A prova Chromium compara o texto de indicações do cartão com a mesma posição devolvida pelo estado autenticado.
