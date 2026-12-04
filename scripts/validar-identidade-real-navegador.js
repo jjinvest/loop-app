@@ -319,7 +319,7 @@ async function main(){
   privacidade:{versao:'LOOP-PRIVACIDADE-2026',texto:TEXTO},
   enviarEmail:async()=>true
  });
- const docs=contas.documentos(),nick='DozeLetrasAB';
+ const docs=contas.documentos(),nick='dozeletrasab';
  assert.equal(nick.length,12);
  const cliente=await contas.cadastrar({
   nome:'Pessoa de Ensaio',nick,email:'teste@example.invalid',
