@@ -6,8 +6,8 @@ const {cofreDoEvento,origemDoCentro}=require('../src/domain/destino-financeiro-c
 const copiar=s=>JSON.parse(JSON.stringify(s));
 // V2: os seis eventos do centro da empresa pertencem ao cofre dourado.
 const DESTINO_DOURADA=Array(6).fill('LOOP_DOURADAS');
-const DESTINO_REAL=['LOOP_CENTRO','LOOP_ESQUERDA','LOOP_CENTRO',
- 'LOOP_DIREITA','LOOP_CENTRO','LOOP_ESQUERDA'];
+const DESTINO_REAL=['LOOP_CENTRO','LOOP_DIREITA','LOOP_CENTRO',
+ 'LOOP_ESQUERDA','LOOP_CENTRO','LOOP_DIREITA'];
 
 function preparar(tipo){
  const sim=new SimuladorLoop({relogio:()=> '2030-06-01T12:00:00.000Z'});

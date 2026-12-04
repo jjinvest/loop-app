@@ -29,7 +29,7 @@ async function post(url,body,headers=auth){
   return fetch(url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
 }
 
-test('seis vendas gravadas em lote atomico preservam 3 central, 2 esquerda e 1 direita',()=>{
+test('seis vendas gravadas em lote atomico preservam 3 central, 1 investimento e 2 reserva',()=>{
   const db=new RepositorioCatalogoSQLite({caminho:':memory:'});
   try{
     const r=new RazaoFinanceiroDemoSQLite({banco:db.banco});
@@ -39,8 +39,8 @@ test('seis vendas gravadas em lote atomico preservam 3 central, 2 esquerda e 1 d
     assert.equal(livro.lotesRegistrados,1);
     assert.equal(livro.lancamentosRegistrados,12);
     assert.equal(cofre(livro,COFRES.CENTRO).entradasAcumuladasCentavos,75000);
-    assert.equal(cofre(livro,COFRES.ESQUERDA).entradasAcumuladasCentavos,50000);
-    assert.equal(cofre(livro,COFRES.DIREITA).entradasAcumuladasCentavos,25000);
+    assert.equal(cofre(livro,COFRES.ESQUERDA).entradasAcumuladasCentavos,25000);
+    assert.equal(cofre(livro,COFRES.DIREITA).entradasAcumuladasCentavos,50000);
     assert.equal(cofre(livro,COFRES.COMERCIAL).entradasAcumuladasCentavos,30000);
     assert.equal(cofre(livro,COFRES.DISTRIBUIDOR).entradasAcumuladasCentavos,0);
     assert.equal(livro.integracaoBancaria,'NAO_CONECTADA');
@@ -85,10 +85,10 @@ test('saidas retornos e ajustes ficticios nao apagam passado e saldo pode ficar 
     const l=r.consultar();
     assert.equal(l.lotesRegistrados,4);
     assert.equal(l.lancamentosRegistrados,15);
-    assert.equal(cofre(l,COFRES.ESQUERDA).entradasAcumuladasCentavos,52000);
+    assert.equal(cofre(l,COFRES.ESQUERDA).entradasAcumuladasCentavos,27000);
     assert.equal(cofre(l,COFRES.ESQUERDA).saidasAcumuladasCentavos,20000);
     assert.equal(cofre(l,COFRES.ESQUERDA).retornosAcumuladosCentavos,3500);
-    assert.equal(cofre(l,COFRES.ESQUERDA).saldoProjetadoCentavos,35500);
+    assert.equal(cofre(l,COFRES.ESQUERDA).saldoProjetadoCentavos,10500);
     assert.equal(l.historicoRecente[0].tipo,'AJUSTE_FICTICIO');
     assert.equal(l.historicoRecente.at(-1).referencia,'venda-financeira-ficticia-1');
     assert.equal(r.registrarMovimentoFicticio({

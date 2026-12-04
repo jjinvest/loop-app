@@ -64,8 +64,8 @@ test('ponte e Circuit Break compartilham limite e geram somente creditos previst
  assert.equal(prov.referenciasDeComprasFicticiasCentavos,150000);
  assert.equal(prov.totalPrevistoParaTitularesCentavos,75000);
  assert.equal(prov.destinoMatematicoPorCofreCentavos.LOOP_CENTRO,75000);
- assert.equal(prov.destinoMatematicoPorCofreCentavos.LOOP_ESQUERDA,50000);
- assert.equal(prov.destinoMatematicoPorCofreCentavos.LOOP_DIREITA,25000);
+ assert.equal(prov.destinoMatematicoPorCofreCentavos.LOOP_ESQUERDA,25000);
+ assert.equal(prov.destinoMatematicoPorCofreCentavos.LOOP_DIREITA,50000);
  assert.equal(prov.divergenciaReferenciasCentroCentavos,0);
  assert.equal(prov.comprovantesBancariosReconciliados,0);
  assert.equal(prov.valorRealLiquidadoCentavos,0);

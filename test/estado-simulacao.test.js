@@ -5,6 +5,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { SimuladorLoop } = require('../src/domain/simulador-loop');
+const {DESTINOS_LEGADOS}=require('../src/domain/tabuleiro-loop');
+const {cofreDoEvento,REGRA_DESTINACAO_INTERNA_LEGADA}=
+ require('../src/domain/destino-financeiro-centro-loop');
 
 function criarCenario() {
   const loop = new SimuladorLoop();
@@ -58,6 +61,19 @@ test('snapshot apos giro restaura historico e permite iniciar proximo ciclo', ()
   assert.equal(recuperado.tentarGiro().girou,true);
   assert.equal(recuperado.estado().catraca.giros,2);
   assert.equal(recuperado.registrarVendaNoCicloSimulada({vendaId:'c1-1'}).repetida,true);
+});
+test('snapshot normal historico sem marcador preserva os cofres originalmente registrados',()=>{
+ const loop=criarCenario();
+ for(let i=1;i<=6;i++)loop.registrarVendaNoCicloSimulada({vendaId:'legado-'+i});
+ const snapshot=JSON.parse(JSON.stringify(loop.exportarSnapshot()));
+ snapshot.tabuleiro.vendasDoCiclo.forEach((v,i)=>{
+  delete v.regraDestinacaoInterna;
+  v.destinoPrevisto=DESTINOS_LEGADOS[i];
+  v.destinoCofre=cofreDoEvento({posicaoCentro:snapshot.tabuleiro.centro,
+   ordem:i+1,regraDestinacaoInterna:REGRA_DESTINACAO_INTERNA_LEGADA});
+ });
+ const restaurado=SimuladorLoop.restaurarSnapshot(snapshot);
+ assert.deepEqual(restaurado.exportarSnapshot(),snapshot);
 });
 test('duas restauracoes nao compartilham posicoes, indicacoes ou referencias com a entrada',()=>{
  const snapshot=criarCenario().exportarSnapshot();

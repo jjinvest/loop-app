@@ -18,7 +18,7 @@ test('centro real, dourado por prazo e desistente utilizam destinos inequívocos
   assert.deepEqual(Array.from({length:6},(_,i)=>cofreDoEvento({posicaoCentro:p,ordem:i+1})),esperados);
  }
  assert.deepEqual(Array.from({length:6},(_,i)=>cofreDoEvento({posicaoCentro:normal,ordem:i+1})),
-  [COFRES.CENTRO,COFRES.ESQUERDA,COFRES.CENTRO,COFRES.DIREITA,COFRES.CENTRO,COFRES.ESQUERDA]);
+  [COFRES.CENTRO,COFRES.DIREITA,COFRES.CENTRO,COFRES.ESQUERDA,COFRES.CENTRO,COFRES.DIREITA]);
  assert.throws(()=>cofreDoEvento({ordem:7}),/ordem/);
 });
 test('posição azul torna-se dourada no centro sem registrar direito a cliente real',()=>{

@@ -416,7 +416,7 @@
     },
     {
       "path": "scripts/simular-lancamento-30-dias-300-giros-v6.js",
-      "sha": "1cffa735510567d56a9f32f971b03d1199232c2d"
+      "sha": "d181b4fb19a18e9e8da94532864579ed4dd9a268"
     },
     {
       "path": "scripts/simular-sustentabilidade.js",
@@ -748,7 +748,7 @@
     },
     {
       "path": "src/domain/destino-financeiro-centro-loop.js",
-      "sha": "5f663e817fcf5baf8a5f6e2b5d01e35a6624fab9"
+      "sha": "77d2b9995cd4d174c41a13dfecddede7c03d1cb6"
     },
     {
       "path": "src/domain/diagnostico-ativacao-candidato.js",
@@ -788,7 +788,7 @@
     },
     {
       "path": "src/domain/estado-simulacao.js",
-      "sha": "05ae522e74465ee3857e94e3c804e71ccf416ed7"
+      "sha": "a3ee9343135eb29ed630b742fb1daf43388e2e2e"
     },
     {
       "path": "src/domain/eventos-promocionais-loop-demo-sqlite.js",
@@ -796,11 +796,11 @@
     },
     {
       "path": "src/domain/extrato-creditos-previstos-v6-demo.js",
-      "sha": "c4acca07270f81550920db1666812a18f21bb575"
+      "sha": "64137d286e8225bda6816415a7f3a817a86758cd"
     },
     {
       "path": "src/domain/financeiro-admin-demo.js",
-      "sha": "4f1b45037006b269a4feb5a267e087808d0656f6"
+      "sha": "63eff48e9d323a2b5a97ce4af26fb9cec61259c1"
     },
     {
       "path": "src/domain/foto-perfil-candidato-sqlite.js",
@@ -832,7 +832,7 @@
     },
     {
       "path": "src/domain/integridade-provisoes-marco-zero-lab.js",
-      "sha": "31b291af47d0943a9d33f73ccb6e3b27a92eff71"
+      "sha": "74d8cecfff88f1172a63427efb390c791e26a1a1"
     },
     {
       "path": "src/domain/integridade-titular-candidato-sqlite.js",
@@ -844,11 +844,11 @@
     },
     {
       "path": "src/domain/livro-luzes-financeiras-candidato-sqlite.js",
-      "sha": "e32af15923dec854e375482268064edb5b7a3a74"
+      "sha": "5eadec37b444b78da8cc2e37b882ce8dfdd5f2e7"
     },
     {
       "path": "src/domain/livro-provisoes-v6-demo-sqlite.js",
-      "sha": "4c8c96afbf80155d4f250fb8a96735ec0a26547f"
+      "sha": "d8c9cf319464ca80742de2b02864435d04fcee90"
     },
     {
       "path": "src/domain/marco-zero-gate-sqlite-lab.js",
@@ -948,7 +948,7 @@
     },
     {
       "path": "src/domain/ponte-compras-convites-demo-sqlite.js",
-      "sha": "1f4366a14e7c403b41396113ce646b249b58d1dd"
+      "sha": "c5a63f9eb8332b40b849b2dcea9e6d95b0561fec"
     },
     {
       "path": "src/domain/ponte-elegibilidade-asaas-titularidade-lab.js",
@@ -1012,7 +1012,7 @@
     },
     {
       "path": "src/domain/recebimentos-psp-demo-sqlite.js",
-      "sha": "984bb6c41f6f37ad556c9c51c56826976d0b705e"
+      "sha": "c9292c6ccb10420dba97e2297a0b9ba1d380629b"
     },
     {
       "path": "src/domain/reconsulta-webhook-prepedido-asaas-staging.js",
@@ -1020,7 +1020,7 @@
     },
     {
       "path": "src/domain/relatorio-caixa-pdf-v6.js",
-      "sha": "92efa437266435c65c4e25d71fde7dc20dbad291"
+      "sha": "552e7c34f97df4747deee2d0be325e59609fa004"
     },
     {
       "path": "src/domain/relatorio-homologacao-checkout-staging.js",
@@ -1076,7 +1076,7 @@
     },
     {
       "path": "src/domain/tabuleiro-loop.js",
-      "sha": "73871188c46949d90be206f40fad47bd5366c950"
+      "sha": "55bfc074968041102279579317f410f81517ca0e"
     },
     {
       "path": "src/domain/titularidade-cpf-termos-candidato.js",
@@ -2060,7 +2060,7 @@
     },
     {
       "path": "test/aparencia-cofres-admin.test.js",
-      "sha": "07908fc6218cc0d4b8c02510f5d2ed4eb6dec05e"
+      "sha": "b32d03feceebc750ea055a1100cb3e668319ba9c"
     },
     {
       "path": "test/api-identidade-real-sem-pagamentos.test.js",
@@ -2268,7 +2268,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "451440e88cf10663cd778817ccedbf3826b0b40b"
+      "sha": "742f7261cb766c34987a4beacc9ce156ab1f85eb"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -2328,11 +2328,11 @@
     },
     {
       "path": "test/caixa-douradas-desistentes-loop.test.js",
-      "sha": "31230609b0052ac4b5325d3c3f68c1288f72243a"
+      "sha": "04162891f4549aacd8001903d77f2a231a079a9a"
     },
     {
       "path": "test/caixa-pdf-300-giros-v6.test.js",
-      "sha": "0702e501cfce2a468d1159a2a1bd0af8d7a9b520"
+      "sha": "10dd56ee7f068011f64f34f713cd2f85cc538442"
     },
     {
       "path": "test/callback-asaas-fila-integrada-lab.test.js",
@@ -2400,7 +2400,7 @@
     },
     {
       "path": "test/catraca-v6-integridade-financeira-snapshot.test.js",
-      "sha": "2429b8495d6cd6e6d1d46f1e6e14ef582c97e27e"
+      "sha": "408b08a2114e6203bfecf84131cacd7afb408cdc"
     },
     {
       "path": "test/celcoin-fluxo-sandbox-lab.test.js",
@@ -2436,7 +2436,7 @@
     },
     {
       "path": "test/circuit-break-ponte-v6-demo.test.js",
-      "sha": "3e173b68c02df7330ace5267ed043e6d2a0cd0df"
+      "sha": "5a53719f0c13cd69ff0385f3ca2b0c3f4e8e6ecb"
     },
     {
       "path": "test/circuit-break-ponte-v6-http.test.js",
@@ -2480,7 +2480,7 @@
     },
     {
       "path": "test/conciliacao-cofres-demo.test.js",
-      "sha": "ed297ae586a45bb915113a35a4a91f111724215b"
+      "sha": "d24b51235ce1f7ccd3b8e412d11fb09c2a58d8dd"
     },
     {
       "path": "test/conciliacao-financeira-externa-readonly.test.js",
@@ -2604,7 +2604,7 @@
     },
     {
       "path": "test/dourada-manual-auditoria-pontas-loop-v6.test.js",
-      "sha": "e97fa74ba34d28dfb44f36830515f88e31e5a1af"
+      "sha": "9b1a2e935305500688c70580eeb6833fe99db015"
     },
     {
       "path": "test/douradas-operador-real-fluxo.test.js",
@@ -2748,7 +2748,7 @@
     },
     {
       "path": "test/estado-simulacao.test.js",
-      "sha": "029003aae5f354579ba811661d1433911ecf8202"
+      "sha": "5a37a20947b3376f19c8c1c7aad7b781d728d22b"
     },
     {
       "path": "test/estoque-proprio-caracteristicas-catalogo.test.js",
@@ -2760,7 +2760,7 @@
     },
     {
       "path": "test/estresse-escala-pacotes-v6.test.js",
-      "sha": "4d78d92c9e29b317ea12108bac69a7368af5c744"
+      "sha": "78380a8fddd8b1f132a129b8be12389b10836b94"
     },
     {
       "path": "test/eventos-comerciais-loop-sqlite.test.js",
@@ -2784,7 +2784,7 @@
     },
     {
       "path": "test/financeiro-admin-demo.test.js",
-      "sha": "c7db8b6f0339f66d91297d91c7e74f32e8c4bd0f"
+      "sha": "0b7997dac9ce348e12e045b7a8d6c37249936571"
     },
     {
       "path": "test/fluxo-indicacao-compra-sandbox-tabuleiro.test.js",
@@ -3048,7 +3048,7 @@
     },
     {
       "path": "test/loop-v6-cinco-mil-jornadas.test.js",
-      "sha": "fbcbf5089b285357de8f076ac3c04ec992c9e324"
+      "sha": "1e178cbe274a5267ce4417d30a5a0e0c96b03628"
     },
     {
       "path": "test/loop-v6-conciliacao-externa-negativa-sqlite.test.js",
@@ -3148,7 +3148,7 @@
     },
     {
       "path": "test/marco-zero-integridade-provisoes-lab.test.js",
-      "sha": "a85587ee6435b60feb30d013b2292feb3c2b21dc"
+      "sha": "1e9227116308a0c2c810c234b3f412483eb8927d"
     },
     {
       "path": "test/medir-carga-leitura-preview-railway.test.js",
@@ -3504,7 +3504,7 @@
     },
     {
       "path": "test/razao-financeiro-demo-sqlite.test.js",
-      "sha": "775d65652d5f4e3a6266811ed84e2e394d546c1e"
+      "sha": "86c3e979239e5893b8a18fddc885cd3213c3d3e3"
     },
     {
       "path": "test/readiness-candidato-integridade-sqlite.test.js",
@@ -3520,7 +3520,7 @@
     },
     {
       "path": "test/recebimentos-psp-demo.test.js",
-      "sha": "4930751e6c75fc2c7fafc53772006743f6fd7688"
+      "sha": "f7f6a71ecd26bb0d96d154f093e4ce2ac9ee05b6"
     },
     {
       "path": "test/receptor-webhook-asaas-railway-staging.test.js",
@@ -3576,7 +3576,7 @@
     },
     {
       "path": "test/relogio-fluxo-grade-financeiro.test.js",
-      "sha": "52f14a563a195a7f4028e001cc8e229a5104ca72"
+      "sha": "90b1cc9aa2ed72b68b4189bb7ef032a5e4028f91"
     },
     {
       "path": "test/repositorio-catalogo-sqlite.test.js",
@@ -3636,7 +3636,7 @@
     },
     {
       "path": "test/simulacao-50-giros-loop-v6.test.js",
-      "sha": "536d8f0e85a8794b41f536a9ed7802007cd22a21"
+      "sha": "257a4e41c7f44ba456c27e5e1b933122c8992c00"
     },
     {
       "path": "test/simulacao-50-giros-mesmos-titulares-v6.test.js",
@@ -3740,7 +3740,7 @@
     },
     {
       "path": "test/vinculos-pedidos-pagamentos-demo.test.js",
-      "sha": "ba2674df3a7a055ff925409bb59649c0d5f58097"
+      "sha": "62dc765992516e0f453d6b409cc8d9f01ebf1cd6"
     },
     {
       "path": "test/visao-escritorio-unificada-sqlite.test.js",
@@ -3792,7 +3792,7 @@
     },
     {
       "path": "test/webhook-psp-demo-local.test.js",
-      "sha": "5ac26e54479acf2c49f5a070a01dfcfa179e329b"
+      "sha": "9726ef86cfb422244202c3cf4abd0d81fa88463d"
     },
     {
       "path": "test/webhook-sigkill-rollback-sqlite.test.js",
@@ -7453,6 +7453,223 @@
       "depois": "9194671ee247e8cfea80a3980cc0f60ca5006d60",
       "objetivo": "Workflow de CI dedicado à validação Chromium da Central administrativa em desktop/celular; não publica em produção.",
       "antes": null
+    },
+    {
+      "data": "2026-12-04",
+      "path": "scripts/simular-lancamento-30-dias-300-giros-v6.js",
+      "antes": "1cffa735510567d56a9f32f971b03d1199232c2d",
+      "depois": "d181b4fb19a18e9e8da94532864579ed4dd9a268",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/destino-financeiro-centro-loop.js",
+      "antes": "5f663e817fcf5baf8a5f6e2b5d01e35a6624fab9",
+      "depois": "77d2b9995cd4d174c41a13dfecddede7c03d1cb6",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/estado-simulacao.js",
+      "antes": "05ae522e74465ee3857e94e3c804e71ccf416ed7",
+      "depois": "a3ee9343135eb29ed630b742fb1daf43388e2e2e",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/extrato-creditos-previstos-v6-demo.js",
+      "antes": "c4acca07270f81550920db1666812a18f21bb575",
+      "depois": "64137d286e8225bda6816415a7f3a817a86758cd",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/financeiro-admin-demo.js",
+      "antes": "4f1b45037006b269a4feb5a267e087808d0656f6",
+      "depois": "63eff48e9d323a2b5a97ce4af26fb9cec61259c1",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/integridade-provisoes-marco-zero-lab.js",
+      "antes": "31b291af47d0943a9d33f73ccb6e3b27a92eff71",
+      "depois": "74d8cecfff88f1172a63427efb390c791e26a1a1",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/livro-luzes-financeiras-candidato-sqlite.js",
+      "antes": "e32af15923dec854e375482268064edb5b7a3a74",
+      "depois": "5eadec37b444b78da8cc2e37b882ce8dfdd5f2e7",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/livro-provisoes-v6-demo-sqlite.js",
+      "antes": "4c8c96afbf80155d4f250fb8a96735ec0a26547f",
+      "depois": "d8c9cf319464ca80742de2b02864435d04fcee90",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/ponte-compras-convites-demo-sqlite.js",
+      "antes": "1f4366a14e7c403b41396113ce646b249b58d1dd",
+      "depois": "c5a63f9eb8332b40b849b2dcea9e6d95b0561fec",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/recebimentos-psp-demo-sqlite.js",
+      "antes": "984bb6c41f6f37ad556c9c51c56826976d0b705e",
+      "depois": "c9292c6ccb10420dba97e2297a0b9ba1d380629b",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/relatorio-caixa-pdf-v6.js",
+      "antes": "92efa437266435c65c4e25d71fde7dc20dbad291",
+      "depois": "552e7c34f97df4747deee2d0be325e59609fa004",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "src/domain/tabuleiro-loop.js",
+      "antes": "73871188c46949d90be206f40fad47bd5366c950",
+      "depois": "55bfc074968041102279579317f410f81517ca0e",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/aparencia-cofres-admin.test.js",
+      "antes": "07908fc6218cc0d4b8c02510f5d2ed4eb6dec05e",
+      "depois": "b32d03feceebc750ea055a1100cb3e668319ba9c",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "451440e88cf10663cd778817ccedbf3826b0b40b",
+      "depois": "742f7261cb766c34987a4beacc9ce156ab1f85eb",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/caixa-douradas-desistentes-loop.test.js",
+      "antes": "31230609b0052ac4b5325d3c3f68c1288f72243a",
+      "depois": "04162891f4549aacd8001903d77f2a231a079a9a",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/caixa-pdf-300-giros-v6.test.js",
+      "antes": "0702e501cfce2a468d1159a2a1bd0af8d7a9b520",
+      "depois": "10dd56ee7f068011f64f34f713cd2f85cc538442",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/catraca-v6-integridade-financeira-snapshot.test.js",
+      "antes": "2429b8495d6cd6e6d1d46f1e6e14ef582c97e27e",
+      "depois": "408b08a2114e6203bfecf84131cacd7afb408cdc",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/circuit-break-ponte-v6-demo.test.js",
+      "antes": "3e173b68c02df7330ace5267ed043e6d2a0cd0df",
+      "depois": "5a53719f0c13cd69ff0385f3ca2b0c3f4e8e6ecb",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/conciliacao-cofres-demo.test.js",
+      "antes": "ed297ae586a45bb915113a35a4a91f111724215b",
+      "depois": "d24b51235ce1f7ccd3b8e412d11fb09c2a58d8dd",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/dourada-manual-auditoria-pontas-loop-v6.test.js",
+      "antes": "e97fa74ba34d28dfb44f36830515f88e31e5a1af",
+      "depois": "9b1a2e935305500688c70580eeb6833fe99db015",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/estado-simulacao.test.js",
+      "antes": "029003aae5f354579ba811661d1433911ecf8202",
+      "depois": "5a37a20947b3376f19c8c1c7aad7b781d728d22b",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/estresse-escala-pacotes-v6.test.js",
+      "antes": "4d78d92c9e29b317ea12108bac69a7368af5c744",
+      "depois": "78380a8fddd8b1f132a129b8be12389b10836b94",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/financeiro-admin-demo.test.js",
+      "antes": "c7db8b6f0339f66d91297d91c7e74f32e8c4bd0f",
+      "depois": "0b7997dac9ce348e12e045b7a8d6c37249936571",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/loop-v6-cinco-mil-jornadas.test.js",
+      "antes": "fbcbf5089b285357de8f076ac3c04ec992c9e324",
+      "depois": "1e178cbe274a5267ce4417d30a5a0e0c96b03628",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/marco-zero-integridade-provisoes-lab.test.js",
+      "antes": "a85587ee6435b60feb30d013b2292feb3c2b21dc",
+      "depois": "1e9227116308a0c2c810c234b3f412483eb8927d",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/razao-financeiro-demo-sqlite.test.js",
+      "antes": "775d65652d5f4e3a6266811ed84e2e394d546c1e",
+      "depois": "86c3e979239e5893b8a18fddc885cd3213c3d3e3",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/recebimentos-psp-demo.test.js",
+      "antes": "4930751e6c75fc2c7fafc53772006743f6fd7688",
+      "depois": "f7f6a71ecd26bb0d96d154f093e4ce2ac9ee05b6",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/relogio-fluxo-grade-financeiro.test.js",
+      "antes": "52f14a563a195a7f4028e001cc8e229a5104ca72",
+      "depois": "90b1cc9aa2ed72b68b4189bb7ef032a5e4028f91",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/simulacao-50-giros-loop-v6.test.js",
+      "antes": "536d8f0e85a8794b41f536a9ed7802007cd22a21",
+      "depois": "257a4e41c7f44ba456c27e5e1b933122c8992c00",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/vinculos-pedidos-pagamentos-demo.test.js",
+      "antes": "ba2674df3a7a055ff925409bb59649c0d5f58097",
+      "depois": "62dc765992516e0f453d6b409cc8d9f01ebf1cd6",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-04",
+      "path": "test/webhook-psp-demo-local.test.js",
+      "antes": "5ac26e54479acf2c49f5a070a01dfcfa179e329b",
+      "depois": "9726ef86cfb422244202c3cf4abd0d81fa88463d",
+      "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
     }
   ],
   "candidatoDesenvolvimento": {
@@ -7466,5 +7683,14 @@
     ],
     "estado": "CI_APROVADO_AGUARDANDO_APROVACAO",
     "publicado": false
+  },
+  "revisaoPendente": {
+    "branch": "desenvolvimento",
+    "baseGit": "638b41fc1b572b614e57b2cfd31ca6509b9d7153",
+    "estado": "AGUARDANDO_CI_LINUX_E_REVISAO",
+    "publicacaoAutorizada": false,
+    "verificadorAlterado": false,
+    "ancoraExternaAlterada": false,
+    "pathsAtualizados": 31
   }
 }

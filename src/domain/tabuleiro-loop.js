@@ -3,14 +3,16 @@
 // Simulador isolado do tabuleiro LOOP.
 // Nao executa pagamentos nem valida compras; a integracao real fica para outra etapa.
 const {centroDoLoop,cofreDoEvento,origemDoCentro,
- REGRA_DOURADA_INTEGRAL,REGRA_DOURADA_LEGADA}=require('./destino-financeiro-centro-loop');
+ REGRA_DOURADA_INTEGRAL,REGRA_DOURADA_LEGADA,
+ REGRA_DESTINACAO_INTERNA,REGRA_DESTINACAO_INTERNA_LEGADA}=require('./destino-financeiro-centro-loop');
+const DESTINOS_LEGADOS=Object.freeze([
+  'PARTICIPANTE','EMPRESA','PARTICIPANTE','EMPRESA',
+  'PARTICIPANTE','EMPRESA_INVESTIMENTO'
+]);
+// Papel visual/operacional preservado: a regra de caixa vem de destinoCofre.
 const DESTINOS = Object.freeze([
-  'PARTICIPANTE',
-  'EMPRESA',
-  'PARTICIPANTE',
-  'EMPRESA',
-  'PARTICIPANTE',
-  'EMPRESA_INVESTIMENTO'
+  'PARTICIPANTE','EMPRESA','PARTICIPANTE','EMPRESA',
+  'PARTICIPANTE','EMPRESA_INVESTIMENTO'
 ]);
 
 class TabuleiroLoop {
@@ -95,17 +97,23 @@ class TabuleiroLoop {
     // Um ciclo ja iniciado no formato historico segue V1 ate concluir.
     // A regra de seis parcelas integras comeca no primeiro evento de um
     // NOVO ciclo dourado, sem recalcular snapshots de ciclos anteriores.
-    const regraDourada=centroDoLoop(this.centro)?
-      (this.vendasDoCiclo.length?
-       (this.vendasDoCiclo[0].regraDourada||REGRA_DOURADA_LEGADA):
-       REGRA_DOURADA_INTEGRAL):null;
+    const dourado=centroDoLoop(this.centro);
+    const regraDourada=dourado?(this.vendasDoCiclo.length?
+      (this.vendasDoCiclo[0].regraDourada||REGRA_DOURADA_LEGADA):
+      REGRA_DOURADA_INTEGRAL):null;
+    const regraDestinacaoInterna=!dourado?(this.vendasDoCiclo.length?
+      (this.vendasDoCiclo[0].regraDestinacaoInterna||REGRA_DESTINACAO_INTERNA_LEGADA):
+      REGRA_DESTINACAO_INTERNA):null;
     const registro = {
       vendaId,
       ordem,
-      destinoPrevisto: DESTINOS[ordem - 1],
+      destinoPrevisto:regraDestinacaoInterna===REGRA_DESTINACAO_INTERNA_LEGADA||
+       regraDourada===REGRA_DOURADA_LEGADA?DESTINOS_LEGADOS[ordem-1]:DESTINOS[ordem-1],
       destinoCofre:cofreDoEvento({posicaoCentro:this.centro,ordem,
-        ...(regraDourada?{regraDourada}:{})}),
+        ...(regraDourada?{regraDourada}:{}),
+        ...(regraDestinacaoInterna?{regraDestinacaoInterna}:{})}),
       ...(regraDourada===REGRA_DOURADA_INTEGRAL?{regraDourada}:{}),
+      ...(regraDestinacaoInterna===REGRA_DESTINACAO_INTERNA?{regraDestinacaoInterna}:{}),
       origemTitularCentro:origemDoCentro(this.centro),
       ciclo: this.ciclosConcluidos.length + 1,
       posicaoCentroId: this.centro.id,
@@ -188,4 +196,4 @@ class TabuleiroLoop {
   }
 }
 
-module.exports = { TabuleiroLoop, DESTINOS };
+module.exports = { TabuleiroLoop, DESTINOS, DESTINOS_LEGADOS };

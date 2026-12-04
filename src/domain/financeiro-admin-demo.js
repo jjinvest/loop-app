@@ -95,8 +95,8 @@ function criarVisaoFinanceiraAdminDemo({
     if(!validarCentavos(sobra))throw new Error('Venda ficticia nao cobre obrigacoes');
     const destinoCiclo=caixaCiclo[i];
     // Cliente conserva 3/2/1; centro da empresa segue 6/6 douradas.
-    const regraNormal=[COFRES.CENTRO,COFRES.ESQUERDA,COFRES.CENTRO,
-     COFRES.DIREITA,COFRES.CENTRO,COFRES.ESQUERDA];
+    const regraNormal=[COFRES.CENTRO,COFRES.DIREITA,COFRES.CENTRO,
+     COFRES.ESQUERDA,COFRES.CENTRO,COFRES.DIREITA];
     if(centroDoLoop(centroPosicao)?
        destinoCiclo!==COFRES.DOURADAS:destinoCiclo!==regraNormal[i])
       throw new Error('Destino do ciclo divergente do tabuleiro existente');

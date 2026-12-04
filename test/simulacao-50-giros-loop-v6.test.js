@@ -26,8 +26,8 @@ test('50 giros V6 conservam todas as posicoes: 100 iniciais, 300 novas, 50 saida
  const fin=r.financeiro;
  assert.equal(fin.totalAlocadoReferencialCentavos,7500000);
  assert.equal(fin.distribuicaoReferencialCentavos.LOOP_CENTRO,3750000);
- assert.equal(fin.distribuicaoReferencialCentavos.LOOP_ESQUERDA,2500000);
- assert.equal(fin.distribuicaoReferencialCentavos.LOOP_DIREITA,1250000);
+ assert.equal(fin.distribuicaoReferencialCentavos.LOOP_ESQUERDA,1250000);
+ assert.equal(fin.distribuicaoReferencialCentavos.LOOP_DIREITA,2500000);
  assert.equal(fin.distribuicaoReferencialCentavos.LOOP_DOURADAS,0);
  assert.equal(fin.centrosDeClientes,50);
  assert.equal(fin.centrosDoLoop,0);

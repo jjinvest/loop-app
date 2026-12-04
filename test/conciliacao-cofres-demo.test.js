@@ -33,9 +33,9 @@ test('razao projeta distribuicao do ciclo mas nao inventa saldo ou transferencia
   assert.equal(p.modo,'RAZAO_CONTABIL_APENAS_FICTICIO');
   assert.equal(p.historico.length,12);
   assert.equal(p.cofres.length,5);
-  assert.equal(saldo(p,COFRES.ESQUERDA).entradasAcumuladasCentavos,50000);
+  assert.equal(saldo(p,COFRES.ESQUERDA).entradasAcumuladasCentavos,25000);
   assert.equal(saldo(p,COFRES.CENTRO).entradasAcumuladasCentavos,75000);
-  assert.equal(saldo(p,COFRES.DIREITA).saldoProjetadoCentavos,25000);
+  assert.equal(saldo(p,COFRES.DIREITA).saldoProjetadoCentavos,50000);
   assert.equal(saldo(p,COFRES.COMERCIAL).saldoProjetadoCentavos,30000);
   assert.ok(p.cofres.every(c=>c.saidasAcumuladasCentavos===0&&
     c.retornosAcumuladosCentavos===0&&c.saldoRealConhecido===false));
@@ -50,10 +50,10 @@ test('movimentos ficticios registram entrada saida retorno, sem restringir contr
   assert.equal(p.historico.length,18);
   assert.equal(saldo(p,COFRES.CENTRO).saldoProjetadoCentavos,65000);
   assert.equal(saldo(p,COFRES.CENTRO).saidasAcumuladasCentavos,10000);
-  assert.equal(saldo(p,COFRES.ESQUERDA).saldoProjetadoCentavos,45000);
+  assert.equal(saldo(p,COFRES.ESQUERDA).saldoProjetadoCentavos,20000);
   assert.equal(saldo(p,COFRES.ESQUERDA).saidasAcumuladasCentavos,8000);
   assert.equal(saldo(p,COFRES.ESQUERDA).retornosAcumuladosCentavos,3000);
-  assert.equal(saldo(p,COFRES.DIREITA).saldoProjetadoCentavos,24000);
+  assert.equal(saldo(p,COFRES.DIREITA).saldoProjetadoCentavos,49000);
   assert.equal(saldo(p,COFRES.COMERCIAL).saldoProjetadoCentavos,10000);
   assert.equal(p.historico.filter(x=>x.tipo===TIPOS.SAIDA).length,4);
   assert.equal(p.historico.filter(x=>x.tipo===TIPOS.RETORNO).length,2);

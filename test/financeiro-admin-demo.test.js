@@ -36,12 +36,16 @@ test('ciclo ficticio de 6 eventos preserva 3 parcelas ao centro e 3 laterais',()
   assert.equal(a.totalSobraBrutaCentavos,30000);
   assert.equal(a.caixas.length,5);
   assert.equal(valor(a,COFRES.CENTRO),75000);
-  assert.equal(valor(a,COFRES.ESQUERDA),50000);
-  assert.equal(valor(a,COFRES.DIREITA),25000);
+  assert.equal(valor(a,COFRES.ESQUERDA),25000);
+  assert.equal(valor(a,COFRES.DIREITA),50000);
   assert.equal(valor(a,COFRES.COMERCIAL),30000);
   assert.equal(valor(a,COFRES.DISTRIBUIDOR),undefined);
   assert.deepEqual(a.vendas.map(v=>v.destinoCiclo),
-    [COFRES.CENTRO,COFRES.ESQUERDA,COFRES.CENTRO,COFRES.DIREITA,COFRES.CENTRO,COFRES.ESQUERDA]);
+    [COFRES.CENTRO,COFRES.DIREITA,COFRES.CENTRO,COFRES.ESQUERDA,COFRES.CENTRO,COFRES.DIREITA]);
+  const internos=a.vendas.filter(v=>[2,4,6].includes(v.eventoCiclo));
+  assert.deepEqual(internos.map(v=>v.destinoCiclo),
+    [COFRES.DIREITA,COFRES.ESQUERDA,COFRES.DIREITA]);
+  assert.deepEqual(internos.map(v=>v.parcelaLoopCentavos),[25000,25000,25000]);
   assert.equal(a.historico.length,18);
   assert.deepEqual(a.historico.map(e=>e.sequencia),Array.from({length:18},(_,i)=>i+1));
   assert.deepEqual(a.historico.filter(e=>e.cofreId==='DISTRIBUIDOR_EXTERNO_SIMULADO').map(e=>e.valorCentavos),

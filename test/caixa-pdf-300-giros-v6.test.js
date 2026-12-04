@@ -22,15 +22,15 @@ test('V6 PDFs: 300 giros com 1800 PDFs de 250; extrato dos quatro cofres sem luc
   assert.equal(r.totalAlocadoCentavos, 45000000);
   assert.equal(r.diferencaNaoAlocadaCentavos, 0);
   assert.deepEqual(r.destinosReferenciaisCentavos, {
-    LOOP_CENTRO: 22500000, LOOP_ESQUERDA: 15000000,
-    LOOP_DIREITA: 7500000, LOOP_DOURADAS: 0
+    LOOP_CENTRO: 22500000, LOOP_ESQUERDA: 7500000,
+    LOOP_DIREITA: 15000000, LOOP_DOURADAS: 0
   });
   assert.equal(r.centroInicialFundadorCentavos, 75000);
   assert.equal(r.centrosDeClientesSemFundadorCentavos, 22425000);
   assert.equal(r.convitesValidados, 480);
   assert.equal(r.bonusUnitarioHipoteticoCentavos, 2500);
   assert.equal(r.bonusIndicacaoHipoteticoCentavos, 1200000);
-  assert.equal(r.saldoReservaAposBonusHipoteticoCentavos, 6300000);
+  assert.equal(r.saldoReservaAposBonusHipoteticoCentavos, 13800000);
   assert.equal(r.posicoesNoTabuleiro, 7);
   assert.equal(r.aguardando, 1494);
   assert.equal(r.posicoesPendentes, 1501);
@@ -52,22 +52,22 @@ test('V6 PDFs: 300 giros com 1800 PDFs de 250; extrato dos quatro cofres sem luc
     assert.equal(g.eventos.length, 6);
     assert.deepEqual(g.eventos.map(e => e.etapa), [1, 2, 3, 4, 5, 6]);
     assert.deepEqual(g.eventos.map(e => e.destino), [
-      'LOOP_CENTRO', 'LOOP_ESQUERDA', 'LOOP_CENTRO',
-      'LOOP_DIREITA', 'LOOP_CENTRO', 'LOOP_ESQUERDA'
+      'LOOP_CENTRO', 'LOOP_DIREITA', 'LOOP_CENTRO',
+      'LOOP_ESQUERDA', 'LOOP_CENTRO', 'LOOP_DIREITA'
     ]);
     assert.deepEqual(g.destinoNoGiroCentavos, {
-      LOOP_CENTRO: 75000, LOOP_ESQUERDA: 50000,
-      LOOP_DIREITA: 25000, LOOP_DOURADAS: 0
+      LOOP_CENTRO: 75000, LOOP_ESQUERDA: 25000,
+      LOOP_DIREITA: 50000, LOOP_DOURADAS: 0
     });
     assert.equal(g.acumuladoCentavos.LOOP_CENTRO, g.giro * 75000);
-    assert.equal(g.acumuladoCentavos.LOOP_ESQUERDA, g.giro * 50000);
-    assert.equal(g.acumuladoCentavos.LOOP_DIREITA, g.giro * 25000);
+    assert.equal(g.acumuladoCentavos.LOOP_ESQUERDA, g.giro * 25000);
+    assert.equal(g.acumuladoCentavos.LOOP_DIREITA, g.giro * 50000);
   }
   const csv = csvGiros(r).trimEnd().split('\n');
   assert.equal(csv.length, 301);
   assert.match(csv[0], /^giro,posicao_centro_id,compras_pdf,/);
-  assert.match(csv[1], /^1,1,6,75000,50000,25000,0,/);
-  assert.match(csv.at(-1), /^300,\d+,6,75000,50000,25000,0,22500000,15000000,7500000,0$/);
+  assert.match(csv[1], /^1,1,6,75000,25000,50000,0,/);
+  assert.match(csv.at(-1), /^300,\d+,6,75000,25000,50000,0,22500000,7500000,15000000,0$/);
   console.log('CAIXA_PDF_300_GIROS=' + JSON.stringify({
     pdfs: r.quantidadePdfSimulada, centros: r.giros,
     faturamentoHipotetico: r.faturamentoBrutoHipoteticoCentavos,
@@ -85,12 +85,12 @@ test('V6 PDFs: somente 30 vendas iniciais geram cinco giros e caixa proporcional
   assert.equal(r.giros, 5);
   assert.equal(r.faturamentoBrutoHipoteticoCentavos, 750000);
   assert.deepEqual(r.destinosReferenciaisCentavos, {
-    LOOP_CENTRO: 375000, LOOP_ESQUERDA: 250000,
-    LOOP_DIREITA: 125000, LOOP_DOURADAS: 0
+    LOOP_CENTRO: 375000, LOOP_ESQUERDA: 125000,
+    LOOP_DIREITA: 250000, LOOP_DOURADAS: 0
   });
   assert.equal(r.convitesValidados, 8);
   assert.equal(r.bonusIndicacaoHipoteticoCentavos, 20000);
-  assert.equal(r.saldoReservaAposBonusHipoteticoCentavos, 105000);
+  assert.equal(r.saldoReservaAposBonusHipoteticoCentavos, 230000);
   assert.equal(r.posicoesPendentes, 26);
   assert.equal(r.registroGiros.length, 5);
 });

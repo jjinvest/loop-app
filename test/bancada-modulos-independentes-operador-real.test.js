@@ -356,21 +356,44 @@ test('Distribuição: dois cartões por linha, caixa e douradas largos, valores 
  vm.runInNewContext(office.slice(inicio,fim),ctx);
  const alvo=elemento();
  const f={origem:'RECEBIMENTOS_FICTICIOS_SQLITE',financeiroReal:false,
-  vendasPorTipo:{pdfs:31,cursos:12,fisicos:19},produtos:62,saldoCentavos:250000,
-  destinos:{LOOP_ESQUERDA:10000,LOOP_DIREITA:20000,LOOP_DOURADAS:30000,BONUS:40000,LOOP_CENTRO:50000}};
+  vendasPorTipo:{pdfs:6,cursos:0,fisicos:0},produtos:6,saldoCentavos:0,
+  recebidoCentavos:150000,eventos:6,comissoesPendentesCentavos:0,
+  destinos:{LOOP_ESQUERDA:25000,LOOP_DIREITA:50000,LOOP_DOURADAS:0,BONUS:0,LOOP_CENTRO:75000},
+  ultimos:[
+   {posicao:2,destino:'LOOP_DIREITA',valor:25000},
+   {posicao:4,destino:'LOOP_ESQUERDA',valor:25000},
+   {posicao:6,destino:'LOOP_DIREITA',valor:25000}
+  ]};
  ctx.renderizarQuadroDistribuicao(alvo,f);
  assert.deepEqual(alvo.children.map(x=>x.children.filter(y=>y.className!=='loop03-distribuicao-partes').map(y=>y.textContent)),[
-  ['PDFs vendidos','31','Cursos vendidos','12'],['Produtos físicos vendidos','19'],
-  ['Caixa central','2500'],['Cofre de investimento','100'],['Cofre de reserva','200'],
-  ['Cofre de douradas','300'],['Comissões de bônus','400'],['Participação de lucro dos clientes','500'],['Total pago pela empresa','900']
+  ['PDFs vendidos','6','Cursos vendidos','0'],['Produtos físicos vendidos','0'],
+  ['Caixa central','0'],['Cofre de investimento','250'],['Cofre de reserva','500'],
+  ['Cofre de douradas','0'],['Comissões de bônus','0','Pago: 0 · A pagar: 0'],['Participação de lucro dos clientes','750'],['Total pago pela empresa','750']
  ]);
  assert.deepEqual(alvo.children.map((x,i)=>x.className.includes('loop03-distribuicao-largo')?i:null).filter(x=>x!==null),[2,5,8]);
- assert.deepEqual(alvo.children[8].children[2].children.map(x=>x.children.map(y=>y.textContent)),[['Bônus','400'],['Participação de lucro','500']]);
+ assert.deepEqual(alvo.children[8].children[2].children.map(x=>x.children.map(y=>y.textContent)),[['Bônus','0'],['Participação de lucro','750']]);
  assert.match(css,/#adminFluxoAoVivoDados\.loop03-compras-colunas\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(css,/#adminFluxoAoVivoDados>\.loop03-distribuicao-largo\{\s*grid-column:1\/-1/);
  assert.ok(office.includes("renderizarQuadroDistribuicao($('adminFluxoAoVivoDados'),f)"));
  assert.ok(office.includes("renderizarFinanceiroFluxoTeste($('adminFluxoFinanceiroDados'),f)"));
  assert.throws(()=>ctx.renderizarQuadroDistribuicao(alvo,{...f,produtos:63}),/VENDAS_POR_TIPO_INCONSISTENTES/);
+ const fimFinanceiro=office.indexOf(' async function carregarFinanceiroFluxoTeste(',office.indexOf(' function renderizarFinanceiroFluxoTeste(alvo,f){'));
+ const inicioFinanceiro=office.indexOf(' function renderizarFinanceiroFluxoTeste(alvo,f){');
+ const financeiroCtx={document:{createElement:elemento},moedaCofres:{format:n=>String(n)}};
+ vm.runInNewContext(office.slice(inicioFinanceiro,fimFinanceiro),financeiroCtx);
+ const painelAdmin=elemento();financeiroCtx.renderizarFinanceiroFluxoTeste(painelAdmin,f);
+ const exibidos=Object.fromEntries(painelAdmin.children.slice(0,9).map(x=>[x.children[0].textContent,x.children[1].textContent]));
+ assert.deepEqual(exibidos,{'PDFs recebidos':'6','Caixa inicial':'1500','Caixa restante':'0','Eventos executados':'6','Titulares contemplados':'750','Cofre de investimento':'250','Cofre de reserva':'500','Cofre de douradas':'0','Comissões creditadas':'0'});
+ const iniCofres=office.indexOf(' const cofresIds=Object.freeze({');
+ const fimCofres=office.indexOf(' async function consultarSaldoCompartilhado()',iniCofres);
+ const elementos=new Map();const alvoId=id=>{if(!elementos.has(id))elementos.set(id,elemento());return elementos.get(id)};
+ const cofresCtx={document:{createElement:elemento},$:alvoId,modoOperadorAtual:true,visualTesteModulo:'CATRACA'};
+ vm.runInNewContext(office.slice(iniCofres,fimCofres),cofresCtx);
+ cofresCtx.aplicarSaldoCompartilhado(f);
+ const dinheiroEsperado=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
+ assert.equal(alvoId('loop03CofreInvestimento').textContent,dinheiroEsperado(250));
+ assert.equal(alvoId('loop03CofreReserva').textContent,dinheiroEsperado(500));
+ assert.equal(alvoId('loop03CofreCentral').textContent,dinheiroEsperado(0));
 });
 
 test('saldos do lote são compartilhados por projeção única, sem prova bancária inventada',()=>{

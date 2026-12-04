@@ -128,8 +128,8 @@ test('V6 escala: 2.000 pacotes de seis, 12 mil posicoes, 100 giros, 3A/1B e snap
     }
   }
   assert.deepEqual(cofres, {
-    LOOP_CENTRO: 7500000, LOOP_ESQUERDA: 5000000,
-    LOOP_DIREITA: 2500000, LOOP_DOURADAS: 0
+    LOOP_CENTRO: 7500000, LOOP_ESQUERDA: 2500000,
+    LOOP_DIREITA: 5000000, LOOP_DOURADAS: 0
   });
   console.log('ESTRESSE_V6=' + JSON.stringify({
     pacotes: 2000, posicoesCriadas: total, titulares: donos.size,

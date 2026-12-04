@@ -18,11 +18,12 @@ function semear(b){
  for(const giro of [1,2]){
   const empresa=giro===2,conta=empresa?null:'titular-privado-fixture';
   const valores=[19000,26000,37000,28000,21000,39000];
+  const regra=empresa?{regraDourada:'DOURADA_INTEGRAL_V2'}:
+   {regraDestinacaoInterna:'DESTINACAO_INTERNA_V2'};
   cabecalho.run(giro,100+giro,conta,empresa?'LOOP_DOURADAS':'LOOP_CENTRO',
-   empresa?0:25000,empresa?0:75000,valores.reduce((s,v)=>s+v,0),'{}','2026-11-01');
-  const destinos=[empresa?'LOOP_DOURADAS':'LOOP_CENTRO','LOOP_ESQUERDA',
-   empresa?'LOOP_DOURADAS':'LOOP_CENTRO','LOOP_DIREITA',
-   empresa?'LOOP_DOURADAS':'LOOP_CENTRO','LOOP_ESQUERDA'];
+   empresa?0:25000,empresa?0:75000,valores.reduce((s,v)=>s+v,0),JSON.stringify(regra),'2026-11-01');
+  const destinos=empresa?Array(6).fill('LOOP_DOURADAS'):[
+   'LOOP_CENTRO','LOOP_DIREITA','LOOP_CENTRO','LOOP_ESQUERDA','LOOP_CENTRO','LOOP_DIREITA'];
   for(let i=0;i<6;i++)evento.run(giro,i+1,'venda-'+giro+'-'+i,
    'pedido-privado-'+giro+'-'+i,destinos[i],valores[i]);
   if(!empresa)for(const ordem of [1,3,5])

@@ -2,6 +2,12 @@
 
 Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
 
+## [Em desenvolvimento] — 2026-12-04 — Destinação interna simulada dos cofres
+
+- No ciclo normal de seis eventos, os eventos internos 2, 4 e 6 passam a seguir Reserva, Investimento e Reserva. A simulação de três lançamentos de R$ 250 deve refletir R$ 250 em Investimento e R$ 500 em Reserva nos resumos compartilhados do Operador e da Central.
+- Ciclos históricos sem marcador permanecem sob a regra anterior; novos ciclos registram `DESTINACAO_INTERNA_V2`. `DOURADA_INTEGRAL_V2`, nomes e identificadores dos cofres, bancos ativos e travas financeiras permanecem inalterados.
+- Verificações focadas da regra financeira, cofre espelhado, snapshots e exceção dourada passaram; `node scripts/trava-base-real.js` aprovou 946 arquivos e `test/trava-base-real.test.js` passou com verificador e âncora externa intactos. `npm test` no Termux terminou com 1.808/1.832 aprovados; 23 falhas ocorreram nos fluxos de restauração/backup do ambiente Termux e a falha restante era o manifesto candidato anterior, corrigida e retestada isoladamente. CI Linux permanece pendente. Nenhum banco ativo, saldo real, produção ou branch diferente de `desenvolvimento` foi alterado.
+
 ## [Em desenvolvimento] — 2026-12-03 — Ajustes da Distribuição LOOP
 
 - O resumo financeiro agora prioriza o controle ativo da catraca para modo, giros e meta; caixa fictício permanece informativo e sem autorização de giros.

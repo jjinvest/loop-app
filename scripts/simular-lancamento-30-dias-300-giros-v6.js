@@ -222,10 +222,14 @@ function executarLancamento30Dias({ ondasAdicionais = 59,
         posicaoCentroId: ciclo.centro.id,
         centroEmpresa: ciclo.centro.empresa === true ||
           ciclo.centro.titularOperacional === 'LOOP_EMPRESA',
+        regraDourada:ciclo.vendas[0]?.regraDourada,
+        regraDestinacaoInterna:ciclo.vendas[0]?.regraDestinacaoInterna,
         eventos: ciclo.vendas.map(venda => ({
           vendaId: venda.vendaId,
           ordem: venda.ordem,
-          destinoCofre: venda.destinoCofre
+          destinoCofre: venda.destinoCofre,
+          regraDourada:venda.regraDourada,
+          regraDestinacaoInterna:venda.regraDestinacaoInterna
         }))
       }))
     } : {}),

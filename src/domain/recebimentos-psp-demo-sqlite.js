@@ -5,7 +5,7 @@
 // Confirma/estorna APENAS vendas ficticias prefixadas, em uma transacao
 // atomica com os lancamentos de laboratorio no livro financeiro.
 const {COFRES,MODOS}=require('./financeiro-admin-demo');
-const {DESTINOS}=require('./tabuleiro-loop');
+const {DESTINOS_INTERNOS_V2:DESTINOS}=require('./destino-financeiro-centro-loop');
 const {VENDAS_POR_CICLO}=require('./valor-padrao-loop');
 // Limite de 63 caracteres: IDs internos adicionam prefixos contabil-/receb-.
 const ID=/^[a-z0-9][a-z0-9-]{2,62}$/;
@@ -13,9 +13,7 @@ const TIPOS=Object.freeze({
   CONFIRMAR:'CONFIRMAR_FICTICIO',
   ESTORNAR:'ESTORNAR_FICTICIO'
 });
-const POSICOES=Object.freeze([
-  COFRES.CENTRO,COFRES.ESQUERDA,COFRES.CENTRO,COFRES.DIREITA,COFRES.CENTRO,COFRES.ESQUERDA
-]);
+const POSICOES=DESTINOS;
 function erro(codigo,mensagem){
   const e=new Error(mensagem);
   e.codigo=codigo;
@@ -27,9 +25,11 @@ function validarId(id){
   }
 }
 function validarDestino(){
-  if(DESTINOS.length!==VENDAS_POR_CICLO||POSICOES.some((p,i)=>
-    (p===COFRES.CENTRO)!==(DESTINOS[i]==='PARTICIPANTE')||
-     (DESTINOS[i]==='EMPRESA_INVESTIMENTO'&&p!==COFRES.ESQUERDA))){
+  const esperado=[COFRES.CENTRO,COFRES.DIREITA,COFRES.CENTRO,
+    COFRES.ESQUERDA,COFRES.CENTRO,COFRES.DIREITA];
+  if(DESTINOS.length!==VENDAS_POR_CICLO||
+     DESTINOS.some((p,i)=>p!==esperado[i])||
+     POSICOES.some((p,i)=>p!==DESTINOS[i])){
     throw new Error('Premissa do tabuleiro e do financeiro divergiu');
   }
 }

@@ -6,7 +6,8 @@ const {PISO_VERDE}=require('./plano-posicoes-compra-akitemm');
 const {planoCelcoinPorFotografiaLab}=require('./celcoin-fluxo-sandbox-lab');
 const {CelcoinHistoricoMockSQLite}=require('./celcoin-historico-mock-sqlite');
 const {planejarRecebimentoTresBancos}=require('./plano-roteamento-tres-bancos-lab');
-const {cofreDoEvento,REGRA_DOURADA_LEGADA}=
+const {cofreDoEvento,REGRA_DOURADA_LEGADA,
+ REGRA_DESTINACAO_INTERNA_LEGADA}=
  require('./destino-financeiro-centro-loop');
 const PEDIDO=/^hom-[a-f0-9-]{36}$/;
 const COFRES=['LOOP_CENTRO','LOOP_ESQUERDA','LOOP_DIREITA','LOOP_DOURADAS'];
@@ -144,7 +145,9 @@ class LivroLuzesFinanceirasCandidatoSQLite{
    const cofre=cofreDoEvento({posicaoCentro:{
     empresa:venda.destinoCofre==='LOOP_DOURADAS'
    },ordem:venda.ordem,
-    regraDourada:venda.regraDourada||REGRA_DOURADA_LEGADA});
+    regraDourada:venda.regraDourada||REGRA_DOURADA_LEGADA,
+    regraDestinacaoInterna:venda.regraDestinacaoInterna||
+     REGRA_DESTINACAO_INTERNA_LEGADA});
    if(cofre!==venda.destinoCofre)
     falha('LIVRO_LUZ_DESTINO_NAO_CONCILIADO');
    this.banco.prepare([

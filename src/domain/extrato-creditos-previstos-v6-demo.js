@@ -3,7 +3,9 @@
 // Fonte exclusiva: ciclos V6 concluidos do snapshot validado da ponte e seis
 // compras demonstrativas confirmadas no SQLite por fonte confiavel de teste.
 // Nenhum saldo sacavel, Pix, transferencia ou ajuste de reservas.
-const {cofreDoEvento,centroDoLoop}=require('./destino-financeiro-centro-loop');
+const {cofreDoEvento,centroDoLoop,REGRA_DOURADA_LEGADA,REGRA_DOURADA_INTEGRAL,
+ REGRA_DESTINACAO_INTERNA,
+ REGRA_DESTINACAO_INTERNA_LEGADA}=require('./destino-financeiro-centro-loop');
 
 function extratoCentrosPrevistosV6({ponte,contas,contaId}={}){
   if(!ponte||!contas||!ponte.banco||typeof ponte._restaurar!=='function')
@@ -34,12 +36,26 @@ function extratoCentrosPrevistosV6({ponte,contas,contaId}={}){
     const centro=ciclo.centro;
     if(!centro)throw new Error('Credito previsto: centro ausente');
     const vendas=ciclo.vendas;
+    const regraDourada=centroDoLoop(centro)?
+      (vendas[0].regraDourada||REGRA_DOURADA_LEGADA):REGRA_DOURADA_LEGADA;
+    const regraDestinacaoInterna=!centroDoLoop(centro)?
+      (vendas[0].regraDestinacaoInterna||REGRA_DESTINACAO_INTERNA_LEGADA):
+      REGRA_DESTINACAO_INTERNA_LEGADA;
     for(let i=0;i<6;i++){
       const v=vendas[i];
       if(!v||typeof v.vendaId!=='string'||
         !v.vendaId.startsWith('compra-demo-')||
         v.ciclo!==ciclo.ciclo||v.posicaoCentroId!==centro.id||
-        v.ordem!==i+1||v.destinoCofre!==cofreDoEvento({posicaoCentro:centro,ordem:i+1}))
+        v.ordem!==i+1||v.destinoCofre!==cofreDoEvento({posicaoCentro:centro,
+          ordem:i+1,regraDourada,regraDestinacaoInterna})||
+        (centroDoLoop(centro)?
+         (v.regraDestinacaoInterna!==undefined||
+          (regraDourada===REGRA_DOURADA_INTEGRAL?
+           v.regraDourada!==REGRA_DOURADA_INTEGRAL:v.regraDourada!==undefined)):
+         (v.regraDourada!==undefined||
+          (regraDestinacaoInterna===REGRA_DESTINACAO_INTERNA?
+           v.regraDestinacaoInterna!==REGRA_DESTINACAO_INTERNA:
+           v.regraDestinacaoInterna!==undefined))))
         throw new Error('Credito previsto: historico de eventos divergente');
       const pedido=v.vendaId.slice('compra-demo-'.length);
       if(!compraVigente.get(pedido)||

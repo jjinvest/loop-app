@@ -160,7 +160,7 @@ test('livro da Distribuição roteia roxos, pretos e seis eventos da dourada, co
  lote.comandar({acao:'CATRACA_PREPARAR_100',idOperacao:'preparar-cofres-prova'});
  lote.comandar({acao:'CATRACA_ABRIR_PORTEIRA',idOperacao:'porteira-start-cofres-isolado'});
  lote.comandar({acao:'CATRACA_INICIAR',idOperacao:'start-cofres-isolado'});
- const destinos=['LOOP_CENTRO','LOOP_ESQUERDA','LOOP_CENTRO','LOOP_DIREITA','LOOP_CENTRO','LOOP_ESQUERDA'];
+ const destinos=['LOOP_CENTRO','LOOP_DIREITA','LOOP_CENTRO','LOOP_ESQUERDA','LOOP_CENTRO','LOOP_DIREITA'];
  let eventosDourados=0;
  for(let i=0;i<100;i++){
   const antes=lote.consultar().catraca;

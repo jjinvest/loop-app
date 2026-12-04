@@ -2,7 +2,9 @@
 
 // Somente auditoria MATEMATICA de compras PDF hipoteticas: nunca dinheiro,
 // credito, lucro, extrato bancario ou autorizacao de saque.
-const { cofreDoEvento } = require('./destino-financeiro-centro-loop');
+const {cofreDoEvento,REGRA_DOURADA_LEGADA,REGRA_DOURADA_INTEGRAL,
+ REGRA_DESTINACAO_INTERNA_LEGADA,REGRA_DESTINACAO_INTERNA}=
+ require('./destino-financeiro-centro-loop');
 
 function inteiro(valor, campo, minimo = 0) {
   if (!Number.isSafeInteger(valor) || valor < minimo)
@@ -74,9 +76,15 @@ function auditarCaixaPdfV6({
           evento.ordem !== j + 1)
         throw new Error('Evento repetido ou fora de ordem');
       vistos.add(evento.vendaId);
+      const regraDourada=ciclo.centroEmpresa?
+        (evento.regraDourada||ciclo.regraDourada||REGRA_DOURADA_LEGADA):
+        REGRA_DOURADA_LEGADA;
+      const regraDestinacaoInterna=!ciclo.centroEmpresa?
+        (evento.regraDestinacaoInterna||ciclo.regraDestinacaoInterna||
+         REGRA_DESTINACAO_INTERNA_LEGADA):REGRA_DESTINACAO_INTERNA_LEGADA;
       const correto = cofreDoEvento({
         posicaoCentro: { empresa: ciclo.centroEmpresa },
-        ordem: evento.ordem
+        ordem: evento.ordem,regraDourada,regraDestinacaoInterna
       });
       if (evento.destinoCofre !== correto ||
           !Object.hasOwn(destinos, correto))

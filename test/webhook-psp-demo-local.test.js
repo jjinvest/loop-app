@@ -194,7 +194,8 @@ test('cenario reserva: so o valor de fornecedor reservado entra no livro, sem sp
   const livro=await saldo(url);
   assert.equal(livro.lancamentosRegistrados,3);
   assert.equal(cofre(livro,COFRES.DISTRIBUIDOR),30000);
-  assert.equal(cofre(livro,COFRES.ESQUERDA),10000);
+  assert.equal(cofre(livro,COFRES.DIREITA),10000);
+  assert.equal(cofre(livro,COFRES.ESQUERDA),0);
   assert.equal(cofre(livro,COFRES.COMERCIAL),20000);
   assert.equal((await enviar(url,payload('pag-reserva-02','evt-estorno-reserva','ESTORNAR_FICTICIO'))).status,200);
   assert.equal((await saldo(url)).lancamentosRegistrados,6);

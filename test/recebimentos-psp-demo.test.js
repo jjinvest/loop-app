@@ -96,7 +96,7 @@ test('estorno so apos confirmacao e gera saidas sem apagar entradas ou simular r
     recebimentos.registrarEvento({
       pagamentoId:'pag-reserva-02',eventoId:'evt-conf-reserva',tipo:TIPOS.CONFIRMAR
     });
-    assert.equal(quantia(razao.consultar(),COFRES.ESQUERDA),10000);
+    assert.equal(quantia(razao.consultar(),COFRES.DIREITA),10000);
     assert.equal(quantia(razao.consultar(),COFRES.COMERCIAL),20000);
     assert.equal(quantia(razao.consultar(),COFRES.DISTRIBUIDOR),30000);
     const estorno=recebimentos.registrarEvento({
@@ -105,11 +105,11 @@ test('estorno so apos confirmacao e gera saidas sem apagar entradas ou simular r
     assert.equal(estorno.lancamentosRegistrados,3);
     const l=razao.consultar();
     assert.equal(l.lancamentosRegistrados,6);
-    assert.equal(quantia(l,COFRES.ESQUERDA),0);
+    assert.equal(quantia(l,COFRES.DIREITA),0);
     assert.equal(quantia(l,COFRES.COMERCIAL),0);
     assert.equal(quantia(l,COFRES.DISTRIBUIDOR),0);
-    assert.equal(l.caixas.find(x=>x.id===COFRES.ESQUERDA).entradasAcumuladasCentavos,10000);
-    assert.equal(l.caixas.find(x=>x.id===COFRES.ESQUERDA).saidasAcumuladasCentavos,10000);
+    assert.equal(l.caixas.find(x=>x.id===COFRES.DIREITA).entradasAcumuladasCentavos,10000);
+    assert.equal(l.caixas.find(x=>x.id===COFRES.DIREITA).saidasAcumuladasCentavos,10000);
     assert.equal(recebimentos.registrarEvento({
       pagamentoId:'pag-reserva-02',eventoId:'evt-est-reserva',tipo:TIPOS.ESTORNAR
     }).repetido,true);
@@ -137,8 +137,8 @@ test('IDs e ordem de destino seguem tabuleiro; outras vendas nao sao processadas
     const l=razao.consultar();
     assert.equal(l.lancamentosRegistrados,12);
     assert.equal(quantia(l,COFRES.CENTRO),30000);
-    assert.equal(quantia(l,COFRES.ESQUERDA),20000);
-    assert.equal(quantia(l,COFRES.DIREITA),10000);
+    assert.equal(quantia(l,COFRES.ESQUERDA),10000);
+    assert.equal(quantia(l,COFRES.DIREITA),20000);
     assert.equal(quantia(l,COFRES.COMERCIAL),120000);
     assert.throws(()=>recebimentos.registrarEvento({
       pagamentoId:'pagamento-inventado',eventoId:'evt-qualquer',tipo:TIPOS.CONFIRMAR

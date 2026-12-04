@@ -28,8 +28,8 @@ function salvarSimulador(ponte,sim){
  `).run(JSON.stringify(sim.exportarSnapshot()));
 }
 const GOLD=Array(6).fill('LOOP_DOURADAS');
-const RED=['LOOP_CENTRO','LOOP_ESQUERDA','LOOP_CENTRO',
- 'LOOP_DIREITA','LOOP_CENTRO','LOOP_ESQUERDA'];
+const RED=['LOOP_CENTRO','LOOP_DIREITA','LOOP_CENTRO',
+ 'LOOP_ESQUERDA','LOOP_CENTRO','LOOP_DIREITA'];
 
 async function criarReservaFicticia(fixture,{quantidade=12}={}){
  const {repo,ponte,contas,comprovantes}=fixture;

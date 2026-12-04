@@ -61,7 +61,7 @@ test('ponte inicia somente com pedidos e pagamentos ficticios de ID imutavel',as
   assert.equal(a.parcelaLoopCentavos,10000);
   assert.equal(a.sobraBrutaCentavos,20000);
   assert.equal(a.destinoCofre,COFRES.CENTRO);
-  assert.equal(b.destinoCofre,COFRES.ESQUERDA);
+  assert.equal(b.destinoCofre,COFRES.DIREITA);
   assert.equal(a.catracaMovimentada,false);
   assert.equal(a.posicaoCriada,false);
   assert.equal(catalogo.listar().length,0);

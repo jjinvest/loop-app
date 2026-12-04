@@ -2,11 +2,11 @@
 
 // Snapshots sao somente para testes e preparacao da futura persistencia.
 // NAO constituem banco de dados, comprovantes de venda ou registros financeiros.
-const { DESTINOS } = require('./tabuleiro-loop');
-const {
- cofreDoEvento,origemDoCentro,centroDoLoop,
- REGRA_DOURADA_INTEGRAL,REGRA_DOURADA_LEGADA
-}=require('./destino-financeiro-centro-loop');
+const { DESTINOS, DESTINOS_LEGADOS } = require('./tabuleiro-loop');
+const {cofreDoEvento,origemDoCentro,centroDoLoop,
+ REGRA_DOURADA_INTEGRAL,REGRA_DOURADA_LEGADA,
+ REGRA_DESTINACAO_INTERNA,REGRA_DESTINACAO_INTERNA_LEGADA}=
+ require('./destino-financeiro-centro-loop');
 
 function exigir(condicao, mensagem) {
   if (!condicao) throw new Error('Snapshot LOOP invalido: ' + mensagem);
@@ -140,23 +140,35 @@ function restaurarSnapshot(snapshot, criarLoop) {
   const idsVendas = new Set();
   function conferirVenda(v, indice, ciclo, centro, legadoV5=false) {
     exigir(objeto(v) && texto(v.vendaId) && v.ordem === indice + 1 &&
-      v.ciclo === ciclo && v.posicaoCentroId === centro.id &&
-      v.destinoPrevisto === DESTINOS[indice], 'registro do ciclo invalido');
-    // Na versao V6, o destino e determinado pelo centro real, dourado
-    // ou desistente no instante da venda, nunca por um campo arbitrario
-    // de snapshot. Preservar os registros historicos V5 sem esse campo.
+      v.ciclo === ciclo && v.posicaoCentroId === centro.id,
+      'registro do ciclo invalido');
+    // Ausencia de marcador significa regra V1: snapshots e ciclos antigos
+    // continuam validos com a destinacao original, sem reclassificacao.
+    const dourado=centroDoLoop(centro);
     const regraDourada=v.regraDourada||REGRA_DOURADA_LEGADA;
-    exigir(v.regraDourada===undefined||
-     (centroDoLoop(centro)&&v.regraDourada===REGRA_DOURADA_INTEGRAL),
+    const regraInterna=v.regraDestinacaoInterna||REGRA_DESTINACAO_INTERNA_LEGADA;
+    exigir(dourado?
+     (v.regraDourada===undefined||v.regraDourada===REGRA_DOURADA_INTEGRAL):
+     v.regraDourada===undefined,
      'versao da distribuicao dourada invalida');
+    exigir(dourado?v.regraDestinacaoInterna===undefined:
+     (v.regraDestinacaoInterna===undefined||
+      v.regraDestinacaoInterna===REGRA_DESTINACAO_INTERNA),
+     'versao da destinacao interna invalida');
+    exigir(dourado?v.regraDestinacaoInterna===undefined:v.regraDourada===undefined,
+     'regras de destino incompatíveis');
+    const regraNova=dourado?v.regraDourada===REGRA_DOURADA_INTEGRAL:
+     v.regraDestinacaoInterna===REGRA_DESTINACAO_INTERNA;
+    const destinosPrevistos=regraNova?DESTINOS:DESTINOS_LEGADOS;
+    exigir(v.destinoPrevisto===destinosPrevistos[indice],
+     'destino previsto do ciclo invalido');
     const destinoCorreto=cofreDoEvento({posicaoCentro:centro,ordem:indice+1,
-     regraDourada});
+     regraDourada,regraDestinacaoInterna:regraInterna});
     const origemCorreta=origemDoCentro(centro);
-    const dourada=centroDoLoop(centro);
     exigir(legadoV5||(
       v.destinoCofre===destinoCorreto &&
       v.origemTitularCentro===origemCorreta &&
-      (dourada?v.destinoParticipanteDoCentro==='LOOP_DOURADAS':
+      (dourado?v.destinoParticipanteDoCentro==='LOOP_DOURADAS':
        v.destinoParticipanteDoCentro===undefined)
     ),'destino financeiro do ciclo divergente da titularidade central');
     if(legadoV5){
@@ -166,7 +178,7 @@ function restaurarSnapshot(snapshot, criarLoop) {
        (v.destinoCofre===undefined||v.destinoCofre===destinoCorreto)&&
        (v.origemTitularCentro===undefined||v.origemTitularCentro===origemCorreta)&&
        (v.destinoParticipanteDoCentro===undefined||
-         (dourada&&v.destinoParticipanteDoCentro==='LOOP_DOURADAS')),
+         (dourado&&v.destinoParticipanteDoCentro==='LOOP_DOURADAS')),
        'marcador financeiro historico divergente'
       );
     }
@@ -174,10 +186,15 @@ function restaurarSnapshot(snapshot, criarLoop) {
     idsVendas.add(v.vendaId);
   }
   function conferirVersaoCiclo(vendasDoCentro,centro){
-    if(!centroDoLoop(centro))return;
-    const versoes=new Set(vendasDoCentro.map(v=>
-     v.regraDourada||REGRA_DOURADA_LEGADA));
-    exigir(versoes.size<=1,'um ciclo dourado nao pode misturar regras V1 e V2');
+    const dourado=centroDoLoop(centro);
+    const versoes=new Set(vendasDoCentro.map(v=>dourado?
+     (v.regraDourada||REGRA_DOURADA_LEGADA):
+     (v.regraDestinacaoInterna||REGRA_DESTINACAO_INTERNA_LEGADA)));
+    exigir(versoes.size<=1,'um ciclo nao pode misturar regras de destinacao');
+    if(dourado)exigir(vendasDoCentro.every(v=>v.regraDestinacaoInterna===undefined),
+     'ciclo dourado nao usa regra interna normal');
+    else exigir(vendasDoCentro.every(v=>v.regraDourada===undefined),
+     'ciclo normal nao usa regra dourada');
   }
   concluidos.forEach((completo, i) => {
     exigir(objeto(completo) && completo.ciclo === i+1 &&

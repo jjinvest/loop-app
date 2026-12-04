@@ -8,8 +8,9 @@ const { STATUS_CONFIRMADO }=require('./processador-pedidos-simulados');
 const {ConfiguracaoValorLoopDemoSQLite}=require('./configuracao-valor-loop-demo-sqlite');
 const {IndicacoesLinksComissoesDemoSQLite}=require('./indicacoes-links-comissoes-demo-sqlite');
 const {cofreDoEvento,origemDoCentro,centroDoLoop,
- REGRA_DOURADA_LEGADA}=require('./destino-financeiro-centro-loop');
-const {DESTINOS}=require('./tabuleiro-loop');
+ REGRA_DOURADA_LEGADA,REGRA_DOURADA_INTEGRAL,
+ REGRA_DESTINACAO_INTERNA,REGRA_DESTINACAO_INTERNA_LEGADA}=require('./destino-financeiro-centro-loop');
+const {DESTINOS,DESTINOS_LEGADOS}=require('./tabuleiro-loop');
 const {PreLancamentoCofresV6DemoSQLite}=require('./prelancamento-cofres-v6-demo-sqlite');
 const {ConciliacaoCofresV6DemoSQLite}=require('./conciliacao-cofres-v6-demo-sqlite');
 const {disponibilidadeCofreDemo}=require('./disponibilidade-cofres-v6-demo-sqlite');
@@ -859,10 +860,15 @@ class PonteComprasConvitesDemoSQLite{
   const seisEventos=vendas.length===DESTINOS.length;
   const resultados=vendas.map((v,i)=>{
    const ordem=i+1;
+   const regraDourada=v.regraDourada||REGRA_DOURADA_LEGADA;
+   const regraDestinacaoInterna=v.regraDestinacaoInterna||REGRA_DESTINACAO_INTERNA_LEGADA;
    const cofrePrevisto=cofreDoEvento({posicaoCentro:centro,ordem,
-     regraDourada:v.regraDourada||REGRA_DOURADA_LEGADA});
+     regraDourada,regraDestinacaoInterna});
+   const destinoPrevisto=regraDourada===REGRA_DOURADA_INTEGRAL||
+    regraDestinacaoInterna===REGRA_DESTINACAO_INTERNA?DESTINOS[i]:
+    DESTINOS_LEGADOS[i];
    const correto=v.ordem===ordem&&v.posicaoCentroId===centro.id&&
-    v.destinoPrevisto===DESTINOS[i]&&v.ciclo===cicloNumero&&
+    v.destinoPrevisto===destinoPrevisto&&v.ciclo===cicloNumero&&
     v.destinoCofre===cofrePrevisto;
    return {ordem,cofrePrevisto,cofreRegistrado:v.destinoCofre||null,
     vendaId:v.vendaId,registroCoerente:correto,
