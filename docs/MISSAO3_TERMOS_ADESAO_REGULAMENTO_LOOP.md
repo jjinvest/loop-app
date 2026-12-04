@@ -57,7 +57,7 @@ Sem alterar o texto, sua hash SHA-256, o modal ou o CSS aprovados, esta revisão
 
 ## Validação da retomada
 
-- 10 testes direcionados passaram: versionamento/hash imutável, rejeição sem verificador externo, bloqueio por ausência das quatro classes de prova, vínculo de lançamento com pedido/indicação, limite de cobertura, prevenção de duplicidade, conservação dos aceites e preservação do saldo lido.
-- Testes de aceite HTTP e SQLite seguem em bancos em memória. A bateria geral anterior de 1.839 testes não foi repetida localmente; o CI Linux final desta retomada será executado na branch `desenvolvimento`.
-- Sem mudança visual, motor, cofres, filas, catraca, relógio ou saldos. A validação visual Chromium já documentada para a mesma interface permanece aplicável; nenhuma tela foi alterada nesta retomada.
+- 10 testes direcionados passaram: versionamento/hash imutável, rejeição sem verificador externo, bloqueio por ausência das quatro classes de prova, vínculo de lançamento com pedido/indicação, limite de cobertura, prevenção de duplicidade, conservação dos aceites e preservação do saldo lido. A verificação local da trava passou; 955 arquivos conferidos.
+- CI Linux final do commit `3d432aa106774c2827723565ed714fd999cb64a8`: 1.843/1.843 testes aprovados no [run 47361478940](https://github.com/jjinvest/loop-app/actions/runs/47361478940). Chromium passou na minuta ([47361478941](https://github.com/jjinvest/loop-app/actions/runs/47361478941)), Central ([47361479422](https://github.com/jjinvest/loop-app/actions/runs/47361479422)) e Distribuição ([47361479117](https://github.com/jjinvest/loop-app/actions/runs/47361479117)). Não repeti a suíte geral localmente.
+- Sem mudança visual, motor, cofres, filas, catraca, relógio ou saldos. O workflow Chromium revalidou a tela da minuta aprovada em computador e celular; nenhum arquivo visual foi alterado nesta retomada.
 - Resultado de negócio permanece **NÃO PRONTO PARA ADESÕES**: revisão jurídica, evidências financeiras e publicações comerciais reais pendentes. Nenhuma cláusula foi alterada para contornar essas dependências.
