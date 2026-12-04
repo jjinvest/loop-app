@@ -15,6 +15,8 @@ const {montarAdminComercialAprovado}=
  require('./interface-admin-comercial-aprovada');
 const {montarRotasCatalogoMidiaOperador}=
  require('./rotas-catalogo-midia-operador');
+const {montarRotasFornecedoresUniversais}=
+ require('./rotas-fornecedores-universais');
 const {BannersLojaAkitemmRealSQLite}=
  require('./banners-loja-akitemm-real-sqlite');
 const {consultarCofresOperador}=
@@ -461,6 +463,8 @@ function montarGatewayAdminComercial(app,{
   anunciosManuais,entregaLocal,classificacaoLoop:classificacaoProdutos,
   autorizarOperador:proteger,validarCsrf
  });
+ montarRotasFornecedoresUniversais({app,anunciosManuais,
+  autorizarOperador:proteger,validarCsrf});
  app.get('/administrador/entrar',(req,res)=>{
   if(sessoes.sessao(cookieValor(req)))
    return res.redirect(303,'/administrador');

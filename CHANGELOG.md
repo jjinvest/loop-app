@@ -9,6 +9,14 @@ Registro central de alterações. Histórico anterior preservado no [índice vig
 - Nicks passam a comparar caixa de letras, a troca exige sessão, CSRF, senha atual e confirmação de CPF, e aliases mantêm links anteriores. A migração NOCASE preserva dados e FKs; o backup cifrado valida e cobre aliases.
 - Testes direcionados de identidade, API, motor, caixa e renderer aprovados conforme [relatório desta revisão](docs/AJUSTES_FINAIS_DISTRIBUICAO_ESPELHAMENTO_03DEZ2026.md). Validação visual em navegador, superfície de visitante e restauração no Termux permanecem pendentes; nenhuma promoção ou publicação executada.
 
+## [Em desenvolvimento] — 2026-12-04 — Estrutura universal de fornecedores AKITEMM
+
+- Acrescentado contrato versionado v2 de adaptador, mantendo v1; suporte explícito a conexão Sandbox, catálogo validado, disponibilidade, cobertura, frete, status, rastreamento, envio idempotente, cancelamento e devolução.
+- Adicionado registro SQLite multi-fornecedor: credenciais apenas por referência externa, tentativas sem payload, eventos hash de sincronização, catálogo em revisão sem publicação e operações com bloqueio de reenvio após timeout indeterminado.
+- Conectadas rotas da Central com autenticação e CSRF e painel compatível com a identidade existente. Produção bloqueia sincronização e despacho Sandbox; checkout e dinheiro real continuam bloqueados.
+- Documentação: Guia de adaptadores e Integrações externas.
+- Testes direcionados finais: 39 aprovados, 0 falhas, 0 ignorados, incluindo oito casos universais, contratos v1, Central autenticada, cadastro manual/CSV, catálogo, outbox, idempotência e financeiro bloqueado. Trava REAL local aprovada com 946 entradas; CI Linux e Chromium aguardam a publicação deste commit em desenvolvimento.
+
 ## [Em desenvolvimento] — 2026-12-01
 
 ### Organização

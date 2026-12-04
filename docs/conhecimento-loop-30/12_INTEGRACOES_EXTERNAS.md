@@ -69,4 +69,10 @@ Nenhum módulo desta tabela está liberado para operação real. As adaptações
 - Para avançar cada PSP/banco: credenciais de sandbox autorizadas por titular, documentação/escopo de API e webhooks, contas de teste, referências fictícias e comprovantes de homologação por etapa (recebimento, split e pagamento), além de autorização para consultar esses ambientes. Mercado Pago e Inter ainda precisam da implementação do adaptador após definição formal do fluxo.
 - Não foram consultados segredos locais, bancos ativos nem serviços externos; operações reais, checkout, cobranças, split, transferências e saques continuam desabilitados.
 
+### Estrutura universal AKITEMM — 2026-12-04
+
+O cadastro manual/CSV anterior permanece compatível. Foi adicionada uma interface administrativa para adaptadores API registrados explicitamente, com credencial referenciada fora do banco, configuração multi-fornecedor, tentativas sem payload, eventos de sincronização com hash e cópia de catálogo não publicável. O contrato v2 separa verificação Sandbox, catálogo, disponibilidade, cobertura, frete, pedido, status, rastreamento, cancelamento e devolução. A documentação de implementação está em [Guia de adaptadores](../GUIA_ADAPTADORES_FORNECEDORES_AKITEMM.md).
+
+O ambiente de produção bloqueia as chamadas operacionais Sandbox. Antes de aceitar um despacho no Sandbox, a implementação exige conexão validada, disponibilidade atual por SKU/quantidade, cobertura regional e cotação de frete. Chave idempotente repetida não duplica envio; timeout permanece indeterminado e não reenvia automaticamente. Catálogo sincronizado não altera produtos públicos, estoque vendável ou checkout. Não foi integrado fornecedor real nem afirmada homologação. Credenciais, documentação, contrato, regiões e ambiente de teste do parceiro permanecem dependências externas.
+
 [Voltar ao índice geral](README.md).

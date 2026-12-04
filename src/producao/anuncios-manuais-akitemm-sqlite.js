@@ -4,12 +4,16 @@
 const ID=/^[A-Za-z0-9_-]{1,80}$/;
 const {CanaisFornecedorAkitemmSQLite}=require('./canais-fornecedor-akitemm-sqlite');
 const {RascunhosCadastroAkitemmSQLite}=require('./rascunhos-cadastro-akitemm-sqlite');
+const {RegistroFornecedores}=require('../integracoes/registro-fornecedores');
+const {FornecedoresUniversaisSQLite}=require('./fornecedores-universais-sqlite');
 function falha(c){const e=new Error(c);e.codigo=c;throw e;}
 const limite=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const texto=(s,max)=>typeof s==='string'&&s.length<=max&&
  !/[\u0000-\u001f\u007f]/.test(s);
 class AnunciosManuaisAkitemmSQLite{
- constructor({banco,auditoria=null,agora=()=>Date.now()}={}){
+ constructor({banco,auditoria=null,agora=()=>Date.now(),
+  registroFornecedores=new RegistroFornecedores(),resolverCredencial=ref=>process.env[ref]||null,
+  nodeEnv=process.env.NODE_ENV||'development'}={}){
   if(typeof banco?.prepare!=='function'||typeof banco?.exec!=='function'||
     typeof agora!=='function'||(auditoria&&auditoria.db!==banco))
    falha('ANUNCIO_OPERADOR_BANCO_INVALIDO');
@@ -36,6 +40,8 @@ class AnunciosManuaisAkitemmSQLite{
   this.rascunhos=new RascunhosCadastroAkitemmSQLite({banco,agora});
   // Canal separado: preserva o CHECK legado PROPRIO/API e seus registros.
   this.canais=new CanaisFornecedorAkitemmSQLite({banco,auditoria,agora});
+  this.fornecedores=new FornecedoresUniversaisSQLite({banco,
+   registro:registroFornecedores,resolverCredencial,auditoria,agora,nodeEnv});
  }
  consultar(produtoId){
   if(!ID.test(produtoId))falha('ANUNCIO_PRODUTO_INVALIDO');
