@@ -3,12 +3,13 @@ process.env.NODE_ENV='test';
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {DatabaseSync}=require('node:sqlite');
-const {createHmac,randomUUID}=require('node:crypto');
+const {createHmac,randomBytes,randomUUID}=require('node:crypto');
 const {VERSAO,TEXTO,HASH,documentoParticipacao}=
  require('../src/producao/regulamento-participacao-loop-v1');
 const {AceiteRegulamentoParticipacaoSQLite,cpfValido}=
  require('../src/producao/aceite-regulamento-participacao-sqlite');
 const {prepararGovernancaTeste}=require('./apoio/governanca-regulamento-fixture');
+const {AuditoriaOperacionalSQLite}=require('../src/producao/auditoria-operacional-sqlite');
 const chave=Buffer.alloc(32,0x47);
 const titulares=[
  {id:'titular-'+randomUUID(),cpf:'52998224725',posicoes:[17]},
@@ -26,10 +27,11 @@ function criar(){
  const motor={banco,consultar({titularId}){const t=titulares.find(x=>x.id===titularId);return {minhasPosicoes:t?t.posicoes.map(numero=>({numero})):[]};}};
  let ts=1800000000000;
  const controles=prepararGovernancaTeste(banco,{agora:()=>++ts});
- const aceite=new AceiteRegulamentoParticipacaoSQLite({banco,motor,chaveCpf:chave,
+ const auditoria=new AuditoriaOperacionalSQLite({banco,chaveAuditoria:randomBytes(32),agora:()=>++ts});
+ const aceite=new AceiteRegulamentoParticipacaoSQLite({banco,motor,chaveCpf:chave,auditoria,
   agora:()=>++ts,aceiteEnsaioAtivo:true,governanca:controles.governanca,
   criteriosComerciaisVersao:controles.criterios.versao,politicaPrivacidadeVersao:controles.privacidade.versao});
- return {banco,motor,aceite,controles};
+ return {banco,motor,aceite,controles,auditoria};
 }
 function dados(titular=titulares[0],overrides={}){
  return {titularId:titular.id,posicaoId:titular.posicoes[0],cpf:titular.cpf,
@@ -59,7 +61,7 @@ test('revisão bloqueia confirmação e não cria registros',()=>{
  banco.close();
 });
 test('aceite autenticado persiste uma única vez, confere titularidade e conserva o texto aceito',()=>{
- const {banco,aceite}=criar();
+ const {banco,aceite,auditoria}=criar();
  const primeiro=aceite.confirmar(dados());
  assert.equal(primeiro.repetido,false);
  assert.equal(primeiro.posicaoId,17);
@@ -78,6 +80,10 @@ test('aceite autenticado persiste uma única vez, confere titularidade e conserv
  assert.equal(lido.privacidade_versao,'PRIVACIDADE-TESTE-1');
  assert.equal(lido.confirmado_em,primeiro.confirmadoEm);
  assert.equal(aceite.verificar().aceites,1);
+ assert.equal(aceite.verificar().auditoriaIntegrada,true);
+ assert.equal(auditoria.verificar().total,1);
+ assert.equal(banco.prepare("SELECT COUNT(*) AS n FROM loja_real_auditoria_admin WHERE acao='LOOP_REG_ACEITE_PARTICIPACAO_REGISTRADO'").get().n,1);
+ assert.doesNotMatch(auditoria.listar().map(x=>JSON.stringify(x)).join(' '),/52998224725|11144477735|cpf/i);
  assert.throws(()=>banco.prepare('UPDATE loop_real_aceites_participacao_ensaio SET hash=? WHERE posicao_id=17').run('0'.repeat(64)),/ACEITE_PARTICIPACAO_IMUTAVEL/);
  assert.throws(()=>banco.prepare('DELETE FROM loop_real_aceites_participacao_ensaio WHERE posicao_id=17').run(),/ACEITE_PARTICIPACAO_IMUTAVEL/);
  banco.close();

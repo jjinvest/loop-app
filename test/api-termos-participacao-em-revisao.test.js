@@ -14,6 +14,7 @@ const {VERSAO,HASH,TEXTO}=
 const {AceiteRegulamentoParticipacaoSQLite}=
  require('../src/producao/aceite-regulamento-participacao-sqlite');
 const {prepararGovernancaTeste}=require('./apoio/governanca-regulamento-fixture');
+const {AuditoriaOperacionalSQLite}=require('../src/producao/auditoria-operacional-sqlite');
 const {MotorLoopIntegradoSQLite}=
  require('../src/producao/motor-loop-integrado-sqlite');
 const ORIGEM='https://participacao.example.invalid';
@@ -89,7 +90,8 @@ test('API isolada registra aceite autenticado, idempotente e por posição, sem 
  const posicaoBia=motor.registrarCompraEnsaio({titularId:b.titularId,pedidoId:'pedido-bia-21'}).posicaoId;
  const positions=new Map([[a.titularId,[posicaoAna]],[b.titularId,[posicaoBia]]]);
  const controles=prepararGovernancaTeste(banco,{criarLivro:false});
- const servico=new AceiteRegulamentoParticipacaoSQLite({banco,motor,chaveCpf:chaveEmail,aceiteEnsaioAtivo:true,
+ const auditoria=new AuditoriaOperacionalSQLite({banco,chaveAuditoria:randomBytes(32)});
+ const servico=new AceiteRegulamentoParticipacaoSQLite({banco,motor,chaveCpf:chaveEmail,auditoria,aceiteEnsaioAtivo:true,
   governanca:controles.governanca,criteriosComerciaisVersao:controles.criterios.versao,
   politicaPrivacidadeVersao:controles.privacidade.versao});
  const app=criarAppIdentidadeLoop({contas,motorLoop:motor,
@@ -133,4 +135,6 @@ test('API isolada registra aceite autenticado, idempotente e por posição, sem 
  assert.equal(motor.consultar({titularId:a.titularId}).minhasPosicoes[0].numero,posicaoAna);
  assert.equal(banco.prepare('SELECT COUNT(*) AS n FROM loop_real_aceites_participacao_ensaio').get().n,1);
  assert.equal(banco.prepare('SELECT cpf_hmac FROM loop_real_aceites_participacao_ensaio').get().cpf_hmac.length,64);
+ assert.equal(auditoria.verificar().total,1);
+ assert.equal(banco.prepare("SELECT COUNT(*) AS n FROM loja_real_auditoria_admin WHERE acao='LOOP_REG_ACEITE_PARTICIPACAO_REGISTRADO'").get().n,1);
 });

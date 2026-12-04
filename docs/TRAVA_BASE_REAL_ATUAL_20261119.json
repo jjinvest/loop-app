@@ -1316,7 +1316,7 @@
     },
     {
       "path": "src/producao/aceite-regulamento-participacao-sqlite.js",
-      "sha": "4fdce664279582158e083bb86535aa956595a0e1"
+      "sha": "77ffa340677f9c3abd26dd600b169c054fe568d7"
     },
     {
       "path": "src/producao/adaptadores-psp-readonly.js",
@@ -1352,7 +1352,7 @@
     },
     {
       "path": "src/producao/auditoria-operacional-sqlite.js",
-      "sha": "12d826760299dd99671c7a10fa9cd75272c72ad4"
+      "sha": "418e00f446dc4b36f1a88882261c32872e0c00f4"
     },
     {
       "path": "src/producao/avaliacoes-produto-akitemm-sqlite.js",
@@ -1516,7 +1516,7 @@
     },
     {
       "path": "src/producao/gateway-admin-comercial.js",
-      "sha": "fff49c6cb701d85e943ee22550194c2813a31185"
+      "sha": "99099e50ff47b01cfda8022749c12be4c2dbc82d"
     },
     {
       "path": "src/producao/governanca-regulamento-participacao-ensaio-sqlite.js",
@@ -1720,7 +1720,7 @@
     },
     {
       "path": "src/producao/servidor-identidade-loop.js",
-      "sha": "cc13993df63e57a5a5d58ad0cfac5f393928e8be"
+      "sha": "b2df744a20ed13687f74b9ea9f399ee53e5b875a"
     },
     {
       "path": "src/producao/sessao-admin-comercial-sqlite.js",
@@ -1940,7 +1940,7 @@
     },
     {
       "path": "test/aceite-regulamento-participacao-sqlite.test.js",
-      "sha": "8a7e4f5c5ebcf10208c22c5d0f89eefedcf814aa"
+      "sha": "3d9b27ff6911d40685cdeca52655209e7e96465d"
     },
     {
       "path": "test/adaptadores-psp-readonly.test.js",
@@ -2087,12 +2087,16 @@
       "sha": "b32d03feceebc750ea055a1100cb3e668319ba9c"
     },
     {
+      "path": "test/api-governanca-regulamento-autenticada.test.js",
+      "sha": "b7e580d835958c7cfc1bb590f21b92268d90086a"
+    },
+    {
       "path": "test/api-identidade-real-sem-pagamentos.test.js",
       "sha": "b97a927aa8c2a86e07a9925f2f0989465f2fdba3"
     },
     {
       "path": "test/api-termos-participacao-em-revisao.test.js",
-      "sha": "53853cb974e6c79b73961f77c643a4197f3065e0"
+      "sha": "76ebe8e3653b5d036b9e9eb232949af8f284e025"
     },
     {
       "path": "test/apoio/governanca-regulamento-fixture.js",

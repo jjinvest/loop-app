@@ -35,7 +35,8 @@ function montarGatewayAdminComercial(app,{
  pedidosComerciais=null,
  motorLoop=null,operacaoCatraca=null,consultarSaldosCofres=null,
  integradorComercialEnsaio=null,jornadaComercialEnsaio=null,
- recuperacaoReservas=null,classificacaoLoop=null,bancadaOperacional=null,origemHttps
+ recuperacaoReservas=null,classificacaoLoop=null,bancadaOperacional=null,
+ governancaRegulamento=null,origemHttps
 }={}){
  if(typeof sessoes?.autenticar!=='function'||
     typeof sessoes?.sessao!=='function'||
@@ -72,6 +73,24 @@ function montarGatewayAdminComercial(app,{
    integradorComercialEnsaio.motor!==motorLoop||
    integradorComercialEnsaio.db!==motorLoop?.banco))
   erro('INTEGRACAO_ADMIN_NAO_E_O_MESMO_MOTOR');
+ if(governancaRegulamento!==null&&(
+   process.env.NODE_ENV==='production'||
+   governancaRegulamento.db!==contas?.banco||
+   (motorLoop!==null&&governancaRegulamento.db!==motorLoop.banco)||
+   auditoria?.db!==governancaRegulamento.db||
+   typeof governancaRegulamento.registrarCriterios!=='function'||
+   typeof governancaRegulamento.registrarPoliticaPrivacidade!=='function'||
+   typeof governancaRegulamento.registrarEvidenciaOrigem!=='function'||
+   typeof governancaRegulamento.registrarRevisaoExterna!=='function'||
+   typeof governancaRegulamento.registrarObrigacaoConstituida!=='function'||
+   typeof governancaRegulamento.prontidao!=='function'||
+   typeof governancaRegulamento.verificar!=='function'||
+   typeof governancaRegulamento.consultarCriterios!=='function'||
+   typeof governancaRegulamento.consultarPoliticaPrivacidade!=='function'||
+   typeof governancaRegulamento.evidenciasOrigem!=='function'||
+   typeof governancaRegulamento.revisoesExternas!=='function'||
+   typeof governancaRegulamento.obrigacoes!=='function'))
+  erro('ADMIN_GOVERNANCA_REGULAMENTO_BANCO_DIVERGENTE');
  if(jornadaComercialEnsaio!==null&&(
    process.env.NODE_ENV==='production'||
    jornadaComercialEnsaio.db!==motorLoop?.banco||
@@ -827,6 +846,89 @@ function montarGatewayAdminComercial(app,{
    return res.status(503).json({erro:e.codigo||'INTEGRACAO_INDISPONIVEL'});
   }
  });
+ // Governanca e evidencias da minuta: somente sandbox, sob a mesma sessao
+ // administrativa e CSRF do gateway. Em producao a dependencia e rejeitada.
+ if(governancaRegulamento){
+  const regBase='/api/admin/loop/regulamento/governanca';
+  const falhaGovernanca=(res,e)=>{
+   const codigo=e?.codigo||'GOVERNANCA_REGULAMENTO_INDISPONIVEL';
+   const conflito=/NAO_VERIFICADA|DIVERGENTE|REUTILIZADA|COBERTURA|PENDENTES|TRANSACAO/.test(codigo);
+   const status=conflito?409:(/INVALIDO|INCOMPLETO/.test(codigo)?400:503);
+   return res.status(status).json({erro:codigo});
+  };
+  const corpoExato=(req,chaves)=>req.is('application/json')&&req.body&&
+   !Array.isArray(req.body)&&Object.keys(req.body).sort().join(',')===chaves&&
+   Buffer.byteLength(JSON.stringify(req.body))<=12000;
+  const registrarComAuditoria=(req,{acao,entidade,antes={},depois},operacao)=>{
+   const db=governancaRegulamento.db;
+   if(db.isTransaction)erro('GOVERNANCA_TRANSACAO_JA_ABERTA');
+   db.exec('BEGIN IMMEDIATE');
+   try{
+    const resultado=operacao();
+    auditoria.registrar({acao,ator:req.tokenOperador,entidade,antes,depois});
+    db.exec('COMMIT');
+    return resultado;
+   }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e;}
+  };
+  app.get(regBase,proteger,(req,res)=>{
+   const criteriosVersao=req.query.criteriosVersao;
+   const privacidadeVersao=req.query.privacidadeVersao;
+   try{
+    auditoria.verificar();
+    const estado=governancaRegulamento.verificar();
+    const pronto=governancaRegulamento.prontidao({criteriosVersao,privacidadeVersao});
+    const criterios=criteriosVersao?governancaRegulamento.consultarCriterios(criteriosVersao):null;
+    const privacidade=privacidadeVersao?governancaRegulamento.consultarPoliticaPrivacidade(privacidadeVersao):null;
+    const evidencias=governancaRegulamento.evidenciasOrigem().map(e=>({
+     referencia:e.referencia,tipo:e.origem_tipo,natureza:e.natureza,
+     comercialRef:e.comercial_ref,valorCentavos:e.valor_centavos,
+     ocorridoEm:e.ocorrido_em,evidenciaSha256:e.evidencia_sha256,
+     documentoRef:e.documento_ref,verificacao:e.verificacao
+    }));
+    return res.set('Cache-Control','no-store').json({
+     estado,prontidao:pronto,criterios:criterios&&{versao:criterios.versao,hash:criterios.hash,snapshot:criterios.snapshot},
+     privacidade:privacidade&&{versao:privacidade.versao,hash:privacidade.hash,snapshot:privacidade.snapshot},
+     evidencias,revisoes:governancaRegulamento.revisoesExternas(),
+     obrigacoes:governancaRegulamento.obrigacoes().map(o=>({
+      id:o.id,lancamentoId:o.lancamento_id,titularId:o.titular_id,
+      valorCentavos:o.valor_centavos,origemFinanceiraRef:o.origem_financeira_ref,
+      origemEvidenciaRef:o.origem_evidencia_ref,criteriosVersao:o.criterios_versao,
+      privacidadeVersao:o.privacidade_versao,regulamentoVersao:o.regulamento_versao,
+      constituidaEm:o.constituida_em,trilhaSha256:o.trilha_sha256
+     })),financeiroReal:false,aceiteDefinitivoHabilitado:false
+    });
+   }catch(e){return falhaGovernanca(res,e);}
+  });
+  const postar=(sufixo,chaves,acao,extrair,operacao)=>app.post(regBase+sufixo,
+   proteger,validarCsrf,(req,res)=>{
+    if(process.env.NODE_ENV==='production')return res.status(423).json({erro:'GOVERNANCA_APENAS_SANDBOX'});
+    if(!corpoExato(req,chaves))return res.status(400).json({erro:'GOVERNANCA_CAMPOS_INVALIDOS'});
+    try{
+     const dados=extrair(req.body);
+     const resultado=registrarComAuditoria(req,{acao,entidade:dados.entidade,
+      antes:{estado:'AUSENTE'},depois:dados.auditoria},()=>operacao(req.body));
+     return res.status(201).json({resultado,financeiroReal:false,aceiteDefinitivoHabilitado:false});
+    }catch(e){return falhaGovernanca(res,e);}
+   });
+  postar('/criterios','criterios,versao','LOOP_REG_CRITERIOS_VERSIONADOS',b=>({
+   entidade:'reg-criterios-'+b.versao,auditoria:{versao:b.versao,hash:require('./governanca-regulamento-participacao-ensaio-sqlite').sha(JSON.stringify(b.criterios))}
+  }),b=>governancaRegulamento.registrarCriterios({versao:b.versao,criterios:b.criterios}));
+  postar('/privacidade','politica,versao','LOOP_REG_PRIVACIDADE_VERSIONADA',b=>({
+   entidade:'reg-privacidade-'+b.versao,auditoria:{versao:b.versao,hash:require('./governanca-regulamento-participacao-ensaio-sqlite').sha(JSON.stringify(b.politica))}
+  }),b=>governancaRegulamento.registrarPoliticaPrivacidade({versao:b.versao,politica:b.politica}));
+  postar('/evidencias-origem','comercialRef,documentoRef,evidenciaSha256,natureza,ocorridoEm,referencia,tipo,valorCentavos','LOOP_REG_EVIDENCIA_ORIGEM_REGISTRADA',b=>({
+   entidade:'reg-evidencia-'+createHash('sha256').update(b.referencia).digest('hex').slice(0,24),auditoria:{referencia:b.referencia,hash:b.evidenciaSha256,valorCentavos:b.valorCentavos,natureza:b.natureza}
+  }),b=>governancaRegulamento.registrarEvidenciaOrigem(b));
+  postar('/revisoes-externas','alvoHash,relatorioRef,relatorioSha256,resultado,revisorRef,tipo,versao','LOOP_REG_REVISAO_EXTERNA_REGISTRADA',b=>({
+   entidade:'reg-revisao-'+b.tipo.toLowerCase(),auditoria:{tipo:b.tipo,versao:b.versao,alvoHash:b.alvoHash,relatorioSha256:b.relatorioSha256,resultado:b.resultado}
+  }),b=>governancaRegulamento.registrarRevisaoExterna(b));
+  postar('/obrigacoes','criteriosVersao,evidenciaRef,lancamentoId,privacidadeVersao','LOOP_REG_OBRIGACAO_CONSTITUIDA',b=>({
+   entidade:'reg-obrigacao-'+b.lancamentoId,auditoria:{lancamentoId:b.lancamentoId,evidenciaRef:b.evidenciaRef,criteriosVersao:b.criteriosVersao,privacidadeVersao:b.privacidadeVersao}
+  }),b=>governancaRegulamento.registrarObrigacaoConstituida({
+   lancamentoId:b.lancamentoId,evidenciaRef:b.evidenciaRef,
+   criteriosVersao:b.criteriosVersao,privacidadeVersao:b.privacidadeVersao
+  }));
+ }
  // Status real do SQLite: nao inventa um PSP ou fornecedor homologado.
  app.get('/api/admin/comercial/jornada',proteger,(_req,res)=>{
   if(!jornadaComercialEnsaio)return res.status(503).json({

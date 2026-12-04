@@ -40,7 +40,8 @@ function criarAppIdentidadeLoop({contas,origemHttps,
  catalogoMidiaLeitura=null,adminComercial=null,
  motorLoop=null,eventosComerciais=null,tesourariaEnsaio=null,
  aceitePosicaoAzulEnsaio=null,aceiteRegulamentoParticipacao=null,
- preflightCapacidade=null,divulgadorInstitucionalNick=null}={}){
+ governancaRegulamento=null,preflightCapacidade=null,
+ divulgadorInstitucionalNick=null}={}){
  if(!contas||typeof contas.entrar!=='function'||typeof contas.sessao!=='function')
   throw Error('IDENTIDADE_REAL_NAO_CONFIGURADA');
  if(divulgadorInstitucionalNick!==null&&
@@ -83,6 +84,29 @@ function criarAppIdentidadeLoop({contas,origemHttps,
     typeof aceiteRegulamentoParticipacao.confirmar!=='function'||
     typeof aceiteRegulamentoParticipacao.consultarAceite!=='function'))
   throw Error('PARTICIPACAO_ENSAIO_NAO_PODE_SER_HABILITADA_EM_PRODUCAO');
+ if(aceiteRegulamentoParticipacao!==null&&
+    aceiteRegulamentoParticipacao.auditoria?.db!==contas.banco)
+  throw Error('PARTICIPACAO_AUDITORIA_NAO_INTEGRADA');
+ if(governancaRegulamento!==null&&aceiteRegulamentoParticipacao!==null&&
+    aceiteRegulamentoParticipacao.auditoria!==adminComercial?.auditoria)
+  throw Error('GOVERNANCA_E_ACEITE_EXIGEM_A_MESMA_AUDITORIA');
+ if(governancaRegulamento!==null&&(
+    process.env.NODE_ENV==='production'||motorLoop===null||
+    governancaRegulamento.db!==contas.banco||
+    adminComercial?.auditoria?.db!==contas.banco||
+    typeof governancaRegulamento.registrarCriterios!=='function'||
+    typeof governancaRegulamento.registrarPoliticaPrivacidade!=='function'||
+    typeof governancaRegulamento.registrarEvidenciaOrigem!=='function'||
+    typeof governancaRegulamento.registrarRevisaoExterna!=='function'||
+    typeof governancaRegulamento.registrarObrigacaoConstituida!=='function'||
+    typeof governancaRegulamento.prontidao!=='function'||
+    typeof governancaRegulamento.verificar!=='function'||
+    typeof governancaRegulamento.consultarCriterios!=='function'||
+    typeof governancaRegulamento.consultarPoliticaPrivacidade!=='function'||
+    typeof governancaRegulamento.evidenciasOrigem!=='function'||
+    typeof governancaRegulamento.revisoesExternas!=='function'||
+    typeof governancaRegulamento.obrigacoes!=='function'))
+  throw Error('GOVERNANCA_REGULAMENTO_NAO_PODE_SER_PRODUCAO');
  if(preflightCapacidade!==null&&(
    motorLoop===null||preflightCapacidade.db!==contas.banco||
    preflightCapacidade.motor!==motorLoop||
@@ -236,7 +260,8 @@ function criarAppIdentidadeLoop({contas,origemHttps,
  // Sem credencial e middleware de operador, rotas administrativas não existem.
  if(adminComercial!==null)
   montarGatewayAdminComercial(app,{...adminComercial,origemHttps,
-   posicoesVitrine,anunciosManuais,entregaLocal,motorLoop,contas,atendimento});
+   posicoesVitrine,anunciosManuais,entregaLocal,motorLoop,contas,atendimento,
+   governancaRegulamento});
  const mutation=(req,res,next)=>{
   if(!origemOk(req))return res.status(403).json({erro:'ORIGEM_INVALIDA'});
   if(!req.is('application/json'))

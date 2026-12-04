@@ -1,5 +1,5 @@
 'use strict';
-const {createHmac,timingSafeEqual}=require('node:crypto');
+const {createHmac,createHash,timingSafeEqual}=require('node:crypto');
 const {VERSAO,TEXTO,HASH,documentoParticipacao}=require('./regulamento-participacao-loop-v1');
 const TITULAR=/^titular-[a-f0-9-]{36}$/;
 function falha(c){const e=new Error(c);e.codigo=c;throw e;}
@@ -22,16 +22,17 @@ class AceiteRegulamentoParticipacaoSQLite{
   'loop_real_documentos_participacao_ensaio',
   'loop_real_aceites_participacao_ensaio'
  ]);
- constructor({banco,motor,chaveCpf,agora=()=>Date.now(),aceiteEnsaioAtivo=false,governanca=null,criteriosComerciaisVersao=null,politicaPrivacidadeVersao=null}={}){
+ constructor({banco,motor,chaveCpf,agora=()=>Date.now(),aceiteEnsaioAtivo=false,governanca=null,criteriosComerciaisVersao=null,politicaPrivacidadeVersao=null,auditoria=null}={}){
   if(process.env.NODE_ENV!=='test')falha('PARTICIPACAO_ENSAIO_SOMENTE_TESTE');
   if(!banco||typeof banco.prepare!=='function'||typeof banco.exec!=='function'||
      !motor||motor.banco!==banco||typeof motor.consultar!=='function'||
      !Buffer.isBuffer(chaveCpf)||chaveCpf.length!==32||typeof agora!=='function'||
      typeof aceiteEnsaioAtivo!=='boolean'||(governanca!==null&&(governanca.db!==banco||typeof governanca.prontidao!=='function'))||
-     (aceiteEnsaioAtivo&&(!governanca||typeof criteriosComerciaisVersao!=='string'||typeof politicaPrivacidadeVersao!=='string')))falha('PARTICIPACAO_CUSTODIA_INVALIDA');
+     (auditoria!==null&&(auditoria.db!==banco||typeof auditoria.registrar!=='function'||typeof auditoria.verificar!=='function'))||
+     (aceiteEnsaioAtivo&&(!governanca||typeof criteriosComerciaisVersao!=='string'||typeof politicaPrivacidadeVersao!=='string'||!auditoria)))falha('PARTICIPACAO_CUSTODIA_INVALIDA');
   this.db=banco;this.motor=motor;this.chave=Buffer.from(chaveCpf);
   this.agora=agora;this.aceiteEnsaioSolicitado=aceiteEnsaioAtivo;
-  this.governanca=governanca;this.criteriosComerciaisVersao=criteriosComerciaisVersao;
+  this.governanca=governanca;this.auditoria=auditoria;this.criteriosComerciaisVersao=criteriosComerciaisVersao;
   this.politicaPrivacidadeVersao=politicaPrivacidadeVersao;
   banco.exec([
    'PRAGMA foreign_keys=ON;',
@@ -145,6 +146,16 @@ class AceiteRegulamentoParticipacaoSQLite{
    ].join(' ')).run(posicaoId,titularId,cpfHmac,versao,hash,confirmadoEm,
     prontidao.criterios.versao,prontidao.criterios.hash,
     prontidao.privacidade.versao,prontidao.privacidade.hash);
+   this.auditoria.registrar({
+    acao:'LOOP_REG_ACEITE_PARTICIPACAO_REGISTRADO',
+    ator:'titular-'+createHash('sha256').update(titularId).digest('hex').slice(0,32),
+    entidade:'reg-aceite-posicao-'+posicaoId,
+    antes:{estado:'AUSENTE',posicaoId,versao},
+    depois:{estado:'ACEITE_ENSAIO',posicaoId,versao,hash,
+     criteriosVersao:prontidao.criterios.versao,criteriosHash:prontidao.criterios.hash,
+     privacidadeVersao:prontidao.privacidade.versao,
+     privacidadeHash:prontidao.privacidade.hash,confirmadoEm}
+   });
    this.db.exec('COMMIT');
    return {repetido:false,titularId,posicaoId,versao,hash,confirmadoEm,
     criterios:prontidao.criterios,privacidade:prontidao.privacidade,
@@ -179,7 +190,9 @@ class AceiteRegulamentoParticipacaoSQLite{
       typeof a.criterios_versao!=='string'||!/^[a-f0-9]{64}$/.test(a.criterios_hash)||
       typeof a.privacidade_versao!=='string'||!/^[a-f0-9]{64}$/.test(a.privacidade_hash)))
    falha('PARTICIPACAO_AUDITORIA_DIVERGENTE');
-  return {documentos:documentos.length,aceites:aceites.length,financeiroReal:false};
+  if(this.auditoria)this.auditoria.verificar();
+  return {documentos:documentos.length,aceites:aceites.length,
+   auditoriaIntegrada:Boolean(this.auditoria),financeiroReal:false};
  }
 }
 module.exports={AceiteRegulamentoParticipacaoSQLite,cpfValido,documentoParticipacao};
