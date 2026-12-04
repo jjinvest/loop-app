@@ -44,9 +44,11 @@ fs.mkdirSync(destino,{recursive:true});
    await page.evaluate(()=>window.montarTesteTermos());
    await page.getByRole('button',{name:'Ler termos e confirmar participação da posição 934'}).click();
    await page.getByText('FIM DO TEXTO INTEGRAL.').waitFor();
-   if(await page.getByRole('heading',{name:'LOOP 3.0'}).count()!==1)throw Error('TITULO_AUSENTE_'+cenario.nome);
-   if(await page.getByText('Programa de Incentivo Comercial').count()!==1)throw Error('SUBTITULO_AUSENTE_'+cenario.nome);
-   if(await page.getByText('Versão dos termos: '+doc.versao).count()!==1)throw Error('VERSAO_AUSENTE_'+cenario.nome);
+   await page.screenshot({path:path.join(destino,cenario.nome+'.png'),fullPage:true});
+   if(await page.locator('dialog.loop03-regulamento-participacao h2').textContent()!=='LOOP 3.0')throw Error('TITULO_AUSENTE_'+cenario.nome);
+   const subtitulo=await page.locator('dialog.loop03-regulamento-participacao header p').textContent();
+   if(subtitulo!=='Programa de Incentivo Comercial')throw Error('SUBTITULO_AUSENTE_'+cenario.nome+': '+JSON.stringify(subtitulo));
+   if(await page.getByText(doc.rotuloVersao).count()!==1)throw Error('VERSAO_AUSENTE_'+cenario.nome);
    if(await page.getByRole('checkbox').isChecked())throw Error('ACEITE_INICIA_MARCADO_'+cenario.nome);
    if(!(await page.getByRole('button',{name:'CONFIRMAR PARTICIPAÇÃO'}).isDisabled()))throw Error('ACEITE_LIBERADO_DURANTE_REVISAO_'+cenario.nome);
    const geometria=await page.evaluate(()=>({
@@ -59,7 +61,6 @@ fs.mkdirSync(destino,{recursive:true});
       geometria.dialog.right>geometria.viewport||geometria.dialog.y<0||
       geometria.dialog.bottom>cenario.height)throw Error('OVERFLOW_VIEWPORT_'+cenario.nome);
    if(geometria.documento.scroll<=geometria.documento.client)throw Error('DOCUMENTO_SEM_ROLAGEM_'+cenario.nome);
-   await page.screenshot({path:path.join(destino,cenario.nome+'.png'),fullPage:true});
    console.log(JSON.stringify({cenario:cenario.nome,titulo:'LOOP 3.0',versao:doc.versao,
     aceiteInicialDesmarcado:true,botaoBloqueadoEmRevisao:true,semOverflowHorizontal:true,
     documentoRolavel:true,geometria}));
