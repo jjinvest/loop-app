@@ -8,6 +8,12 @@
 
 Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
 
+## [Em desenvolvimento] — 2026-12-05 — Acabamento visual do painel CPF/termos
+
+- Aplicados fundo escuro, bordas douradas, cabeçalho LOOP 3.0, subtítulo, confirmação e identificação da posição somente ao painel CPF aberto em Minhas Posições. Campo, leitura expansível, concordância e botão recebem acabamento local, sem mudar seus estados ou ações.
+- Conteúdo canônico das 35 cláusulas e demais cartões/componentes permanecem intactos. Estilos ficam limitados a `.loop03-controles-cpf-termos` dentro de `#conteudoPosicoes`.
+- Testes Chromium autenticados PC/celular conferem os rótulos, posição, cores/borda do componente e capturam o painel com leitura expandida. Sem publicação nesta etapa.
+
 ## [Em desenvolvimento] — 2026-12-04 — Termos de adesão e regulamento LOOP 3.0
 
 - Reproduzidas em módulo versionado as 35 cláusulas fornecidas pelo proprietário; hash SHA-256 `a527813b38d233c03b78994783f27a24a6e0f15b1bb1d69d3501a4a443f7706a`. Documentos de cadastro vigentes permanecem separados.

@@ -301,6 +301,31 @@ body.loop03-modo-operador > #arquivoFotoPerfil{
  font-weight:800;white-space:normal;overflow-wrap:anywhere;
 }
 .cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos>summary::-webkit-details-marker{display:none}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]{
+ box-sizing:border-box;padding:12px;border:1px solid #c6a254;border-radius:14px;
+ background:linear-gradient(145deg,#1c1a22,#11131c 72%);color:#f3ecdc;
+ box-shadow:0 10px 28px #0007,inset 0 1px #f4d58f24
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]>summary{
+ margin:-5px -5px 10px;padding:8px 6px;border-color:#c6a254;
+ background:linear-gradient(110deg,#302719,#1b1a20);color:#f4d58f
+}
+.cliente-integrado #conteudoPosicoes .loop03-cpf-termos-cabecalho{
+ display:grid;justify-items:center;gap:3px;margin:0 0 5px;text-align:center
+}
+.cliente-integrado #conteudoPosicoes .loop03-cpf-termos-marca{
+ color:#f4d58f;font-size:1.1rem;letter-spacing:.14em
+}
+.cliente-integrado #conteudoPosicoes .loop03-cpf-termos-subtitulo{
+ color:#d9c28d;font-size:.82rem;font-weight:650
+}
+.cliente-integrado #conteudoPosicoes .loop03-cpf-termos-cabecalho h3{
+ margin:5px 0 2px;color:#fff4d5;font-size:1.08rem;line-height:1.3
+}
+.cliente-integrado #conteudoPosicoes .loop03-cpf-termos-posicao{
+ margin:2px 0 4px;padding:5px 10px;border:1px solid #9e8048;
+ border-radius:999px;background:#171720;color:#efdcac;font-weight:700
+}
 .cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos>summary:focus-visible{
  outline:2px solid #f4db9a;outline-offset:3px
 }
@@ -324,6 +349,32 @@ body.loop03-modo-operador > #arquivoFotoPerfil{
 .cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form input[type=checkbox]{
  width:19px;height:19px;flex:none;margin:0
 }
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
+ .loop03-controles-cpf-form input[name=cpf]{
+ border:1px solid #c6a254;border-radius:9px;background:#10121a;color:#fff4d5;
+ padding:9px 11px;box-shadow:inset 0 1px 4px #0008
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
+ .loop03-controles-cpf-form input[name=cpf]:focus-visible{
+ outline:2px solid #f4d58f;outline-offset:2px
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
+ .loop03-controles-cpf-form input[type=checkbox]{accent-color:#d5ad59}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
+ .loop03-controles-cpf-form>button{
+ border:1px solid #e0bd6c;border-radius:10px;
+ background:linear-gradient(135deg,#f1d487,#bd9140);color:#251c0e;
+ font-weight:800;box-shadow:0 4px 14px #0005
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
+ .loop03-controles-cpf-form>button:disabled{
+ opacity:.76;cursor:not-allowed
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
+ .loop03-documento-posicao{
+ padding:0 10px;border:1px solid #806a3c;border-radius:10px;
+ background:#11131a
+}
 .cliente-integrado #conteudoPosicoes .loop03-controles-cpf-form button,
 .cliente-integrado #conteudoPosicoes .loop03-aceite-posicao button{
  min-height:43px;white-space:normal
@@ -338,6 +389,17 @@ body.loop03-modo-operador > #arquivoFotoPerfil{
 }
 .cliente-integrado #conteudoPosicoes .loop03-cpf-termos-estado{
  color:#e8cf98;line-height:1.4
+}
+@media(max-width:600px){
+ .cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]{
+  padding:10px;border-radius:12px
+ }
+ .cliente-integrado #conteudoPosicoes .loop03-cpf-termos-marca{font-size:1.02rem}
+ .cliente-integrado #conteudoPosicoes .loop03-cpf-termos-subtitulo{font-size:.78rem}
+ .cliente-integrado #conteudoPosicoes .loop03-cpf-termos-cabecalho h3{font-size:1rem}
+ .cliente-integrado #conteudoPosicoes .loop03-documento-posicao>p{
+  max-height:34dvh;min-height:120px
+ }
 }
 
 

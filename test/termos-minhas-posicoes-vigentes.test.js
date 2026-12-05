@@ -30,11 +30,17 @@ test('Ler os termos vigentes em Minhas Posições mostra integralmente as 35 cl�
  const renderizar=compilar(documentMock,false,()=>{},fetchTeste);
  const raiz=elemento('article');
  renderizar(raiz,{numero:824,estadoAdesao:'PENDENTE'},1,false);
- const painel=raiz.children[0],form=painel.children[1],detalhes=form.children[1];
+ const painel=raiz.children[0],form=painel.children[1],detalhes=form.children[2];
+ const cabecalho=form.children[0];
  assert.equal(painel.children[0].textContent,'CPF');
- assert.equal(form.children[0].children[0].disabled,true,'campo CPF preservado');
- assert.equal(form.children[2].children[0].disabled,true,'concordância continua desabilitada');
- assert.equal(form.children[3].disabled,true,'confirmação continua desabilitada');
+ assert.equal(cabecalho.className,'loop03-cpf-termos-cabecalho');
+ assert.deepEqual(cabecalho.children.map(x=>x.textContent),[
+  'LOOP 3.0','Programa de Incentivo Comercial',
+  'Confirmação de participação','Posição #824'
+ ]);
+ assert.equal(form.children[1].children[0].disabled,true,'campo CPF preservado');
+ assert.equal(form.children[3].children[0].disabled,true,'concordância continua desabilitada');
+ assert.equal(form.children[4].disabled,true,'confirmação continua desabilitada');
  detalhes.open=true;
  await detalhes.handlers.toggle();
  await new Promise(resolve=>setImmediate(resolve));

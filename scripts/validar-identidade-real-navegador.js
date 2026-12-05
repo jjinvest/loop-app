@@ -1416,6 +1416,35 @@ async function main(){
    const controlesCpf=page.locator('#posicoesPainel .loop03-controles-cpf-termos');
    assert.equal(await controlesCpf.count(),10,
     'dez cartões preservam os controles individuais de CPF/Termos');
+   const painelVisual=page.locator('#posicoesPainel .loop03-unidade-posicao').first()
+    .locator('.loop03-controles-cpf-termos');
+   await painelVisual.locator(':scope > summary').click();
+   await painelVisual.locator('.loop03-cpf-termos-cabecalho')
+    .filter({hasText:/LOOP 3\.0/}).waitFor({state:'visible'});
+   assert.deepEqual(await painelVisual.locator('.loop03-cpf-termos-cabecalho')
+    .locator(':scope > *').allTextContents(),[
+     'LOOP 3.0','Programa de Incentivo Comercial',
+     'Confirmação de participação','Posição #1'
+    ]);
+   const estiloPainel=await painelVisual.evaluate(el=>{
+    const caixa=getComputedStyle(el),botao=getComputedStyle(el.querySelector('button'));
+    return {fundo:caixa.backgroundImage,borda:caixa.borderTopColor,
+     larguraBorda:caixa.borderTopWidth,fundoBotao:botao.backgroundImage};
+   });
+   assert.match(estiloPainel.fundo,/linear-gradient/);
+   assert.equal(estiloPainel.borda,'rgb(198, 162, 84)');
+   assert.equal(estiloPainel.larguraBorda,'1px');
+   assert.match(estiloPainel.fundoBotao,/linear-gradient/);
+   await painelVisual.locator('.loop03-documento-posicao > summary').click();
+   const textoPainel=await painelVisual.locator('.loop03-documento-posicao > p').evaluate(el=>el.textContent);
+   const documentoPainel=documentoParticipacao();
+   assert.equal(textoPainel,documentoPainel.rotuloVersao+'\n'+documentoPainel.texto);
+   assert.equal((textoPainel.match(/^\d{1,2}\. /gm)||[]).length,35);
+   if(process.argv.includes('--posicoes-only')){
+    await painelVisual.screenshot({path:path.join(pasta,
+     'minhas-posicoes-cpf-termos-'+item.nome+'.png')});
+   }
+   await painelVisual.locator(':scope > summary').click();
    const vazio=page.locator('#posicoesPainel .loop03-unidade-posicao').nth(1);
    await vazio.locator('.loop03-controles-cpf-termos > summary').click();
    assert.equal(await vazio.locator('input[name=cpf]').isDisabled(),true);

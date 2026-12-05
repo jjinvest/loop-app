@@ -3142,6 +3142,20 @@
   }else{
    const form=document.createElement('form');
    form.className='loop03-controles-cpf-form';
+   const cabecalho=document.createElement('header');
+   cabecalho.className='loop03-cpf-termos-cabecalho';
+   const marca=document.createElement('strong');
+   marca.className='loop03-cpf-termos-marca';marca.textContent='LOOP 3.0';
+   const subtitulo=document.createElement('span');
+   subtitulo.className='loop03-cpf-termos-subtitulo';
+   subtitulo.textContent='Programa de Incentivo Comercial';
+   const titulo=document.createElement('h3');
+   titulo.textContent='Confirmação de participação';
+   const identificacao=document.createElement('p');
+   identificacao.className='loop03-cpf-termos-posicao';
+   identificacao.textContent=pos?'Posição #'+pos.numero:
+    'Vaga '+vaga+' · sem posição vinculada';
+   cabecalho.append(marca,subtitulo,titulo,identificacao);
    form.autocomplete='off';
    const etiqueta=document.createElement('label');
    etiqueta.textContent='CPF desta posição';
@@ -3199,7 +3213,7 @@
      pos.confirmacaoExternaVerificada===true?
     'Posição já confirmada.':
     'Confirmação indisponível para esta posição.';
-   form.append(etiqueta,doc,aceitar,confirmar,estado);
+   form.append(cabecalho,etiqueta,doc,aceitar,confirmar,estado);
    painel.append(form);
   }
   corpo.append(painel);

@@ -93,6 +93,8 @@ jobs:
             artifacts/identidade-real-financeiro-celular.png
             artifacts/minhas-posicoes-pc.png
             artifacts/minhas-posicoes-celular.png
+            artifacts/minhas-posicoes-cpf-termos-pc.png
+            artifacts/minhas-posicoes-cpf-termos-celular.png
             artifacts/identidade-real-loja-pc.png
             artifacts/identidade-real-loja-celular.png
             artifacts/identidade-real-admin-pc.png
