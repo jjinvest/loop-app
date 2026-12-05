@@ -1421,6 +1421,9 @@ async function main(){
    await painelVisual.locator(':scope > summary').click();
    await painelVisual.locator('.loop03-cpf-termos-cabecalho')
     .filter({hasText:/LOOP 3\.0/}).waitFor({state:'visible'});
+   const atalhoTermos=painelVisual.locator('.loop03-abrir-regulamento-participacao');
+   await atalhoTermos.waitFor({state:'visible'});
+   assert.equal(await atalhoTermos.innerText(),'Ler termos de participação');
    assert.deepEqual(await painelVisual.locator('.loop03-cpf-termos-cabecalho')
     .locator(':scope > *').allTextContents(),[
      'LOOP 3.0','Programa de Incentivo Comercial',
@@ -1448,6 +1451,8 @@ async function main(){
      'minhas-posicoes-cpf-termos-'+item.nome+'.png')});
    }
    await painelVisual.locator(':scope > summary').click();
+   assert.equal(await atalhoTermos.isVisible(),false,
+    'o atalho de leitura fica recolhido dentro do painel CPF e não alonga o cartão');
    const vazio=page.locator('#posicoesPainel .loop03-unidade-posicao').nth(1);
    await vazio.locator('.loop03-controles-cpf-termos > summary').click();
    assert.equal(await vazio.locator('input[name=cpf]').isDisabled(),true);

@@ -51,3 +51,29 @@ test('Ler os termos vigentes em Minhas Posições mostra integralmente as 35 cl�
  assert.match(conteudo,/35\. Declaração de aceite/);
  assert.match(conteudo,/FIM DO TEXTO INTEGRAL\./);
 });
+
+test('atalho de leitura da participação permanece dentro do painel CPF recolhível',()=>{
+ const fonte=fs.readFileSync('src/producao/interface-aprovada-contas.js','utf8');
+ const inicio=fonte.indexOf(' function renderizarEntradaTermosParticipacao(');
+ const fim=fonte.indexOf('\n\n // Controles de CPF/Termos existentes',inicio);
+ assert.ok(inicio>=0&&fim>inicio,'renderer do atalho de leitura localizado');
+ const formulario=elemento('form');
+ formulario.className='loop03-controles-cpf-form';
+ let painel;
+ painel={querySelector:()=>formulario};
+ const corpo={children:[painel],append(...nodes){this.children.push(...nodes);},
+  querySelector:()=>painel};
+ const aberturas=[];
+ const documentMock={createElement:elemento};
+ const compilar=new Function('document','modoOperadorAtual','abrirTermosParticipacao',
+  fonte.slice(inicio,fim)+'; return renderizarEntradaTermosParticipacao;');
+ const renderizar=compilar(documentMock,false,id=>aberturas.push(id));
+ renderizar(corpo,{numero:824});
+ assert.equal(corpo.children.length,1,'nenhum botão adicional fica fora do cartão CPF');
+ assert.equal(formulario.children.length,1);
+ const acao=formulario.children[0];
+ assert.equal(acao.className,'loop03-abrir-regulamento-participacao');
+ assert.equal(acao.textContent,'Ler termos de participação');
+ acao.handlers.click();
+ assert.deepEqual(aberturas,[824],'ação existente mantém sua posição de destino');
+});

@@ -371,6 +371,10 @@ body.loop03-modo-operador > #arquivoFotoPerfil{
  opacity:.76;cursor:not-allowed
 }
 .cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
+ form>.loop03-abrir-regulamento-participacao{
+ width:100%;box-sizing:border-box;margin:0
+}
+.cliente-integrado #conteudoPosicoes .loop03-controles-cpf-termos[open]
  .loop03-documento-posicao{
  padding:0 10px;border:1px solid #806a3c;border-radius:10px;
  background:#11131a

@@ -3122,7 +3122,10 @@
   acao.textContent='Ler termos de participação';
   acao.setAttribute('aria-label','Ler termos e confirmar participação da posição '+pos.numero);
   acao.addEventListener('click',()=>abrirTermosParticipacao(pos.numero));
-  corpo.append(acao);
+  const painel=corpo.querySelector('.loop03-controles-cpf-termos');
+  const formulario=painel?.querySelector(
+   'form.loop03-controles-cpf-form, form.loop03-aceite-posicao');
+  (formulario||corpo).append(acao);
  }
 
  // Controles de CPF/Termos existentes nos DEZ cartões da própria conta.
@@ -3136,26 +3139,27 @@
   abrir.textContent='CPF';
   abrir.setAttribute('aria-label','CPF e termos da posição '+vaga);
   painel.append(abrir);
+  const cabecalho=document.createElement('header');
+  cabecalho.className='loop03-cpf-termos-cabecalho';
+  const marca=document.createElement('strong');
+  marca.className='loop03-cpf-termos-marca';marca.textContent='LOOP 3.0';
+  const subtitulo=document.createElement('span');
+  subtitulo.className='loop03-cpf-termos-subtitulo';
+  subtitulo.textContent='Programa de Incentivo Comercial';
+  const titulo=document.createElement('h3');
+  titulo.textContent='Confirmação de participação';
+  const identificacao=document.createElement('p');
+  identificacao.className='loop03-cpf-termos-posicao';
+  identificacao.textContent=pos?'Posição #'+pos.numero:
+   'Vaga '+vaga+' · sem posição vinculada';
+  cabecalho.append(marca,subtitulo,titulo,identificacao);
   if(liberado){
    // Confirmação de ensaio já existente, protegida no servidor e no motor.
    renderizarAceiteAzulEnsaio(painel,pos);
+   painel.querySelector('.loop03-aceite-posicao')?.prepend(cabecalho);
   }else{
    const form=document.createElement('form');
    form.className='loop03-controles-cpf-form';
-   const cabecalho=document.createElement('header');
-   cabecalho.className='loop03-cpf-termos-cabecalho';
-   const marca=document.createElement('strong');
-   marca.className='loop03-cpf-termos-marca';marca.textContent='LOOP 3.0';
-   const subtitulo=document.createElement('span');
-   subtitulo.className='loop03-cpf-termos-subtitulo';
-   subtitulo.textContent='Programa de Incentivo Comercial';
-   const titulo=document.createElement('h3');
-   titulo.textContent='Confirmação de participação';
-   const identificacao=document.createElement('p');
-   identificacao.className='loop03-cpf-termos-posicao';
-   identificacao.textContent=pos?'Posição #'+pos.numero:
-    'Vaga '+vaga+' · sem posição vinculada';
-   cabecalho.append(marca,subtitulo,titulo,identificacao);
    form.autocomplete='off';
    const etiqueta=document.createElement('label');
    etiqueta.textContent='CPF desta posição';

@@ -8,6 +8,12 @@
 
 Registro central de alterações. Histórico anterior preservado no [índice vigente](docs/LEIA_PRIMEIRO_LOOP_30_INDICE_VIGENTE.md), no [comando mestre](docs/COMANDO_MESTRE_LOOP_03_CONTINUIDADE.md) e no histórico Git. Não se declara teste ou aprovação sem evidência.
 
+## [Em desenvolvimento] — 2026-12-05 — Recolhimento do acesso aos termos nos cartões
+
+- O atalho existente “Ler termos de participação” passou para dentro do formulário do painel CPF/termos e mantém o mesmo destino, identificação da posição e ação. Fechado, o painel recolhe também esse atalho e o cartão volta a seu estado compacto; aberto, conserva o painel dourado e a leitura integral.
+- Cabeçalho visual agora aparece nos dois estados de formulário existentes dentro do painel. Sem mudança nas cláusulas, confirmações, permissões, APIs, dados ou demais componentes.
+- Testes Chromium cobrem o atalho oculto/revelado, abertura e fechamento, layout PC/celular e capturas abertas/fechadas. Revisão não publicada.
+
 ## [Em desenvolvimento] — 2026-12-05 — Acabamento visual do painel CPF/termos
 
 - Aplicados fundo escuro, bordas douradas, cabeçalho LOOP 3.0, subtítulo, confirmação e identificação da posição somente ao painel CPF aberto em Minhas Posições. Campo, leitura expansível, concordância e botão recebem acabamento local, sem mudar seus estados ou ações.
