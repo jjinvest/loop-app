@@ -1436,7 +1436,10 @@ async function main(){
    assert.equal(estiloPainel.larguraBorda,'1px');
    assert.match(estiloPainel.fundoBotao,/linear-gradient/);
    await painelVisual.locator('.loop03-documento-posicao > summary').click();
-   const textoPainel=await painelVisual.locator('.loop03-documento-posicao > p').evaluate(el=>el.textContent);
+   const leituraPainel=painelVisual.locator('.loop03-documento-posicao > p');
+   await leituraPainel.filter({hasText:/FIM DO TEXTO INTEGRAL\./})
+    .waitFor({state:'visible'});
+   const textoPainel=await leituraPainel.evaluate(el=>el.textContent);
    const documentoPainel=documentoParticipacao();
    assert.equal(textoPainel,documentoPainel.rotuloVersao+'\n'+documentoPainel.texto);
    assert.equal((textoPainel.match(/^\d{1,2}\. /gm)||[]).length,35);

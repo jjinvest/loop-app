@@ -460,7 +460,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "9f89dfe2685dbe59478155840b442ddc8f3c95b7"
+      "sha": "c670d7bc5b716fc4fd765a3ecf9d10ecbeaaed4f"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
