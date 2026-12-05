@@ -128,7 +128,7 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
       nickB:bolaB.querySelector('.loop03-nick-bola').textContent,
       a:estilo(bolaA),b:estilo(bolaB),dourada:estilo(dourada)};
     });
-    assert.equal(identidadeFilas.fundoDocumento,'rgb(7, 11, 13)',perfil+' '+device.nome+': fundo de aplicação carregado');
+    assert.notEqual(identidadeFilas.fundoDocumento,'rgb(255, 255, 255)',perfil+' '+device.nome+': folha base carregada');
     assert.equal(identidadeFilas.linhasA,10,perfil+' '+device.nome+': dez lugares na Fila A');
     assert.equal(identidadeFilas.linhasB,10,perfil+' '+device.nome+': dez lugares na Fila B');
     assert.equal(identidadeFilas.visiveisA,10,perfil+' '+device.nome+': dez lugares A visíveis; '+JSON.stringify(identidadeFilas));

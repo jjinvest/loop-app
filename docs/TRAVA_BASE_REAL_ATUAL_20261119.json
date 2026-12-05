@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "beb0dbaa26ce64ff3c8a4e51c3ca9920b71a9a1e"
+      "sha": "1bd913c327fb3d03a1dc7a54fb1d5ba92286ca49"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -7763,6 +7763,13 @@
       "antes": "cd20ad913152b75c0b86746449cd25fb5b01d3b5",
       "depois": "beb0dbaa26ce64ff3c8a4e51c3ca9920b71a9a1e",
       "objetivo": "Completa o harness visual com a folha de tema do cliente e o estado autenticado .loop03-logado, para capturas fieis da aplicacao em PC/celular; sem alterar funcionalidade."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "beb0dbaa26ce64ff3c8a4e51c3ca9920b71a9a1e",
+      "depois": "1bd913c327fb3d03a1dc7a54fb1d5ba92286ca49",
+      "objetivo": "A checagem visual valida uso de folha base pela cor efetiva não branca, sem acoplar o teste a um RGB de fundo que varia entre tema cliente e operador."
     }
   ],
   "candidatoDesenvolvimento": {
