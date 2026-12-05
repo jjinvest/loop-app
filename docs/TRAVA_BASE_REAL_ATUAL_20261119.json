@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "cd20ad913152b75c0b86746449cd25fb5b01d3b5"
+      "sha": "beb0dbaa26ce64ff3c8a4e51c3ca9920b71a9a1e"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -7756,6 +7756,13 @@
       "antes": "e80c2cfc7a02e783f8286c9b2949afaa6e7de566",
       "depois": "cd20ad913152b75c0b86746449cd25fb5b01d3b5",
       "objetivo": "A prova Chromium inclui também a folha base loop-03-shell.css usada pela aplicação, garantindo capturas desktop/celular representativas; sem alterar código funcional."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "cd20ad913152b75c0b86746449cd25fb5b01d3b5",
+      "depois": "beb0dbaa26ce64ff3c8a4e51c3ca9920b71a9a1e",
+      "objetivo": "Completa o harness visual com a folha de tema do cliente e o estado autenticado .loop03-logado, para capturas fieis da aplicacao em PC/celular; sem alterar funcionalidade."
     }
   ],
   "candidatoDesenvolvimento": {

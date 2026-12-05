@@ -35,6 +35,7 @@ function paginaAutenticada(perfil){
  const estado=JSON.stringify(fixture).replace(/</g,'\\u003c');
  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+  '<link rel="stylesheet" href="/identidade/assets/cliente.css">'+
   '<link rel="stylesheet" href="/identidade/assets/loop03-aprovado.css">'+
   '<link rel="stylesheet" href="/identidade/assets/cliente-integrado.css">'+
   '<link rel="stylesheet" href="/identidade/assets/harmonia-toque-real.css">'+
@@ -55,6 +56,7 @@ app.get('/visual/:perfil',(req,res)=>{
 });
 app.get('/distribuicao',(_req,res)=>res.type('html').send(renderizarDistribuicaoVisitante()));
 app.get('/api/loop/distribuicao-publica',(_req,res)=>res.set('Cache-Control','no-store').json(fixture));
+app.get('/identidade/assets/cliente.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/laboratorio/checkout-staging-ui.css')));
 app.get('/identidade/assets/loop03-aprovado.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/laboratorio/loop-03-shell.css')));
 app.get('/identidade/assets/cliente-integrado.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/candidato/escritorio-cliente-integrado.css')));
 app.get('/identidade/assets/identidade-visual-nick.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/producao/identidade-visual-nick.css')));
@@ -117,7 +119,7 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
      const retanguloVisivel=(lista)=>lista.getBoundingClientRect();
      const contagemVisivel=lista=>{const caixa=retanguloVisivel(lista);return [...lista.querySelectorAll(':scope > .loop03-linha-fila')]
       .filter(linha=>{const r=linha.getBoundingClientRect();return r.top>=caixa.top-1&&r.bottom<=caixa.bottom+1}).length};
-     return {linhasA:a.querySelectorAll(':scope > .loop03-linha-fila').length,
+     return {fundoDocumento:getComputedStyle(document.body).backgroundColor,linhasA:a.querySelectorAll(':scope > .loop03-linha-fila').length,
       linhasB:b.querySelectorAll(':scope > .loop03-linha-fila').length,
       visiveisA:contagemVisivel(a),visiveisB:contagemVisivel(b),
       idA:bolaA.querySelector('.loop03-numero-titular').textContent,
@@ -126,6 +128,7 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
       nickB:bolaB.querySelector('.loop03-nick-bola').textContent,
       a:estilo(bolaA),b:estilo(bolaB),dourada:estilo(dourada)};
     });
+    assert.equal(identidadeFilas.fundoDocumento,'rgb(7, 11, 13)',perfil+' '+device.nome+': fundo de aplicação carregado');
     assert.equal(identidadeFilas.linhasA,10,perfil+' '+device.nome+': dez lugares na Fila A');
     assert.equal(identidadeFilas.linhasB,10,perfil+' '+device.nome+': dez lugares na Fila B');
     assert.equal(identidadeFilas.visiveisA,10,perfil+' '+device.nome+': dez lugares A visíveis; '+JSON.stringify(identidadeFilas));
