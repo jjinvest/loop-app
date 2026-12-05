@@ -51,8 +51,8 @@ test('ordinais até cem cabem na bola e seguem ordem da porteira',()=>{
 });
 test('interface do operador consulta posição própria real em páginas autenticadas',()=>{
  const s=fs.readFileSync(path.join(__dirname,'../src/producao/interface-aprovada-contas.js'),'utf8');
- assert.match(s,/consultarFilaTabuleiroOperador\('A',d\.filaA\)/);
- assert.match(s,/consultarFilaTabuleiroOperador\('B',d\.filaB\)/);
+ assert.match(s,/consultarFilaTabuleiroOperador\('A',d\.filaA,d\.revisao\)/);
+ assert.match(s,/consultarFilaTabuleiroOperador\('B',d\.filaB,d\.revisao\)/);
  assert.match(s,/posicoes\.push\(\.\.\.d\.pagina\)/);
 });
 

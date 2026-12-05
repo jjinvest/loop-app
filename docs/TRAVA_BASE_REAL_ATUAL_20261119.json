@@ -2812,7 +2812,7 @@
     },
     {
       "path": "test/fila-porta-ordinal-e-numero-proprio-20261123.test.js",
-      "sha": "06a89a3e48fcd8f70b606dc691a01688634649a3"
+      "sha": "56a8aa504b12e9fa2c9ab8531fbafb7177a1a337"
     },
     {
       "path": "test/filtros-cor-loja-candidato.test.js",
@@ -3436,7 +3436,7 @@
     },
     {
       "path": "test/posicoes-operador-quadros-20261122.test.js",
-      "sha": "01310b4a61711031360e4d9a5a60e2d376489d01"
+      "sha": "b57f02febc004ef6d9ff7911df3694856adea22b"
     },
     {
       "path": "test/posicoes-vitrine-real-sqlite.test.js",

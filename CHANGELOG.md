@@ -10,7 +10,7 @@
 ## [Em desenvolvimento] — 2026-12-05 — Espelhamento oficial das filas A/B
 
 - Causa corrigida: o caminho normal do Cliente aplicava o endpoint de conferência isolada sobre o tabuleiro e podia manter essa lista antiga quando a leitura autenticada do motor atualizava somente os contadores. Cliente e Operador agora consomem as filas do mesmo motor SQLite oficial; cada leitura de estado e suas páginas carregam a revisão do snapshot e o contrato somente-leitura; a interface descarta respostas defasadas.
-- Atualização das filas A/B verifica totais, revisão, ordem e posições da resposta. Em falha de coerência, remove a lista desatualizada e informa indisponibilidade, sem criar fila paralela nem alterar regras, visual aprovado ou dados. Mantidos nick, cor, indicação, titularidade visual, paginação e contadores.
+- Atualização das filas A/B verifica totais, revisão, ordem e posições da resposta. As expectativas dos testes de operador foram ajustadas para exigir que os quadros recebam a mesma revisão do motor. Em falha de coerência, remove a lista desatualizada e informa indisponibilidade, sem criar fila paralela nem alterar regras, visual aprovado ou dados. Mantidos nick, cor, indicação, titularidade visual, paginação e contadores.
 - Testes direcionados Cliente/Operador, snapshot SQLite e respostas defasadas: 21 aprovados. CI completo e Chromium PC/celular ainda pendentes; não publicar antes da validação e aprovação do proprietário.
 
 ## [Em desenvolvimento] — 2026-12-05 — Identificação fora do corpo das cláusulas
