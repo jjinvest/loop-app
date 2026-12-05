@@ -1,5 +1,10 @@
 # CHANGELOG — LOOP 3.0 / AKITEMM
 
+## [Em desenvolvimento] — 2026-12-05 — Rótulo do documento no painel CPF
+
+- Na apresentação compartilhada dos termos nos dez cartões, removido o ponto final do título e substituído o rótulo visível da minuta por “Documento em revisão”. Versão/hash internos e texto original permanecem iguais; nenhuma outra tela, regra ou serviço de dados foi alterado.
+- Testes direcionados, trava de integridade e Chromium autenticado PC/celular verificam o rótulo, as 35 cláusulas e a ausência do rótulo técnico. Publicação autorizada após checks aprovados.
+
 ## [Em desenvolvimento] — 2026-12-05 — Acabamento da leitura dos termos no painel CPF
 
 - No conteúdo expansível do painel CPF de Minhas Posições, a apresentação usa o título “TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0.”, mostra uma única linha “Versão 1.0 — Minuta para revisão” e remove linhas vazias entre cláusulas do mesmo capítulo; a separação dos cinco capítulos e o texto canônico das 35 cláusulas permanecem preservados.
