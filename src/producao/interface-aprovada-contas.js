@@ -3194,7 +3194,12 @@
         clausulas.length!==35||typeof termos.versao!=='string'||!termos.versao||
         !/^[a-f0-9]{64}$/.test(termos.hash||''))
       throw Error('TERMOS_INDISPONIVEIS');
-     conteudo.textContent=(termos.rotuloVersao||'Versão: '+termos.versao)+'\n'+termos.texto;
+     // A minuta canônica já contém a única linha de versão. Ajustes somente
+     // na apresentação deste painel: título solicitado e cláusulas compactas.
+     conteudo.textContent=termos.texto
+      .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
+       'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0.')
+      .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
      carregado=true;
     }).catch(()=>{
      conteudo.textContent='Termos indisponíveis nesta consulta. Tente novamente.';

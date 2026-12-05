@@ -46,7 +46,18 @@ test('Ler os termos vigentes em Minhas Posições mostra integralmente as 35 cl�
  await new Promise(resolve=>setImmediate(resolve));
  const conteudo=detalhes.children[1].textContent;
  assert.equal(urlConsultada,'/api/loop/termos-participacao');
- assert.equal(conteudo,doc.rotuloVersao+'\n'+TEXTO,'campo recebe o documento canônico integral sem reescrita');
+ const esperado=TEXTO
+  .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
+   'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0.')
+  .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
+ assert.equal(conteudo,esperado,'somente título e espaçamento visual são ajustados no painel');
+ assert.equal((conteudo.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1,
+  'o painel mostra uma única identificação da versão');
+ assert.match(conteudo,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\./);
+ assert.doesNotMatch(conteudo,/\n\n\d{1,2}\. /,
+  'cláusulas do mesmo capítulo não mantêm linhas vazias entre si');
+ assert.equal((conteudo.match(/CAPÍTULO [IVX]+ —/g)||[]).length,5,
+  'a separação entre capítulos é preservada');
  assert.equal((conteudo.match(/^\d{1,2}\. /gm)||[]).length,35);
  assert.match(conteudo,/35\. Declaração de aceite/);
  assert.match(conteudo,/FIM DO TEXTO INTEGRAL\./);

@@ -68,6 +68,38 @@ async function conferirLayoutReal(page,secao,{mobile=false}={}){
  }
  await page.setViewportSize(original);
 }
+async function conferirCheckboxAceiteElegivel(page){
+ const fonte=fs.readFileSync(path.join(__dirname,
+  '../src/producao/interface-aprovada-contas.js'),'utf8');
+ const inicio=fonte.indexOf(' function renderizarAceiteAzulEnsaio(');
+ const fim=fonte.indexOf('\n\n\n // Minuta independente',inicio);
+ assert.ok(inicio>=0&&fim>inicio,'renderer do aceite elegível localizado');
+ const resultado=await page.evaluate(async fonteRenderer=>{
+  const raiz=document.createElement('div');
+  raiz.setAttribute('data-teste-checkbox-aceite','');
+  document.body.append(raiz);
+  let posts=0;
+  const doc={financeiroReal:false,termos:{versao:'LOOP-TESTE-1',
+   hash:'a'.repeat(64),texto:'Termos elegíveis para teste isolado. '.repeat(8)}};
+  const factory=new Function('document','modoOperadorAtual','requisitar',
+   'csrf','carregarMotor','codigos','fetch',fonteRenderer+
+   '; return renderizarAceiteAzulEnsaio;');
+  const render=factory(document,false,async()=>doc,'csrf-teste',async()=>{}, {},
+   async()=>{posts++;return {ok:true,json:async()=>({})};});
+  render(raiz,{numero:999});
+  const checkbox=raiz.querySelector('input[type=checkbox]');
+  for(let i=0;i<20&&raiz.querySelector('button[type=submit]')?.disabled;i++)
+   await new Promise(resolve=>setTimeout(resolve,0));
+  const habilitado=checkbox&&!checkbox.disabled&&
+   !raiz.querySelector('button[type=submit]').disabled;
+  checkbox?.click();const marcado=checkbox?.checked===true;
+  checkbox?.click();const desmarcado=checkbox?.checked===false;
+  raiz.remove();
+  return {habilitado,marcado,desmarcado,posts};
+ },fonte.slice(inicio,fim));
+ assert.deepEqual(resultado,{habilitado:true,marcado:true,desmarcado:true,posts:0},
+  'o aceite elegível marca/desmarca sem submeter nem alterar dados');
+}
 async function conferirFiltrosAkitemmResponsivos(page){
  const tamanho=page.viewportSize();
  try{
@@ -1444,7 +1476,15 @@ async function main(){
     .waitFor({state:'visible'});
    const textoPainel=await leituraPainel.evaluate(el=>el.textContent);
    const documentoPainel=documentoParticipacao();
-   assert.equal(textoPainel,documentoPainel.rotuloVersao+'\n'+documentoPainel.texto);
+   const textoPainelEsperado=documentoPainel.texto
+    .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
+     'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0.')
+    .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
+   assert.equal(textoPainel,textoPainelEsperado);
+   assert.equal((textoPainel.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1);
+   assert.match(textoPainel,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\./);
+   assert.doesNotMatch(textoPainel,/\n\n\d{1,2}\. /);
+   assert.equal((textoPainel.match(/^CAPÍTULO [IVX]+ —/gm)||[]).length,5);
    assert.equal((textoPainel.match(/^\d{1,2}\. /gm)||[]).length,35);
    if(process.argv.includes('--posicoes-only')){
     await painelVisual.screenshot({path:path.join(pasta,
@@ -1464,10 +1504,27 @@ async function main(){
     .waitFor({state:'visible'});
    const documento=await campoTermos.evaluate(el=>el.textContent);
    const termosAprovados=documentoParticipacao();
-   assert.equal(documento,termosAprovados.rotuloVersao+'\n'+termosAprovados.texto,
-    'o campo exibe sem alterações o documento aprovado integral');
+   const documentoEsperado=termosAprovados.texto
+    .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
+     'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0.')
+    .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
+   assert.equal(documento,documentoEsperado,
+    'o painel altera título e espaçamento visual sem modificar as 35 cláusulas');
+   assert.equal((documento.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1,
+    'uma única identificação de versão');
    assert.equal((documento.match(/^\d{1,2}\. /gm)||[]).length,35,
     'o campo contém as 35 cláusulas');
+   assert.doesNotMatch(documento,/\n\n\d{1,2}\. /,
+    'cláusulas consecutivas não possuem grandes espaços vazios');
+   assert.equal((documento.match(/^CAPÍTULO [IVX]+ —/gm)||[]).length,5,
+    'os cinco capítulos mantêm sua separação');
+   const caixaAceite=vazio.locator('input[type=checkbox]');
+   assert.equal(await caixaAceite.isDisabled(),true,
+    'o aceite permanece bloqueado no estado sem elegibilidade');
+   assert.equal(await caixaAceite.isChecked(),false);
+   assert.equal(await caixaAceite.evaluate(el=>{el.click();return el.checked;}),false,
+    'o checkbox inelegível não marca nem altera a trava existente');
+   await conferirCheckboxAceiteElegivel(page);
    await vazio.locator('.loop03-controles-cpf-termos > summary').click();
    assert.equal(await page.locator('#posicoesPainel .loop03-controles-cpf-termos[open]').count(),0);
 

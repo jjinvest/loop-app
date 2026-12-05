@@ -460,7 +460,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "5f935054f77bbe05c57b9efd7d6d9ae205ddffcb"
+      "sha": "4990a4d5441233ea1316f4ca94620e632c77d56c"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -1552,7 +1552,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "5020c0ee2e9cd9e167a470755c0ea9ac9eb65faf"
+      "sha": "3e3b0c997f0e37164fd8510e287fe73a2a3629ac"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -3724,7 +3724,7 @@
     },
     {
       "path": "test/termos-minhas-posicoes-vigentes.test.js",
-      "sha": "c57f5b1bf70ea9f53a2529786b8ea031c38e0b13"
+      "sha": "f92946a87b8cc6111d8200124a6f092a53e1a208"
     },
     {
       "path": "test/titularidade-cpf-termos-candidato.test.js",

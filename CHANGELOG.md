@@ -1,5 +1,11 @@
 # CHANGELOG — LOOP 3.0 / AKITEMM
 
+## [Em desenvolvimento] — 2026-12-05 — Acabamento da leitura dos termos no painel CPF
+
+- No conteúdo expansível do painel CPF de Minhas Posições, a apresentação usa o título “TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0.”, mostra uma única linha “Versão 1.0 — Minuta para revisão” e remove linhas vazias entre cláusulas do mesmo capítulo; a separação dos cinco capítulos e o texto canônico das 35 cláusulas permanecem preservados.
+- A caixa de aceite não teve regras de habilitação alteradas. Testes verificam o estado inelegível bloqueado/desmarcado e a marcação e desmarcação no formulário elegível já existente, sem submeter confirmação.
+- Testes unitários e Chromium PC/celular foram atualizados para verificar conteúdo, ordem, versão, espaçamento e comportamento do checkbox. CI Chromium remoto pendente; não publicado.
+
 ## [Em desenvolvimento] — 2026-12-04 — Leitura dos termos vigentes em Minhas Posições
 
 - O campo “Ler os termos vigentes”, dentro do painel CPF dos cartões existentes, agora consulta o documento versionado de participação da Missão 3 e apresenta suas 35 cláusulas aprovadas integralmente, sem reescrevê-las.
