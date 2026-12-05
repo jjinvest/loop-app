@@ -1,9 +1,9 @@
 # CHANGELOG — LOOP 3.0 / AKITEMM
 
-## [Em desenvolvimento] — 2026-12-05 — Remoção do rótulo no corpo dos termos
+## [Em desenvolvimento] — 2026-12-05 — Identificação fora do corpo das cláusulas
 
-- Removida da apresentação do painel CPF a substituição da identificação de versão por “Documento em revisão”; o corpo volta a mostrar o rótulo canônico “Versão 1.0 — Minuta para revisão”. Documento/versionamento internos e demais cláusulas permanecem intactos.
-- Testes direcionados e Chromium autenticado PC/celular conferem a linha ausente, a identificação canônica e as 35 cláusulas.
+- No expansor de termos do painel CPF compartilhado pelos dez cartões, a identificação canônica “Versão 1.0 — Minuta para revisão” fica fora do corpo. O texto das cláusulas não inclui essa linha, e o Capítulo I aparece diretamente após o título. Versão, rótulo e hash internos permanecem intactos.
+- Validação unitária e Chromium autenticado em PC/celular conferem metadado separado, cabeçalho, cinco capítulos e 35 cláusulas. Nenhum outro componente, regra ou funcionalidade foi alterado.
 
 ## [Em desenvolvimento] — 2026-12-05 — Acabamento da leitura dos termos no painel CPF
 

@@ -1471,18 +1471,25 @@ async function main(){
    assert.equal(estiloPainel.larguraBorda,'1px');
    assert.match(estiloPainel.fundoBotao,/linear-gradient/);
    await painelVisual.locator('.loop03-documento-posicao > summary').click();
+   const metadadoPainel=painelVisual.locator('.loop03-documento-posicao-identificacao');
+   await metadadoPainel.filter({hasText:/Versão 1\.0 — Minuta para revisão/})
+    .waitFor({state:'visible'});
+   assert.equal(await metadadoPainel.innerText(),'Versão 1.0 — Minuta para revisão');
    const leituraPainel=painelVisual.locator('.loop03-documento-posicao > p');
    await leituraPainel.filter({hasText:/FIM DO TEXTO INTEGRAL\./})
     .waitFor({state:'visible'});
    const textoPainel=await leituraPainel.evaluate(el=>el.textContent);
    const documentoPainel=documentoParticipacao();
    const textoPainelEsperado=documentoPainel.texto
+    .replace(/^Versão 1\.0 — Minuta para revisão\n?/m,'')
     .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
      'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
+    .replace(/\n\n(?=CAPÍTULO I —)/,'\n')
     .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
    assert.equal(textoPainel,textoPainelEsperado);
-   assert.equal((textoPainel.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1);
+   assert.equal((textoPainel.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,0);
    assert.doesNotMatch(textoPainel,/Documento em revisão/);
+   assert.match(textoPainel,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\nCAPÍTULO I —/);
    assert.match(textoPainel,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0(?!\.)/);
    assert.doesNotMatch(textoPainel,/\n\n\d{1,2}\. /);
    assert.equal((textoPainel.match(/^CAPÍTULO [IVX]+ —/gm)||[]).length,5);
@@ -1500,20 +1507,29 @@ async function main(){
    assert.equal(await vazio.locator('input[type=checkbox]').isDisabled(),true);
    assert.equal(await vazio.getByRole('button',{name:'Confirmar CPF e termos'}).isDisabled(),true);
    await vazio.locator('.loop03-documento-posicao > summary').click();
-   const campoTermos=vazio.locator('.loop03-documento-posicao p');
-   await campoTermos.filter({hasText:/Versão 1\.0 — Minuta para revisão/})
+   const identificacaoTermos=vazio.locator('.loop03-documento-posicao-identificacao');
+   await identificacaoTermos.filter({hasText:/Versão 1\.0 — Minuta para revisão/})
+    .waitFor({state:'visible'});
+   const campoTermos=vazio.locator('.loop03-documento-posicao > p');
+   await campoTermos.filter({hasText:/FIM DO TEXTO INTEGRAL\./})
     .waitFor({state:'visible'});
    const documento=await campoTermos.evaluate(el=>el.textContent);
    const termosAprovados=documentoParticipacao();
    const documentoEsperado=termosAprovados.texto
+    .replace(/^Versão 1\.0 — Minuta para revisão\n?/m,'')
     .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
      'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
+    .replace(/\n\n(?=CAPÍTULO I —)/,'\n')
     .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
    assert.equal(documento,documentoEsperado,
     'o painel altera título e espaçamento visual sem modificar as 35 cláusulas');
-   assert.equal((documento.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1,
-    'a identificação verdadeira da minuta permanece no corpo');
+   assert.equal((documento.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,0,
+    'o rótulo de estado não aparece no corpo das cláusulas');
+   assert.equal(await identificacaoTermos.innerText(),'Versão 1.0 — Minuta para revisão',
+    'o estado/versionamento permanece fora do corpo');
    assert.doesNotMatch(documento,/Documento em revisão/);
+   assert.match(documento,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\nCAPÍTULO I —/,
+    'o Capítulo I vem imediatamente após o título');
    assert.equal((documento.match(/^\d{1,2}\. /gm)||[]).length,35,
     'o campo contém as 35 cláusulas');
    assert.doesNotMatch(documento,/\n\n\d{1,2}\. /,

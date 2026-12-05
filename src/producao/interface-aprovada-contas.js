@@ -3172,9 +3172,12 @@
    doc.className='loop03-documento-posicao';
    const ler=document.createElement('summary');
    ler.textContent='Ler os termos vigentes';
+   const identificacao=document.createElement('small');
+   identificacao.className='loop03-cpf-termos-estado loop03-documento-posicao-identificacao';
+   identificacao.hidden=true;
    const conteudo=document.createElement('p');
    conteudo.textContent='Toque para consultar os termos vigentes.';
-   doc.append(ler,conteudo);
+   doc.append(ler,identificacao,conteudo);
    let carregando=false,carregado=false;
    doc.addEventListener('toggle',()=>{
     if(!doc.open||carregado||carregando)return;
@@ -3194,11 +3197,14 @@
         clausulas.length!==35||typeof termos.versao!=='string'||!termos.versao||
         !/^[a-f0-9]{64}$/.test(termos.hash||''))
       throw Error('TERMOS_INDISPONIVEIS');
-     // A minuta canônica já contém a única linha de versão. Ajustes somente
-     // na apresentação deste painel: título solicitado e cláusulas compactas.
+     // Identificação e versionamento ficam fora do corpo das cláusulas.
+     identificacao.textContent=termos.rotuloVersao||('Versão '+termos.versao);
+     identificacao.hidden=false;
      conteudo.textContent=termos.texto
+      .replace(/^Versão 1\.0 — Minuta para revisão\n?/m,'')
       .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
        'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
+      .replace(/\n\n(?=CAPÍTULO I —)/,'\n')
       .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
      carregado=true;
     }).catch(()=>{

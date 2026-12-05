@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const {TEXTO,documentoParticipacao}=require('../src/producao/regulamento-participacao-loop-v1');
 
 function elemento(tag){
- return {tag,children:[],handlers:{},dataset:{},className:'',textContent:'',disabled:false,
+ return {tag,children:[],handlers:{},dataset:{},className:'',textContent:'',disabled:false,hidden:false,
   append(...nodes){this.children.push(...nodes);},
   addEventListener(nome,fn){this.handlers[nome]=fn;},
   setAttribute(nome,valor){(this.attributes??={})[nome]=valor;}};
@@ -44,17 +44,26 @@ test('Ler os termos vigentes em Minhas Posições mostra integralmente as 35 cl�
  detalhes.open=true;
  await detalhes.handlers.toggle();
  await new Promise(resolve=>setImmediate(resolve));
- const conteudo=detalhes.children[1].textContent;
+ const identificacao=detalhes.children[1];
+ const corpo=detalhes.children[2];
+ const conteudo=corpo.textContent;
  assert.equal(urlConsultada,'/api/loop/termos-participacao');
  const esperado=TEXTO
+  .replace(/^Versão 1\.0 — Minuta para revisão\n?/m,'')
   .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
    'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
+  .replace(/\n\n(?=CAPÍTULO I —)/,'\n')
   .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
- assert.equal(conteudo,esperado,'somente título e espaçamento visual são ajustados no painel');
- assert.equal((conteudo.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1,
-  'a identificação verdadeira da minuta permanece no texto canônico');
- assert.doesNotMatch(conteudo,/Documento em revisão/,
-  'a linha removida não aparece no corpo do painel');
+ assert.equal(conteudo,esperado,'somente cabeçalho e espaçamento de exibição são ajustados');
+ assert.equal(identificacao.textContent,doc.rotuloVersao,
+  'o estado/versionamento visível fica fora do corpo das cláusulas');
+ assert.equal(identificacao.hidden,false);
+ assert.equal((conteudo.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,0,
+  'o rótulo não está no corpo');
+ assert.equal(TEXTO.includes(doc.rotuloVersao),true,
+  'o documento canônico mantém a identificação de estado/versionamento');
+ assert.match(conteudo,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\nCAPÍTULO I —/,
+  'o Capítulo I vem logo após o título');
  assert.equal(doc.versao,documentoParticipacao().versao);
  assert.equal(doc.rotuloVersao,documentoParticipacao().rotuloVersao);
  assert.equal(doc.hash,documentoParticipacao().hash);
