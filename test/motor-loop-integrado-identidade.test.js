@@ -76,6 +76,8 @@ test('compra, indicação, seis eventos e giro sobrevivem ao reinício, sem dinh
   const operadorFila=motor.consultarFilaOperador({fila});
   assert.equal(clienteFila.revisao,clienteEstado.revisao);
   assert.equal(operadorFila.revisao,operadorEstado.revisao);
+  assert.equal(clienteFila.somenteLeitura,true);
+  assert.equal(operadorFila.somenteLeitura,true);
   assert.equal(clienteFila.total,operadorFila.total);
   const dadosPublicos=itens=>itens.map(p=>({
    numero:p.numero,ordem:p.ordem,dourada:p.dourada,pendente:p.pendente,

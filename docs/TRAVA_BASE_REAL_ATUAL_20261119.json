@@ -1596,7 +1596,7 @@
     },
     {
       "path": "src/producao/motor-loop-integrado-sqlite.js",
-      "sha": "90487a8bd9c3da027a3fc5b7deda76487a699c06"
+      "sha": "228ab5e07a4a23517c760bf7ccafa576dbdf3938"
     },
     {
       "path": "src/producao/observacoes-psp-ensaio-sqlite.js",
@@ -3260,7 +3260,7 @@
     },
     {
       "path": "test/motor-loop-integrado-identidade.test.js",
-      "sha": "0c347b0f680e4c9994a6714a290b94d9ff6d3f82"
+      "sha": "faa4233e8652d488f1cff1645c93b2dcd0b12f23"
     },
     {
       "path": "test/navegacao-perfil-loop-akitemm-real.test.js",

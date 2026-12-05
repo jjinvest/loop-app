@@ -427,7 +427,8 @@ class MotorLoopIntegradoSQLite{
   const itens=desdeInicio||indice>=0?pessoas.slice(inicio,inicio+tamanho):[];
   const janelaInicio=Math.max(0,indice-2);
   return {
-   fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',revisao,fila,total:pessoas.length,
+   fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',revisao,
+   somenteLeitura:true,fila,total:pessoas.length,
    ancora:indice<0?null:{numero:alvo,ordem:indice+1},
    janela:desdeInicio?pessoas.slice(0,20).map(linha):
     indice<0?[]:pessoas.slice(janelaInicio,indice+3)
