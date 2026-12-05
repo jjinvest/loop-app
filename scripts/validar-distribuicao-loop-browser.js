@@ -35,6 +35,7 @@ function paginaAutenticada(perfil){
  const estado=JSON.stringify(fixture).replace(/</g,'\\u003c');
  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'+
   '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+  '<link rel="stylesheet" href="/identidade/assets/loop03-aprovado.css">'+
   '<link rel="stylesheet" href="/identidade/assets/cliente-integrado.css">'+
   '<link rel="stylesheet" href="/identidade/assets/harmonia-toque-real.css">'+
   '<title>Tabuleiro '+perfil+'</title></head><body><main class="cliente-integrado">'+quadro+
@@ -54,6 +55,7 @@ app.get('/visual/:perfil',(req,res)=>{
 });
 app.get('/distribuicao',(_req,res)=>res.type('html').send(renderizarDistribuicaoVisitante()));
 app.get('/api/loop/distribuicao-publica',(_req,res)=>res.set('Cache-Control','no-store').json(fixture));
+app.get('/identidade/assets/loop03-aprovado.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/laboratorio/loop-03-shell.css')));
 app.get('/identidade/assets/cliente-integrado.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/candidato/escritorio-cliente-integrado.css')));
 app.get('/identidade/assets/identidade-visual-nick.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/producao/identidade-visual-nick.css')));
 app.get('/identidade/assets/harmonia-toque-real.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/producao/harmonia-toque-real.css')));

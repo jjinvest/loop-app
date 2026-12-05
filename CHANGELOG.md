@@ -2,7 +2,7 @@
 
 - Objetivo: recuperar exclusivamente a apresentação aprovada das bolinhas das filas A/B, conforme o contrato visual: fila A amarelo metálico com contorno prateado; fila B branco metálico com aro prateado; douradas da empresa permanecem ouro metálico.
 - Alterações: restauradas as declarações CSS históricas das três identidades de bola, sem tocar no renderer, motor, dados, ordem, IDs, nicks, indicações, paginação ou telas da distribuição/Minhas Posições/termos. O manifesto candidato foi atualizado apenas para os arquivos alterados; verificador permanece intacto.
-- Evidências: testes unitários direcionados aprovados (34/34); workflow Chromium Linux ampliado para conferir dez lugares, identificadores, nicks, indicações, dimensões e cores metálicas em computador e celular. O Chromium local não executa no Termux Android, então a prova visual aguarda o CI Linux.
+- Evidências: testes unitários direcionados aprovados (34/34); workflow Chromium Linux ampliado para conferir dez lugares, identificadores, nicks, indicações, dimensões e cores metálicas em computador e celular. O Chromium local não executa no Termux Android; o CI Linux executa a prova com a folha base e a folha específica reais da aplicação.
 - Pendências: aprovação visual do proprietário após CI. Esta revisão não está publicada.
 
 # CHANGELOG — LOOP 3.0 / AKITEMM

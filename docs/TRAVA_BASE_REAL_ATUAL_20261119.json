@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "752fa5ae8ec11a47bcf61b5aaec643095f5113bd"
+      "sha": "cd20ad913152b75c0b86746449cd25fb5b01d3b5"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -7742,6 +7742,20 @@
       "antes": "c38c6a15a07ac3193f55b0b65465c7f5b6480ee7",
       "depois": "752fa5ae8ec11a47bcf61b5aaec643095f5113bd",
       "objetivo": "Ajusta a prova Chromium para contar dez linhas efetivamente visíveis no quadro, em vez de tratar margem final residual como falha de paginação; sem alteração de interface, lógica ou dados."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "752fa5ae8ec11a47bcf61b5aaec643095f5113bd",
+      "depois": "e80c2cfc7a02e783f8286c9b2949afaa6e7de566",
+      "objetivo": "A prova Chromium inclui também a folha base loop-03-shell.css usada pela aplicação, garantindo capturas desktop/celular representativas; sem alterar código funcional."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "e80c2cfc7a02e783f8286c9b2949afaa6e7de566",
+      "depois": "cd20ad913152b75c0b86746449cd25fb5b01d3b5",
+      "objetivo": "A prova Chromium inclui também a folha base loop-03-shell.css usada pela aplicação, garantindo capturas desktop/celular representativas; sem alterar código funcional."
     }
   ],
   "candidatoDesenvolvimento": {
