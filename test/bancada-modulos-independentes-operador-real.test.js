@@ -235,7 +235,9 @@ test('painel real retira as referências temporárias sem alterar posições rea
  const css=fs.readFileSync('src/candidato/escritorio-cliente-integrado.css','utf8');
  assert.ok(css.includes('width:70%;aspect-ratio:1;max-width:76px'));
  assert.ok(css.includes('left:50%;top:62%;transform:translate(-50%,-50%)'));
- assert.equal((css.match(/border:3px solid #9859dc;/g)||[]).length,2);
+ assert.match(css,/\.loop03-bola-interativa\.loop03-a\{[\s\S]*?border:2px solid #e4c443;box-shadow:[^}]*0 0 0 1px #b8bdc3/);
+ assert.match(css,/\.loop03-bola-interativa\.loop03-b\{[\s\S]*?border:2px solid #e8edf3;box-shadow:[^}]*0 0 0 1px #8895a4/);
+ assert.match(css,/\.loop03-bola-interativa\.loop03-dourada\{[\s\S]*?border:2px solid #c38b21/);
  assert.ok(css.includes('pointer-events:none;line-height:1.05'));
 });
 

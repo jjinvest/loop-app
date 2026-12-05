@@ -43,8 +43,8 @@ function paginaAutenticada(perfil){
   'const v=window.LoopTabuleiroVisual.criar({elemento:$});'+
   'loopVisualTeste.vagas.forEach((p,i)=>v.preencherVaga("tabuleiroMotorVaga"+(i+1),p));'+
   'v.preencherVaga("tabuleiroMotorCentro",loopVisualTeste.centro,true);'+
-  'v.preencherFila("motorFilaA",[{numero:1234567,ordem:1,nickVisual:"TesteA",indicacoesVinculadas:2}],"A");'+
-  'v.preencherFila("motorFilaB",[{numero:67890,ordem:1,nickVisual:"TesteB",indicacoesVinculadas:1}],"B");'+
+  'v.preencherFila("motorFilaA",Array.from({length:10},(_,i)=>({numero:1234567+i,ordem:i+1,nickVisual:i===0?"TesteA":"FilaA"+(i+1),indicacoesVinculadas:i===0?2:0,dourada:i===4})),"A");'+
+  'v.preencherFila("motorFilaB",Array.from({length:10},(_,i)=>({numero:67890+i,ordem:i+1,nickVisual:i===0?"TesteB":"FilaB"+(i+1),indicacoesVinculadas:i===0?1:0})),"B");'+
   '$("estadoTeste").textContent="Perfil "+'+JSON.stringify(perfil)+'+" · quadro sincronizado";'+
   '</script></body></html>';
 }
@@ -104,6 +104,37 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
    if(perfil!=='visitante'){
     assert.equal(await page.locator('#motorFilaA .loop03-fila-indicacoes').count(),1);
     assert.equal(await page.locator('#motorFilaB .loop03-fila-indicacoes').count(),1);
+    const identidadeFilas=await page.evaluate(()=>{
+     const a=document.querySelector('#motorFilaA'),b=document.querySelector('#motorFilaB');
+     const bolaA=a.querySelector('.loop03-inicial-fila.loop03-a');
+     const bolaB=b.querySelector('.loop03-inicial-fila.loop03-b');
+     const dourada=a.querySelector('.loop03-inicial-fila.loop03-dourada');
+     const estilo=e=>({largura:e.getBoundingClientRect().width,altura:e.getBoundingClientRect().height,
+      borda:getComputedStyle(e).borderTopColor,fundo:getComputedStyle(e).backgroundImage,
+      sombra:getComputedStyle(e).boxShadow});
+     return {linhasA:a.querySelectorAll(':scope > .loop03-linha-fila').length,
+      linhasB:b.querySelectorAll(':scope > .loop03-linha-fila').length,
+      rolagemA:a.scrollHeight>a.clientHeight,rolagemB:b.scrollHeight>b.clientHeight,
+      idA:bolaA.querySelector('.loop03-numero-titular').textContent,
+      nickA:bolaA.querySelector('.loop03-nick-bola').textContent,
+      idB:bolaB.querySelector('.loop03-numero-titular').textContent,
+      nickB:bolaB.querySelector('.loop03-nick-bola').textContent,
+      a:estilo(bolaA),b:estilo(bolaB),dourada:estilo(dourada)};
+    });
+    assert.equal(identidadeFilas.linhasA,10,perfil+' '+device.nome+': dez lugares na Fila A');
+    assert.equal(identidadeFilas.linhasB,10,perfil+' '+device.nome+': dez lugares na Fila B');
+    assert.equal(identidadeFilas.rolagemA,false,perfil+' '+device.nome+': página A cabe no quadro');
+    assert.equal(identidadeFilas.rolagemB,false,perfil+' '+device.nome+': página B cabe no quadro');
+    assert.equal(identidadeFilas.idA,'#1234567');assert.equal(identidadeFilas.nickA,'TesteA');
+    assert.equal(identidadeFilas.idB,'#0067890');assert.equal(identidadeFilas.nickB,'TesteB');
+    assert.ok(Math.abs(identidadeFilas.a.largura-(device.largura<=680?52:62))<1);
+    assert.ok(Math.abs(identidadeFilas.b.largura-(device.largura<=680?52:62))<1);
+    assert.equal(identidadeFilas.a.borda,'rgb(228, 196, 67)');
+    assert.equal(identidadeFilas.b.borda,'rgb(232, 237, 243)');
+    assert.equal(identidadeFilas.dourada.borda,'rgb(195, 139, 33)');
+    assert.match(identidadeFilas.a.sombra,/rgb\(184, 189, 195\)/);
+    assert.match(identidadeFilas.b.sombra,/rgb\(136, 149, 164\)/);
+    assert.notEqual(identidadeFilas.dourada.fundo,identidadeFilas.a.fundo);
    }else{
     assert.equal(await page.locator('#totalFilaVisitanteA').innerText(),'14');
     assert.equal(await page.locator('#totalFilaVisitanteB').innerText(),'7');

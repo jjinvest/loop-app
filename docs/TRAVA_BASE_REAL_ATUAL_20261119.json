@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "fdee9f82020d34ac7a1ced3160a3f373cee1c10b"
+      "sha": "c38c6a15a07ac3193f55b0b65465c7f5b6480ee7"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -536,7 +536,7 @@
     },
     {
       "path": "src/candidato/escritorio-cliente-integrado.css",
-      "sha": "31515a0389b6003d030d67bf4ecc1aaceae65f0e"
+      "sha": "fff1f512bddf5e64d20608060aec097dfb0f1b20"
     },
     {
       "path": "src/candidato/operador-em-tela.js",
@@ -2304,7 +2304,7 @@
     },
     {
       "path": "test/bancada-modulos-independentes-operador-real.test.js",
-      "sha": "742f7261cb766c34987a4beacc9ce156ab1f85eb"
+      "sha": "0b9e16a216302501a3569747c557529ef96fe7cc"
     },
     {
       "path": "test/banner-akitemm-4-6-fotos-inteiras-20261124.test.js",
@@ -7714,6 +7714,27 @@
       "antes": "5ac26e54479acf2c49f5a070a01dfcfa179e329b",
       "depois": "9726ef86cfb422244202c3cf4abd0d81fa88463d",
       "objetivo": "Regra simulada de destinacao interna Reserva/Investimento/Reserva; preservar regra dourada e ciclos historicos. Trava/verificador e ancora externa inalterados."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "src/candidato/escritorio-cliente-integrado.css",
+      "antes": "fff1f512bddf5e64d20608060aec097dfb0f1b20",
+      "depois": "fff1f512bddf5e64d20608060aec097dfb0f1b20",
+      "objetivo": "Etapa 2: recuperar somente o acabamento visual histórico aprovado das filas A/B; preservar tamanho, dados, identidade, indicações, paginação e todas as demais telas. Verificador e âncoras externas inalterados."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "c38c6a15a07ac3193f55b0b65465c7f5b6480ee7",
+      "depois": "c38c6a15a07ac3193f55b0b65465c7f5b6480ee7",
+      "objetivo": "Etapa 2: recuperar somente o acabamento visual histórico aprovado das filas A/B; preservar tamanho, dados, identidade, indicações, paginação e todas as demais telas. Verificador e âncoras externas inalterados."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "test/bancada-modulos-independentes-operador-real.test.js",
+      "antes": "0b9e16a216302501a3569747c557529ef96fe7cc",
+      "depois": "0b9e16a216302501a3569747c557529ef96fe7cc",
+      "objetivo": "Etapa 2: recuperar somente o acabamento visual histórico aprovado das filas A/B; preservar tamanho, dados, identidade, indicações, paginação e todas as demais telas. Verificador e âncoras externas inalterados."
     }
   ],
   "candidatoDesenvolvimento": {
