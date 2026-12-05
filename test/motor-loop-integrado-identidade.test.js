@@ -66,6 +66,24 @@ test('compra, indicação, seis eventos e giro sobrevivem ao reinício, sem dinh
   posicaoId:1,pedidoIndicado:'pedido-2',eventoId:'convite-1'};
  assert.equal(motor.registrarIndicacaoEnsaio(convite).repetida,false);
  assert.equal(motor.registrarIndicacaoEnsaio(convite).repetida,true);
+ const clienteEstado=motor.consultar({titularId:ids[0].titularId});
+ const operadorEstado=motor.consultar();
+ assert.equal(clienteEstado.revisao,operadorEstado.revisao);
+ for(const fila of ['A','B']){
+  const clienteFila=motor.consultarFilaPaginada({
+   titularId:ids[0].titularId,fila,desdeInicio:true
+  });
+  const operadorFila=motor.consultarFilaOperador({fila});
+  assert.equal(clienteFila.revisao,clienteEstado.revisao);
+  assert.equal(operadorFila.revisao,operadorEstado.revisao);
+  assert.equal(clienteFila.total,operadorFila.total);
+  const dadosPublicos=itens=>itens.map(p=>({
+   numero:p.numero,ordem:p.ordem,dourada:p.dourada,pendente:p.pendente,
+   nickVisual:p.nickVisual,indicacoesVinculadas:p.indicacoesVinculadas
+  }));
+  assert.deepEqual(dadosPublicos(clienteFila.pagina),
+   dadosPublicos(operadorFila.pagina),fila+' tem a mesma projeção pública');
+ }
  assert.equal(motor.consultar({titularId:ids[0].titularId}).filaA,1);
  motor.prepararTabuleiroEnsaio();
  const espelhoCliente=motor.consultar({titularId:ids[0].titularId});

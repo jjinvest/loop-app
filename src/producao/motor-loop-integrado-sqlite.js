@@ -92,6 +92,13 @@ class MotorLoopIntegradoSQLite{
       'SELECT 1 FROM loop_real_contas WHERE id=?'
      ).get(id))falha('LOOP_TITULAR_NAO_RECONHECIDO');
  }
+ _lerSnapshot(){
+  // Preserva a costura interna usada pelos testes de projeção isolada.
+  if(this._sim!==MotorLoopIntegradoSQLite.prototype._sim)
+   return {sim:this._sim(),revisao:0};
+  const estado=lerEstadoMotor(this.banco);
+  return {sim:restaurar(estado?.snapshot),revisao:estado?.revisao||0};
+ }
  _sim(){return restaurar(lerEstadoMotor(this.banco)?.snapshot);}
  _ativos(sim,id){
   return [...sim.filas.filaA,...sim.filas.filaB,sim.tabuleiro.centro,
@@ -374,7 +381,7 @@ class MotorLoopIntegradoSQLite{
   if(!['A','B'].includes(fila)||
      !Number.isSafeInteger(pagina)||pagina<0||pagina>1000000)
    falha('FILA_OPERADOR_PARAMETROS_INVALIDOS');
-  const sim=this._sim();
+  const {sim,revisao}=this._lerSnapshot();
   const pessoas=(fila==='A'?sim.filas.filaA:sim.filas.filaB)
    .filter(p=>p.statusAdesao!=='REVISAR_PSP');
   const inicio=pagina*30;
@@ -383,7 +390,7 @@ class MotorLoopIntegradoSQLite{
    dourada:p.empresa===true,pendente:p.statusAdesao==='PENDENTE',
    ...this._identificacaoVisualFila(p)
   }));
-  return {fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',
+  return {fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',revisao,
    somenteLeitura:true,fila,total:pessoas.length,
    primeiro:pessoas.length?{numero:pessoas[0].id,ordem:1}:null,
    pagina:linhas,proximaPagina:inicio+linhas.length<pessoas.length?
@@ -398,7 +405,7 @@ class MotorLoopIntegradoSQLite{
      typeof desdeInicio!=='boolean')falha('FILA_PAGINA_INVALIDA');
   if(posicaoId!==null&&(!Number.isSafeInteger(posicaoId)||posicaoId<1))
    falha('FILA_POSICAO_INVALIDA');
-  const sim=this._sim();
+  const {sim,revisao}=this._lerSnapshot();
   const pessoas=(fila==='A'?sim.filas.filaA:sim.filas.filaB)
    .filter(p=>p.statusAdesao!=='REVISAR_PSP');
   const minhas=pessoas.filter(p=>p.empresa!==true&&
@@ -420,7 +427,7 @@ class MotorLoopIntegradoSQLite{
   const itens=desdeInicio||indice>=0?pessoas.slice(inicio,inicio+tamanho):[];
   const janelaInicio=Math.max(0,indice-2);
   return {
-   fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',fila,total:pessoas.length,
+   fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',revisao,fila,total:pessoas.length,
    ancora:indice<0?null:{numero:alvo,ordem:indice+1},
    janela:desdeInicio?pessoas.slice(0,20).map(linha):
     indice<0?[]:pessoas.slice(janelaInicio,indice+3)
@@ -432,7 +439,7 @@ class MotorLoopIntegradoSQLite{
  }
  consultar({titularId=null,agoraMs=Date.now()}={}){
   if(titularId!==null)this._titular(titularId);
-  const sim=this._sim(),estado=sim.estado();
+  const {sim,revisao}=this._lerSnapshot(),estado=sim.estado();
   // Pedido confirmado pelo PSP é apenas um evento comercial pendente.
   // Não soma luzes, não entra em fila nem abre catraca.
   let comercial={registrados:0,aguardandoConciliacao:0,
@@ -522,7 +529,7 @@ class MotorLoopIntegradoSQLite{
   const revisoesA=sim.filas.filaA.filter(p=>p.statusAdesao==='REVISAR_PSP').length;
   const revisoesB=sim.filas.filaB.filter(p=>p.statusAdesao==='REVISAR_PSP').length;
   return {status:'FLUXO_INTERNO_EM_VALIDACAO',
-   fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',
+   fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',revisao,
    transacoesReais:false,financeiroReal:false,
    limitePosicoesAtivas:LIMITE_POSICOES_ATIVAS,
    limitePorTitularTabuleiro:2,ordemAlimentacao:'3A:1B',

@@ -87,6 +87,70 @@ test('cliente e operador recebem a mesma agenda pelo fluxo autorizado',async()=>
  assert.equal(x.agenda.girosReaisHora,2);
 });
 
+test('a tela autenticada do cliente não usa a conferência isolada como fonte de filas',async()=>{
+ const x=cenario();
+ await x.contexto.atualizarCliente();
+ assert.deepEqual(x.chamadas,['/api/loop/estado']);
+ assert.doesNotMatch(codigo,/async function carregarEspelhoCliente\s*\(/);
+ assert.doesNotMatch(codigo,/fetch\(['"]\/api\/loop\/conferencia\/distribuicao/);
+ assert.match(codigo,/atualizarFilasAncoradas\(d\.minhasPosicoes,\{[\s\S]{0,100}revisao:d\.revisao/);
+});
+
+test('cliente renderiza somente as filas oficiais da mesma revisão em PC e celular',async()=>{
+ const inicio=codigo.indexOf(' async function atualizarFilasAncoradas(');
+ const fim=codigo.indexOf(' // Foto administrativa persistida sob a propria credencial de OPERADOR.',inicio);
+ assert.ok(inicio>=0&&fim>inicio,'encontrar carregador oficial das filas do cliente');
+ const fonte=codigo.slice(inicio,fim);
+ for(const largura of [1365,390]){
+  const capturas=[],elementos=new Map();
+  const criarElemento=()=>({hidden:false,textContent:'',className:'',scrollTop:0,
+   children:[],replaceChildren(){this.children=[];},append(...xs){this.children.push(...xs);},
+   addEventListener(){},setAttribute(){}});
+  const ctx={sequenciaLeituraFilas:0,carregarPaginaFila:{},filaSelecionada:null,
+   window:{innerWidth:largura},document:{createElement:criarElemento},
+   $:id=>{if(!elementos.has(id))elementos.set(id,criarElemento());return elementos.get(id);},
+   visualTabuleiro:{preencherFila:(...args)=>capturas.push(args)},
+   fetch:async url=>{
+    const q=new URL(url,'https://loop.invalid').searchParams,fila=q.get('fila'),pagina=Number(q.get('pagina'));
+    const linhas=fila==='A'?[{numero:1001,ordem:1,dourada:false,nickVisual:'TesteA',indicacoesVinculadas:2}]:
+     [{numero:1002,ordem:1,dourada:false,nickVisual:'TesteB',indicacoesVinculadas:1}];
+    return {ok:true,json:async()=>({fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',
+     somenteLeitura:true,revisao:7,fila,total:linhas.length,
+     janela:linhas,pagina:pagina===0?linhas:[],proximaPagina:null})};
+   }
+  };
+  vm.runInNewContext(fonte+';this.atualizar=atualizarFilasAncoradas;',ctx);
+  await ctx.atualizar([],{A:1,B:1,revisao:7});
+  assert.equal(JSON.stringify(capturas.map(x=>[x[0],x[2],x[1].map(p=>p.numero)])),
+   JSON.stringify([['motorFilaA','A',[1001]],['motorFilaB','B',[1002]]]));
+  assert.equal(elementos.get('motorFilaADetalhes').children[0].textContent,
+   'Primeiros 1 lugares · total 1 na Fila A');
+ }
+});
+
+test('resposta de fila atrasada nao deixa participantes antigos na interface',async()=>{
+ const inicio=codigo.indexOf(' async function atualizarFilasAncoradas(');
+ const fim=codigo.indexOf(' // Foto administrativa persistida sob a propria credencial de OPERADOR.',inicio);
+ const fonte=codigo.slice(inicio,fim),capturas=[],elementos=new Map();
+ const criarElemento=()=>({hidden:false,textContent:'',className:'',scrollTop:0,
+  children:[],replaceChildren(){this.children=[];},append(...xs){this.children.push(...xs);},
+  addEventListener(){},setAttribute(){}});
+ const ctx={sequenciaLeituraFilas:0,carregarPaginaFila:{},filaSelecionada:null,
+  window:{innerWidth:390},document:{createElement:criarElemento},
+  $:id=>{if(!elementos.has(id))elementos.set(id,criarElemento());return elementos.get(id);},
+  visualTabuleiro:{preencherFila:(...args)=>capturas.push(args)},
+  fetch:async url=>({ok:true,json:async()=>({fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',
+   somenteLeitura:true,revisao:6,fila:new URL(url,'https://loop.invalid').searchParams.get('fila'),
+   total:1,janela:[{numero:9090,ordem:1}],pagina:[{numero:9090,ordem:1}],proximaPagina:null})})
+ };
+ vm.runInNewContext(fonte+';this.atualizar=atualizarFilasAncoradas;',ctx);
+ await ctx.atualizar([],{A:1,B:1,revisao:7});
+ assert.equal(capturas.length,2);
+ assert.equal(JSON.stringify(capturas.map(x=>x[1])),JSON.stringify([[],[]]));
+ assert.equal(elementos.get('motorFilaADetalhes').children.at(-1).textContent,
+  'Ordem da Fila A temporariamente indisponível.');
+});
+
 test('atualizacao do relogio chega aos dois perfis sem recriar tela',async()=>{
  const x=cenario();
  await x.contexto.atualizarCliente();

@@ -1306,7 +1306,7 @@
     relogio.ciclosRelogioAcumulados:'—')));
   destino.replaceChildren(filas,tabuleiro);
  }
- async function consultarFilaOperador(fila,pagina=0){
+ async function consultarFilaOperador(fila,pagina=0,revisaoEsperada=null){
   const r=await fetch('/api/admin/loop/filas?fila='+fila+'&pagina='+pagina,{
    credentials:'same-origin',cache:'no-store'
   });
@@ -1314,6 +1314,9 @@
   const d=await r.json();
   if(d.fonte!=='IDENTIDADE_E_MOTOR_MESMO_SQLITE'||
      d.somenteLeitura!==true||d.fila!==fila||
+     (revisaoEsperada!==null&&
+      (!Number.isSafeInteger(d.revisao)||d.revisao<1||
+       d.revisao!==revisaoEsperada))||
      !Number.isSafeInteger(d.total)||d.total<0||
      !Array.isArray(d.pagina)||d.pagina.length>30||
      d.pagina.some((p,i)=>p.ordem!==pagina*30+i+1||
@@ -1322,12 +1325,13 @@
   return d;
  }
  // Consulta paginada, completa e autenticada: a tela nunca inventa ID.
- async function consultarFilaTabuleiroOperador(fila,total){
-  if(!Number.isSafeInteger(total)||total<0)throw Error('FILA_TOTAL_INVALIDO');
+ async function consultarFilaTabuleiroOperador(fila,total,revisao){
+  if(!Number.isSafeInteger(total)||total<0||
+     !Number.isSafeInteger(revisao)||revisao<1)throw Error('FILA_TOTAL_INVALIDO');
   const posicoes=[];
   const limite=Math.min(total,100);
   for(let pagina=0;posicoes.length<limite;pagina++){
-   const d=await consultarFilaOperador(fila,pagina);
+   const d=await consultarFilaOperador(fila,pagina,revisao);
    if(d.total!==total||!d.pagina.length)
     throw Error('FILA_OPERADOR_TOTAL_DIVERGENTE');
    posicoes.push(...d.pagina);
@@ -1352,12 +1356,13 @@
   painel.hidden=false;botao.setAttribute('aria-expanded','true');
   painel.textContent='Consultando a ordem da fila '+fila+'…';
   const tamanho=window.innerWidth<=680?10:20;
-  let itens=[],mostrados=0,proxima=0;
+  let itens=[],mostrados=0,proxima=0,revisaoFila=null;
   const carregar=async()=>{
    try{
     if(mostrados>=itens.length&&proxima!==null){
      const paginaAtual=proxima;
-     const d=await consultarFilaOperador(fila,paginaAtual);
+     const d=await consultarFilaOperador(fila,paginaAtual,revisaoFila);
+     revisaoFila=d.revisao;
      itens=itens.concat(d.pagina);
      proxima=d.proximaPagina;
     }
@@ -1558,7 +1563,8 @@
         a.ciclosRelogio24h!==c.ciclosRelogio24h)
       throw Error('RELOGIO_MOTOR_DIVERGENTE');
      const [filaA,filaB]=await Promise.all([
-      consultarFilaOperador('A'),consultarFilaOperador('B')
+      consultarFilaOperador('A',0,d.revisao),
+      consultarFilaOperador('B',0,d.revisao)
      ]);
      if(!modoOperadorAtual||visualTesteModulo!==moduloLeitura)return;
      if(filaA.total!==d.filaA||filaB.total!==d.filaB)
@@ -2713,7 +2719,6 @@
   const versao=versaoEntradaOperador,token=csrf;
   placarClienteConsultando=true;
   try{
-   const espelhado=await carregarEspelhoCliente();
    const r=await fetch('/api/loop/estado',{
     credentials:'same-origin',cache:'no-store'
    });
@@ -2724,17 +2729,14 @@
       !Array.isArray(d.minhasPosicoes)||
       d.agenda?.origem!=='CATRACA_REAL_MESMO_SQLITE'||
       d.agenda?.luzesDoRelogioCompartilhado!==true)return;
-   if(!espelhoClienteAtivo()||versao!==versaoEntradaOperador||token!==csrf)return;
+   if(modoOperadorAtual||$('painelConta')?.hidden!==false||
+      versao!==versaoEntradaOperador||token!==csrf)return;
    posicoesResumoReal=d.minhasPosicoes.filter(p=>Number.isSafeInteger(p.numero))
     .sort((a,b)=>a.numero-b.numero);
    if(!posicoesResumoReal.some(p=>String(p.numero)===posicaoSelecionada)){
     posicaoResumoEscolhidaManualmente=false;
     posicaoSelecionada=posicoesResumoReal.length?
      String(posicoesResumoReal[0].numero):'';
-   }
-   if(espelhado){
-    if(popupPosicoesRealAberto)preencherPopupReal();
-    return;
    }
    $('loop03TotalIntegrado').textContent=String(d.minhasPosicoes.length)+
     ' / '+String(d.limitePosicoesAtivas);
@@ -2834,10 +2836,6 @@
   // Somente a vista do teste recebe atualização mais rápida.
   window.setInterval(()=>{
    if(document.hidden)return;
-   if(espelhoClienteAtivo()&&$('conteudoTabuleiro')?.hidden===false){
-    void carregarEspelhoCliente();
-    return;
-   }
    if(!modoOperadorAtual)return;
    if(visualTesteModulo==='CATRACA'){
     if($('conteudoTabuleiro')?.hidden===false)void carregarTabuleiroTesteOperador();
@@ -3259,9 +3257,13 @@
    selecionarQuadroFila(fila);
   });
  }
- async function atualizarFilasAncoradas(_posicoes,_totais){
-  // Fila em ordem real: 1º ao 10º visíveis e páginas de 30 ao abrir.
-  // A prioridade A/B é calculada exclusivamente pelo motor.
+ async function atualizarFilasAncoradas(_posicoes,totais){
+  // Cliente e operador consomem páginas da mesma revisão do motor SQLite.
+  // A prioridade A/B permanece calculada exclusivamente pelo motor.
+  if(!totais||!Number.isSafeInteger(totais.revisao)||totais.revisao<1||
+     !Number.isSafeInteger(totais.A)||totais.A<0||
+     !Number.isSafeInteger(totais.B)||totais.B<0)
+   throw Error('FILA_CLIENTE_ESTADO_INVALIDO');
   const sequencia=++sequenciaLeituraFilas;
   await Promise.all(['A','B'].map(async fila=>{
    const id='motorFila'+fila,area=$(id);
@@ -3275,12 +3277,15 @@
     });
     if(!r.ok)throw Error('FILA_INDISPONIVEL');
     const d=await r.json();
-    if(d.fonte!=='IDENTIDADE_E_MOTOR_MESMO_SQLITE'||d.fila!==fila||
-       !Number.isSafeInteger(d.total)||d.total<0||
+    if(d.fonte!=='IDENTIDADE_E_MOTOR_MESMO_SQLITE'||
+       d.somenteLeitura!==true||d.fila!==fila||
+       d.revisao!==totais.revisao||
+       !Number.isSafeInteger(d.total)||d.total!==totais[fila]||
        !Array.isArray(d.janela)||d.janela.length>20||
        !Array.isArray(d.pagina)||d.pagina.length>30||
        d.janela.some((p,i)=>p.ordem!==i+1)||
-       d.pagina.some((p,i)=>p.ordem!==pagina*30+i+1))
+       d.pagina.some((p,i)=>p.ordem!==pagina*30+i+1||
+        !Number.isSafeInteger(p.numero)||p.numero<1))
      throw Error('FILA_RESPOSTA_INVALIDA');
     return d;
    };
@@ -3291,7 +3296,8 @@
     for(let pagina=1;posicoes.length<limite;pagina++){
      const d=await consultar(pagina);
      if(sequencia!==sequenciaLeituraFilas)return;
-     if(d.total!==visao.total||!d.pagina.length)throw Error('FILA_TOTAL_DIVERGENTE');
+     if(d.revisao!==visao.revisao||d.total!==visao.total||
+        !d.pagina.length)throw Error('FILA_TOTAL_DIVERGENTE');
      posicoes.push(...d.pagina);
     }
     const scrollAnterior=area.scrollTop;
@@ -3352,6 +3358,7 @@
     if(sequencia!==sequenciaLeituraFilas)return;
     const aviso=document.createElement('p');
     aviso.className='subtexto';
+    visualTabuleiro.preencherFila(id,[],fila,{reservarLugares:9});
     aviso.textContent='Ordem da Fila '+fila+' temporariamente indisponível.';
     painel.append(aviso);
    }
@@ -3932,6 +3939,7 @@
       !Array.isArray(d.minhasPosicoes)||d.minhasPosicoes.length!==0||
       !Number.isSafeInteger(d.filaA)||d.filaA<0||
       !Number.isSafeInteger(d.filaB)||d.filaB<0||
+      !Number.isSafeInteger(d.revisao)||d.revisao<1||
       !d.tabuleiro||!Array.isArray(d.tabuleiro.vagas)||
       d.tabuleiro.vagas.length!==6||
       !Number.isSafeInteger(d.tabuleiro.eventosNoCiclo)||
@@ -3947,8 +3955,8 @@
     throw Error('TABULEIRO_ADMIN_FONTE_INVALIDA');
    // IDs reais das posições vêm da lista autenticada, não da ordem.
    const [filaVisualA,filaVisualB]=await Promise.all([
-    consultarFilaTabuleiroOperador('A',d.filaA),
-    consultarFilaTabuleiroOperador('B',d.filaB)
+    consultarFilaTabuleiroOperador('A',d.filaA,d.revisao),
+    consultarFilaTabuleiroOperador('B',d.filaB,d.revisao)
    ]);
    if(!modoOperadorAtual||visualTesteModulo!==null)return;
    // Apenas posições retornadas pelo motor; os lugares livres são ordinais visuais.
@@ -3996,45 +4004,10 @@
   }
  }
 
- let consultandoEspelhoCliente=false;
-
- function espelhoClienteAtivo(){
-  return !modoOperadorAtual&&$('painelConta')?.hidden===false;
- }
-
- async function carregarEspelhoCliente(){
-  if(consultandoEspelhoCliente)return true;
-  const versao=versaoEntradaOperador,token=csrf;
-  const atual=()=>espelhoClienteAtivo()&&versao===versaoEntradaOperador&&token===csrf;
-  consultandoEspelhoCliente=true;
-  try{
-   const r=await fetch('/api/loop/conferencia/distribuicao',{
-    credentials:'same-origin',cache:'no-store'
-   });
-   if(!atual())return true;
-   if(r.status===404){ultimoTabuleiroCompartilhado=null;return false;}
-   if(!r.ok)throw Error('ESPELHO_INDISPONIVEL');
-   const d=await r.json();
-   if(!atual())return true;
-   const tabuleiro=$('conteudoTabuleiro')?.hidden===false;
-   registrarFluxoDistribuicao(d,{tabuleiro});
-   if(tabuleiro){
-    $('estadoTabuleiroIntegrado').textContent='Conferência · somente leitura';
-    $('estadoTabuleiroIntegrado').hidden=false;
-   }
-  }catch{
-   if(atual()&&$('conteudoTabuleiro')?.hidden===false){
-    $('estadoTabuleiroIntegrado').textContent='Conferência temporariamente indisponível.';
-    $('estadoTabuleiroIntegrado').hidden=false;
-   }
-  }finally{consultandoEspelhoCliente=false;}
-  return true;
- }
  async function carregarMotor(){
   if(modoOperadorAtual)return carregarTabuleiroOperador();
   // O espelho da distribuição não contém os cartões de Minhas Posições.
   // Atualizá-lo nunca substitui a consulta autenticada do estado do titular.
-  if(espelhoClienteAtivo())await carregarEspelhoCliente();
   if(modoOperadorAtual)return;
   try{
    const r=await fetch('/api/loop/estado',{
@@ -4058,8 +4031,6 @@
    // Mesmo componente de fila, círculo e luzes usado pelo laboratório.
    // O backend definitivo expõe somente contagens de terceiros.
    // As listas paginadas fornecem números reais; contagens nunca viram bolas fictícias.
-   if(d.filaA===0)visualTabuleiro.preencherFila('motorFilaA',[],'A',{reservarLugares:9});
-   if(d.filaB===0)visualTabuleiro.preencherFila('motorFilaB',[],'B',{reservarLugares:9});
    mostrarTotaisFilasRodape(d.filaA,d.filaB,false);
    const titularPorNumero=new Map(
     d.minhasPosicoes.map(p=>[p.numero,p])
@@ -4299,7 +4270,9 @@
     exemplo.append(corpo);grade.appendChild(exemplo);
    }
    painel.appendChild(grade);
-   void atualizarFilasAncoradas(d.minhasPosicoes,{A:d.filaA,B:d.filaB});
+   await atualizarFilasAncoradas(d.minhasPosicoes,{
+    A:d.filaA,B:d.filaB,revisao:d.revisao
+   });
   }catch{
    $('estadoTabuleiroIntegrado').textContent=
     'Não foi possível atualizar o tabuleiro. Tente novamente.';
