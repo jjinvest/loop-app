@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "c38c6a15a07ac3193f55b0b65465c7f5b6480ee7"
+      "sha": "752fa5ae8ec11a47bcf61b5aaec643095f5113bd"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -7735,6 +7735,13 @@
       "antes": "0b9e16a216302501a3569747c557529ef96fe7cc",
       "depois": "0b9e16a216302501a3569747c557529ef96fe7cc",
       "objetivo": "Etapa 2: recuperar somente o acabamento visual histórico aprovado das filas A/B; preservar tamanho, dados, identidade, indicações, paginação e todas as demais telas. Verificador e âncoras externas inalterados."
+    },
+    {
+      "data": "2026-12-05",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "c38c6a15a07ac3193f55b0b65465c7f5b6480ee7",
+      "depois": "752fa5ae8ec11a47bcf61b5aaec643095f5113bd",
+      "objetivo": "Ajusta a prova Chromium para contar dez linhas efetivamente visíveis no quadro, em vez de tratar margem final residual como falha de paginação; sem alteração de interface, lógica ou dados."
     }
   ],
   "candidatoDesenvolvimento": {
