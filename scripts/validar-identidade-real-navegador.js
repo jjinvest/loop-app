@@ -1479,11 +1479,10 @@ async function main(){
    const textoPainelEsperado=documentoPainel.texto
     .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
      'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
-    .replace(/^Versão 1\.0 — Minuta para revisão$/m,'Documento em revisão')
     .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
    assert.equal(textoPainel,textoPainelEsperado);
-   assert.equal((textoPainel.match(/Documento em revisão/g)||[]).length,1);
-   assert.doesNotMatch(textoPainel,/Versão 1\.0 — Minuta para revisão/);
+   assert.equal((textoPainel.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1);
+   assert.doesNotMatch(textoPainel,/Documento em revisão/);
    assert.match(textoPainel,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0(?!\.)/);
    assert.doesNotMatch(textoPainel,/\n\n\d{1,2}\. /);
    assert.equal((textoPainel.match(/^CAPÍTULO [IVX]+ —/gm)||[]).length,5);
@@ -1502,20 +1501,19 @@ async function main(){
    assert.equal(await vazio.getByRole('button',{name:'Confirmar CPF e termos'}).isDisabled(),true);
    await vazio.locator('.loop03-documento-posicao > summary').click();
    const campoTermos=vazio.locator('.loop03-documento-posicao p');
-   await campoTermos.filter({hasText:/Documento em revisão/})
+   await campoTermos.filter({hasText:/Versão 1\.0 — Minuta para revisão/})
     .waitFor({state:'visible'});
    const documento=await campoTermos.evaluate(el=>el.textContent);
    const termosAprovados=documentoParticipacao();
    const documentoEsperado=termosAprovados.texto
     .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
      'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
-    .replace(/^Versão 1\.0 — Minuta para revisão$/m,'Documento em revisão')
     .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
    assert.equal(documento,documentoEsperado,
     'o painel altera título e espaçamento visual sem modificar as 35 cláusulas');
-   assert.equal((documento.match(/Documento em revisão/g)||[]).length,1,
-    'uma única identificação de revisão');
-   assert.doesNotMatch(documento,/Versão 1\.0 — Minuta para revisão/);
+   assert.equal((documento.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1,
+    'a identificação verdadeira da minuta permanece no corpo');
+   assert.doesNotMatch(documento,/Documento em revisão/);
    assert.equal((documento.match(/^\d{1,2}\. /gm)||[]).length,35,
     'o campo contém as 35 cláusulas');
    assert.doesNotMatch(documento,/\n\n\d{1,2}\. /,

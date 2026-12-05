@@ -49,15 +49,15 @@ test('Ler os termos vigentes em Minhas Posições mostra integralmente as 35 cl�
  const esperado=TEXTO
   .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
    'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
-  .replace(/^Versão 1\.0 — Minuta para revisão$/m,'Documento em revisão')
   .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
  assert.equal(conteudo,esperado,'somente título e espaçamento visual são ajustados no painel');
- assert.equal((conteudo.match(/Documento em revisão/g)||[]).length,1,
-  'a apresentação mostra uma única identificação de revisão');
- assert.doesNotMatch(conteudo,/Versão 1\.0 — Minuta para revisão/,
-  'a apresentação não expõe o rótulo técnico da versão');
- assert.match(TEXTO,/Versão 1\.0 — Minuta para revisão/,
-  'a versão interna do documento original permanece intacta');
+ assert.equal((conteudo.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,1,
+  'a identificação verdadeira da minuta permanece no texto canônico');
+ assert.doesNotMatch(conteudo,/Documento em revisão/,
+  'a linha removida não aparece no corpo do painel');
+ assert.equal(doc.versao,documentoParticipacao().versao);
+ assert.equal(doc.rotuloVersao,documentoParticipacao().rotuloVersao);
+ assert.equal(doc.hash,documentoParticipacao().hash);
  assert.match(conteudo,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0(?!\.)/);
  assert.doesNotMatch(conteudo,/\n\n\d{1,2}\. /,
   'cláusulas do mesmo capítulo não mantêm linhas vazias entre si');

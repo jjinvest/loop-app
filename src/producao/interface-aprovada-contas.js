@@ -3199,7 +3199,6 @@
      conteudo.textContent=termos.texto
       .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
        'TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3.0')
-      .replace(/^Versão 1\.0 — Minuta para revisão$/m,'Documento em revisão')
       .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
      carregado=true;
     }).catch(()=>{
