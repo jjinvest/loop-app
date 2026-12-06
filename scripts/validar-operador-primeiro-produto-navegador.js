@@ -351,27 +351,29 @@ async function principal(){
    await codigoArea.locator('summary').click();
    await codigoArea.locator('input').fill(codigo);
    await m.getByLabel('Classificação comercial LOOP (não é cor física)').selectOption(cor);
-   // Faltou capa: NÃO criar produto nem redirecionar para login.
+   // Sem nenhuma foto, o produto não publica; a validação não privilegia a posição 1.
    await m.getByRole('button',{name:'Salvar produto e colocar na vitrine'}).click();
-   const capa=m.locator('.akitemm-midia-slot').first();
+   const slotFoto2=m.locator('.akitemm-midia-slot').nth(1);
    assert.equal(await m.locator('.akitemm-midia-slot').count(),10);
    assert.equal(await m.locator('.akitemm-midia-video input[type=file]').count(),1);
-   assert.equal(await capa.locator('input[type=file]').getAttribute('aria-invalid'),'true');
+   assert.equal(await m.locator('.akitemm-midia-slot').first().locator('label').innerText(),'＋ Foto 1');
+   assert.equal(await slotFoto2.locator('label').innerText(),'＋ Foto 2');
    assert.match(await m.locator('.akitemm-editor-status').textContent(),
-    /Escolha uma foto de capa para publicar/);
+    /Adicione pelo menos uma foto para publicar/);
+   assert.doesNotMatch(await m.innerText(),/Foto de capa|capa obrigatória/i);
    assert.equal(await m.locator('.akitemm-recorte-opcional input[type=checkbox]').count(),0);
-   const [seletorNativo]=await Promise.all([page.waitForEvent('filechooser'),capa.locator('input[type=file]').tap()]);
+   const [seletorNativo]=await Promise.all([page.waitForEvent('filechooser'),slotFoto2.locator('input[type=file]').tap()]);
    await seletorNativo.setFiles({name:'imagem-prova.png',mimeType:'image/png',buffer:FOTO});
    await conferirAcoesSemSobreposicao(page,'#akitemmOperadorFotosReal');
    // Enquadramento automático; recorte só se o operador pedir.
-   const corte=capa.getByRole('button',{name:'Ajustar corte da foto (opcional)'});
+   const corte=slotFoto2.getByRole('button',{name:'Ajustar corte da foto (opcional)'});
    await corte.waitFor({state:'visible'});
-   assert.equal(await capa.locator('.akitemm-foto-ajustes').isHidden(),true);
+   assert.equal(await slotFoto2.locator('.akitemm-foto-ajustes').isHidden(),true);
    await corte.click();
-   await capa.getByRole('button',{name:'Usar foto inteira'}).click();
-   assert.equal(await capa.locator('.akitemm-foto-ajustes').isHidden(),true);
+   await slotFoto2.getByRole('button',{name:'Usar foto inteira'}).click();
+   assert.equal(await slotFoto2.locator('.akitemm-foto-ajustes').isHidden(),true);
    if(slot===1){
-    const adicional=m.locator('.akitemm-midia-slot').nth(1);
+    const adicional=m.locator('.akitemm-midia-slot').nth(2);
     await adicional.locator('input[type=file]').setInputFiles({name:'detalhe.png',mimeType:'image/png',buffer:FOTO});
     await adicional.locator('canvas:not([hidden])').waitFor({state:'visible'});
    }
@@ -413,9 +415,9 @@ async function principal(){
   assert.equal(produto.ativo,true);
   if(process.env.AKITEMM_PC_PROVA==='1')await page.setViewportSize({width:1280,height:844});
   assert.equal(midia.fotos.listar('primeiro-produto').fotos.length,2);
-  assert.equal(midia.fotos.listar('primeiro-produto').fotos[0].posicao,1);
-  // Etapa 7: exclusao somente do catalogo ativo, em galeria autenticada.
-  await midia.fotos.salvar({produtoId:'primeiro-produto',posicao:3,
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3]);
+  // Exclusão individual permanece limitada ao Operador e à galeria autenticada.
+  await midia.fotos.salvar({produtoId:'primeiro-produto',posicao:4,
    bytes:FOTO,mime:'image/png',revisaoEsperada:0});
   await page.evaluate(()=>window.dispatchEvent(new Event('akitemm:catalogo-atualizar')));
   await page.waitForTimeout(400);
@@ -426,19 +428,19 @@ async function principal(){
   await page.waitForFunction(()=>document.querySelectorAll(
    '#akitemmProdutoInlineConteudo .akitemm-excluir-foto-produto').length===3);
   assert.equal(await controlesExcluir.count(),3);
-  const seletorX=painelOperador.getByRole('button',{name:'Excluir foto 1 de Produto de ensaio de operador'});
+  const seletorX=painelOperador.getByRole('button',{name:'Excluir foto 2 de Produto de ensaio de operador'});
   const botaoX=await seletorX.evaluate(el=>{const r=el.getBoundingClientRect(),p=getComputedStyle(el,'::before');return {alvo:{largura:r.width,altura:r.height},icone:{largura:parseFloat(p.width),altura:parseFloat(p.height)}}});
   assert.deepEqual(botaoX,{alvo:{largura:44,altura:44},icone:{largura:22,altura:22}},
    'o × deve ser visualmente pequeno, com alvo de toque acessível em computador e celular');
   page.once('dialog',dialog=>void dialog.dismiss());
-  await painelOperador.getByRole('button',{name:'Excluir foto 2 de Produto de ensaio de operador'}).click();
+  await painelOperador.getByRole('button',{name:'Excluir foto 3 de Produto de ensaio de operador'}).click();
   assert.equal(await controlesExcluir.count(),3,'cancelar confirmacao nao remove a foto');
   page.once('dialog',dialog=>void dialog.accept());
-  await painelOperador.getByRole('button',{name:'Excluir foto 1 de Produto de ensaio de operador'}).click();
+  await painelOperador.getByRole('button',{name:'Excluir foto 2 de Produto de ensaio de operador'}).click();
   await painelOperador.getByText('Foto removida do catálogo.').waitFor();
-  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3]);
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[3,4]);
   assert.equal(await painelOperador.locator('.akitemm-detalhe-foto-principal').getAttribute('src'),
-   '/api/loja/produtos/primeiro-produto/foto/2');
+   '/api/loja/produtos/primeiro-produto/foto/3');
   assert.equal(catalogo.buscarProdutoAdministrativo({produtoId:'primeiro-produto'}).titulo,
    'Produto de ensaio de operador');
   assert.match(await painelOperador.innerText(),/R\$\s?299,90/);
@@ -448,8 +450,8 @@ async function principal(){
   const painelReaberto=page.locator('#akitemmProdutoInlineConteudo');
   await painelReaberto.locator('.akitemm-detalhe-foto-principal').waitFor();
   assert.equal(await painelReaberto.locator('.akitemm-detalhe-foto-principal').getAttribute('src'),
-   '/api/loja/produtos/primeiro-produto/foto/2','a capa deve persistir após recarregar');
-  assert.equal(await painelReaberto.locator('.akitemm-excluir-foto-produto').count(),2);
+   '/api/loja/produtos/primeiro-produto/foto/3','a foto restante deve persistir após recarregar');
+  assert.equal(await painelReaberto.locator('.akitemm-excluir-foto-produto').count(),1);
   assert.equal(catalogo.buscarProdutoAdministrativo({produtoId:'primeiro-produto'}).titulo,
    'Produto de ensaio de operador');
   await page.reload({waitUntil:'domcontentloaded'});
@@ -458,22 +460,60 @@ async function principal(){
   const painelFinal=page.locator('#akitemmProdutoInlineConteudo');
   await painelFinal.locator('.akitemm-detalhe-foto-principal').waitFor();
   assert.equal(await painelFinal.locator('.akitemm-detalhe-foto-principal').getAttribute('src'),
-   '/api/loja/produtos/primeiro-produto/foto/2');
-  assert.equal(await painelFinal.locator('.akitemm-excluir-foto-produto').count(),2,
-   'as duas fotos ativas continuam disponíveis antes da exclusão secundária');
+   '/api/loja/produtos/primeiro-produto/foto/3');
+  assert.equal(await painelFinal.locator('.akitemm-excluir-foto-produto').count(),1,
+   'as fotos restantes estão disponíveis sem posição privilegiada');
   assert.match(await painelFinal.innerText(),/R\$\s?249,90/);
   assert.match(await painelFinal.innerText(),/Descrição de teste temporária/);
   await page.locator('#akitemmVoltarProdutos').click();
   const imagemOperador=page.locator(
    '#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-imagem-produto img');
   await imagemOperador.scrollIntoViewIfNeeded();
-  let capaOperador=await imagemOperador.evaluate(async img=>{
-   await img.decode();
-   return {url:new URL(img.src).pathname,
-    largura:img.naturalWidth,altura:img.naturalHeight};
+  await imagemOperador.evaluate(img=>img.decode());
+  const estadoInicialCarrossel=await page.evaluate(()=>{
+   const card=document.querySelector('#catalogoLojaLoop [data-produto-id="primeiro-produto"]');
+   const imagem=card.querySelector('.akitemm-imagem-produto img');
+   const r=card.getBoundingClientRect(),ir=card.querySelector('.akitemm-imagem-produto').getBoundingClientRect();
+   return {src:new URL(imagem.src).pathname,alt:imagem.alt,
+    fotos:[...card.querySelectorAll('.akitemm-imagem-produto img')].length,
+    video:card.querySelector('video'),
+    cartao:{x:r.x,y:r.y,width:r.width,height:r.height},
+    imagem:{x:ir.x,y:ir.y,width:ir.width,height:ir.height},
+    texto:card.querySelector('.akitemm-dados-produto').innerText};
   });
-  assert.ok(capaOperador.largura>0&&capaOperador.altura>0,
-   'a foto publicada tem que carregar na visao do operador');
+  const fotosCarrossel=['/api/loja/produtos/primeiro-produto/foto/3',
+   '/api/loja/produtos/primeiro-produto/foto/4'];
+  assert.ok(fotosCarrossel.includes(estadoInicialCarrossel.src));
+  assert.equal(estadoInicialCarrossel.fotos,1,'o cartão preserva um único elemento de imagem');
+  assert.equal(estadoInicialCarrossel.video,null,'vídeo não entra no carrossel da vitrine');
+  const indiceInicial=fotosCarrossel.indexOf(estadoInicialCarrossel.src);
+  for(let i=1;i<=fotosCarrossel.length;i++){
+   const esperado=fotosCarrossel[(indiceInicial+i)%fotosCarrossel.length];
+   await page.waitForFunction(url=>{
+    const img=document.querySelector('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-imagem-produto img');
+    return img&&new URL(img.src).pathname===url;
+   },esperado,{timeout:6000});
+  }
+  const estadoFinalCarrossel=await page.evaluate(()=>{
+   const card=document.querySelector('#catalogoLojaLoop [data-produto-id="primeiro-produto"]');
+   const r=card.getBoundingClientRect(),ir=card.querySelector('.akitemm-imagem-produto').getBoundingClientRect();
+   return {src:new URL(card.querySelector('.akitemm-imagem-produto img').src).pathname,
+    cartao:{x:r.x,y:r.y,width:r.width,height:r.height},
+    imagem:{x:ir.x,y:ir.y,width:ir.width,height:ir.height},
+    texto:card.querySelector('.akitemm-dados-produto').innerText};
+  });
+  assert.equal(estadoFinalCarrossel.src,estadoInicialCarrossel.src,
+   'o carrossel percorre todas as fotos e retorna à primeira em ordem');
+  assert.deepEqual(estadoFinalCarrossel.cartao,estadoInicialCarrossel.cartao,
+   'a movimentação das imagens não altera dimensões/posição do cartão');
+  assert.deepEqual(estadoFinalCarrossel.imagem,estadoInicialCarrossel.imagem,
+   'o espaço da imagem conserva dimensões e bordas do quadrinho');
+  assert.equal(estadoFinalCarrossel.texto,estadoInicialCarrossel.texto,
+   'preços, textos e botões permanecem inalterados durante o carrossel');
+  fs.mkdirSync(path.join(process.cwd(),'artifacts'),{recursive:true});
+  const sufixoTela=process.env.AKITEMM_PC_PROVA==='1'?'pc':'celular';
+  await cardOperador.screenshot({path:path.join(process.cwd(),'artifacts',
+   'etapa-8-carrossel-operador-'+sufixoTela+'.png')});
   // Mesmo tocando no quadrinho 18, o segundo produto vai para a posição 2.
   await criarProduto({slot:18,codigo:'segundo-produto',
    nome:'Segundo produto de ensaio',cor:'DOURADO'});
@@ -630,18 +670,15 @@ async function principal(){
   assert.equal(publicado.produtos[0].precoCentavos,null);
   assert.equal(publicado.produtos[0].compravel,false);
   assert.equal(publicado.checkoutReal,false);
-  assert.equal(publicado.produtos[0].fotos.length,1);
+  assert.deepEqual(publicado.produtos[0].fotos.map(f=>f.posicao),[2,3]);
+  assert.deepEqual(publicado.produtos[1].fotos.map(f=>f.posicao),[2]);
   assert.equal((await page.request.get(
    base+publicado.produtos[0].fotos[0].url,{
     ignoreHTTPSErrors:true
    })).status(),200);
   assert.equal(await page.locator('#registrarPedidoLoja').isDisabled(),true);
 
-  // A Etapa 7 também precisa funcionar no formulário de edição,
-  // incluindo a capa, sem depender da tela Ver detalhes.
-  const capaReposta=await midia.fotos.salvar({produtoId:'primeiro-produto',
-   posicao:1,bytes:FOTO,mime:'image/png',revisaoEsperada:0});
-  assert.equal(capaReposta.posicao,1);
+  // O formulário mantém edição/deleção das fotos sem privilegiar uma posição.
   await page.evaluate(()=>window.dispatchEvent(new Event('akitemm:catalogo-atualizar')));
   await page.waitForTimeout(250);
   await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-alca-arrastar').click();
@@ -652,14 +689,14 @@ async function principal(){
   assert.match(await grupoFotos.innerText(),/Fotos do produto/);
   const slotsFotos=grupoFotos.locator('.akitemm-midia-slot');
   assert.equal(await slotsFotos.count(),10,'o formulário preserva os dez espaços de foto');
-  const capaFormulario=grupoFotos.locator('.akitemm-midia-slot[data-posicao="1"]');
-  const excluirCapa=capaFormulario.locator('.akitemm-excluir-foto-formulario');
-  await excluirCapa.waitFor({state:'visible'});
+  const slotFoto3=grupoFotos.locator('.akitemm-midia-slot[data-posicao="3"]');
+  const excluirFoto3=slotFoto3.locator('.akitemm-excluir-foto-formulario');
+  await excluirFoto3.waitFor({state:'visible'});
   assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario').count(),10,
    'os dez espaços têm um controle individual, oculto até receber foto');
   assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
-   'cada foto cadastrada, inclusive a capa, mostra seu próprio ×');
-  const geometriaX=await excluirCapa.evaluate(el=>{
+   'cada foto cadastrada mostra seu próprio ×');
+  const geometriaX=await excluirFoto3.evaluate(el=>{
    const b=el.getBoundingClientRect(),i=el.closest('.akitemm-foto-salva')
     .querySelector('img').getBoundingClientRect();
    return {alvo:{largura:b.width,altura:b.height},dentroFoto:
@@ -673,49 +710,61 @@ async function principal(){
    'etapa-7-formulario-fotos-pc.png':'etapa-7-formulario-fotos-celular.png';
   await formularioEdicao.screenshot({path:path.join(process.cwd(),'artifacts',nomeCaptura)});
   page.once('dialog',dialog=>void dialog.dismiss());
-  await excluirCapa.click();
-  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[1,2,3],
+  await excluirFoto3.click();
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[3,4],
    'cancelar a confirmação não altera a galeria cadastrada');
   page.once('dialog',dialog=>void dialog.accept());
-  await excluirCapa.click();
-  await capaFormulario.locator('.akitemm-foto-salva img').waitFor({state:'hidden'});
-  await capaFormulario.getByText('Foto de capa removida. Foto 2 passa a ser a capa disponível.').waitFor();
-  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3]);
+  await excluirFoto3.click();
+  await slotFoto3.locator('.akitemm-foto-salva img').waitFor({state:'hidden'});
+  await slotFoto3.getByText('Foto 3 removida do catálogo.').waitFor();
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[4]);
   assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),2,
    'a edição remove somente o X da imagem apagada e mantém as demais');
   const catalogoAposExclusao=await page.evaluate(async()=>fetch('/api/loja/catalogo',{
    credentials:'same-origin',cache:'no-store'}).then(r=>r.json()));
   assert.deepEqual(catalogoAposExclusao.produtos.find(x=>x.produtoId==='primeiro-produto')
-   .fotos.map(x=>x.posicao),[2,3],
-   'o catálogo oficial passa a usar a próxima foto disponível como capa');
-  await formularioEdicao.getByRole('button',{name:'Salvar foto e publicar na vitrine'}).click();
-  await formularioEdicao.locator('.akitemm-erros-cadastro')
-   .filter({hasText:'Escolha a foto de capa.'}).waitFor();
-  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3],
-   'a validação de publicação continua exigindo uma capa na posição 1');
-  await capaFormulario.locator('input[type=file]').setInputFiles({
-   name:'nova-capa.png',mimeType:'image/png',buffer:FOTO
-  });
-  await capaFormulario.locator('canvas:not([hidden])').waitFor({state:'visible'});
+   .fotos.map(x=>x.posicao),[4],
+   'o catálogo oficial mantém a foto restante em qualquer posição');
   await formularioEdicao.getByRole('button',{name:'Salvar foto e publicar na vitrine'}).click();
   await formularioEdicao.locator('.akitemm-editor-status')
    .filter({hasText:'Foto gravada. Produto disponível na vitrine'}).waitFor();
-  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[1,2,3],
-   'adicionar/trocar a capa pelo próprio formulário continua funcionando');
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[4],
+   'a publicação continua válida com uma foto fora da posição 1');
+  const slotFoto2Edicao=grupoFotos.locator('.akitemm-midia-slot[data-posicao="2"]');
+  const slotFoto4Edicao=grupoFotos.locator('.akitemm-midia-slot[data-posicao="4"]');
+  await slotFoto2Edicao.locator('input[type=file]').setInputFiles({
+   name:'nova-foto-2.png',mimeType:'image/png',buffer:FOTO
+  });
+  await slotFoto2Edicao.locator('canvas:not([hidden])').waitFor({state:'visible'});
+  await slotFoto4Edicao.locator('input[type=file]').setInputFiles({
+   name:'substituta-foto-4.png',mimeType:'image/png',buffer:FOTO
+  });
+  await slotFoto4Edicao.locator('canvas:not([hidden])').waitFor({state:'visible'});
+  await formularioEdicao.getByRole('button',{name:'Salvar foto e publicar na vitrine'}).click();
+  await formularioEdicao.locator('.akitemm-editor-status')
+   .filter({hasText:'Foto gravada. Produto disponível na vitrine'}).waitFor();
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,4],
+   'adicionar e substituir fotos continua funcionando em qualquer quadrinho');
+  assert.equal(midia.fotos.listar('primeiro-produto').fotos.find(f=>f.posicao===4).versao,2,
+   'a troca da foto conserva o histórico versionado da vaga');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-alca-arrastar').click();
   const formularioReaberto=page.locator('#akitemmOperadorFotosReal');
   await formularioReaberto.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
   await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').first()
    .waitFor({state:'visible'});
-  assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
-   'as três fotos e os controles de edição persistem após recarregar');
+  assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').count(),2,
+   'as fotos e os controles de edição persistem após recarregar');
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,4]);
+  assert.equal(midia.fotos.listar('primeiro-produto').fotos.find(f=>f.posicao===4).versao,2);
   await formularioReaberto.getByRole('button',{name:'Fechar'}).click();
-  capaOperador=await imagemOperador.evaluate(async img=>{
+  const fotoOperadorPersistida=await imagemOperador.evaluate(async img=>{
    await img.decode();
    return {url:new URL(img.src).pathname,
     largura:img.naturalWidth,altura:img.naturalHeight};
   });
+  assert.ok(['/api/loja/produtos/primeiro-produto/foto/2',
+   '/api/loja/produtos/primeiro-produto/foto/4'].includes(fotoOperadorPersistida.url));
 
   // Visitante usa a MESMA vitrine real criada pelo operador,
   // mas não recebe controles de administração nem consegue editar.
@@ -739,17 +788,49 @@ async function principal(){
   assert.equal(await cliente.locator('#catalogoLojaLoop [data-produto-id]').count(),2);
   const cards=cliente.locator('#catalogoLojaLoop [data-produto-id]');
   assert.equal(await cards.first().getAttribute('data-produto-id'),'segundo-produto');
+  const fotoUnica=cliente.locator('#catalogoLojaLoop [data-produto-id="segundo-produto"] .akitemm-imagem-produto img');
+  const urlFotoUnica=await fotoUnica.evaluate(img=>new URL(img.src).pathname);
+  await cliente.waitForTimeout(4000);
+  assert.equal(await fotoUnica.evaluate(img=>new URL(img.src).pathname),urlFotoUnica,
+   'um produto com uma foto permanece fixo no cartão');
   const produtoCliente=cliente.locator(
    '#catalogoLojaLoop [data-produto-id="primeiro-produto"]');
   assert.match(await produtoCliente.innerText(),/R\$\s?249,90/);
-  const capaCliente=await produtoCliente.locator('.akitemm-imagem-produto img')
+  const fotoCliente=await produtoCliente.locator('.akitemm-imagem-produto img')
    .evaluate(async img=>{
     await img.decode();
     return {url:new URL(img.src).pathname,
      largura:img.naturalWidth,altura:img.naturalHeight};
    });
-  assert.deepEqual(capaCliente,capaOperador,
-   'cliente e operador devem exibir a mesma fotografia de capa');
+  assert.ok(['/api/loja/produtos/primeiro-produto/foto/2',
+   '/api/loja/produtos/primeiro-produto/foto/4'].includes(fotoCliente.url),
+   'cliente exibe uma das mesmas fotos cadastradas no catálogo oficial');
+  assert.ok(fotoCliente.largura>0&&fotoCliente.altura>0,
+   'a foto publicada carrega na vitrine do cliente');
+  const antesCarrosselCliente=await produtoCliente.evaluate(card=>({
+   src:new URL(card.querySelector('.akitemm-imagem-produto img').src).pathname,
+   rect:(()=>{const r=card.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
+   imagem:(()=>{const r=card.querySelector('.akitemm-imagem-produto').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
+   texto:card.querySelector('.akitemm-dados-produto').innerText
+  }));
+  await produtoCliente.screenshot({path:path.join(process.cwd(),'artifacts',
+   'etapa-8-carrossel-cliente-'+sufixoTela+'.png')});
+  await cliente.waitForFunction(([id,atual])=>{
+   const img=document.querySelector('#catalogoLojaLoop [data-produto-id="'+id+'"] .akitemm-imagem-produto img');
+   return img&&new URL(img.src).pathname!==atual;
+  },['primeiro-produto',antesCarrosselCliente.src],{timeout:6000});
+  await cliente.waitForFunction(([id,inicial])=>{
+   const img=document.querySelector('#catalogoLojaLoop [data-produto-id="'+id+'"] .akitemm-imagem-produto img');
+   return img&&new URL(img.src).pathname===inicial;
+  },['primeiro-produto',antesCarrosselCliente.src],{timeout:6000});
+  const depoisCarrosselCliente=await produtoCliente.evaluate(card=>({
+   src:new URL(card.querySelector('.akitemm-imagem-produto img').src).pathname,
+   rect:(()=>{const r=card.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
+   imagem:(()=>{const r=card.querySelector('.akitemm-imagem-produto').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
+   texto:card.querySelector('.akitemm-dados-produto').innerText
+  }));
+  assert.deepEqual(depoisCarrosselCliente,antesCarrosselCliente,
+   'o Cliente percorre a galeria e retorna à mesma imagem sem mover cartão, textos ou preços');
   await produtoCliente.locator('.akitemm-imagem-produto').click();
   await cliente.locator('#akitemmVisualizacaoProduto h2')
    .filter({hasText:'Produto de ensaio de operador'}).waitFor();
@@ -759,6 +840,8 @@ async function principal(){
    /R\$\s?249,90/);
   await cliente.locator('#akitemmProdutoInlineConteudo .akitemm-detalhe-foto-principal')
    .waitFor({state:'visible'});
+  assert.equal(await cliente.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] video').count(),0,
+   'o vídeo de apresentação não aparece no carrossel automático');
   assert.equal(await cliente.locator('#akitemmProdutoInlineConteudo .akitemm-excluir-foto-produto').count(),0,
    'visitante nao recebe controle de exclusao');
   assert.equal(await cliente.locator('#akitemmOperadorFotosReal .akitemm-excluir-foto-formulario').count(),0,
@@ -773,6 +856,10 @@ async function principal(){
   if(process.env.AKITEMM_VIDEO_PROVA){
    const v=cliente.locator('#akitemmProdutoInlineConteudo video');
    await v.waitFor({state:'visible'});
+   assert.equal(await v.evaluate(el=>el.autoplay),false);
+   assert.equal(await v.evaluate(el=>el.paused),true,
+    'o vídeo permanece parado até ação explícita do cliente');
+   assert.equal(await cliente.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] video').count(),0);
    await v.evaluate(async el=>{el.muted=true;await el.play();el.pause();});
    console.log('VIDEO_MP4_VALIDADO: SELECAO -> PREVIA -> UPLOAD -> SQLITE -> RANGE_206 -> REPRODUCAO_CLIENTE');
   }
@@ -841,7 +928,7 @@ async function principal(){
    '/api/loja/produtos/primeiro-produto/foto/1');
   assert.equal(await painelPersistido.locator('.akitemm-excluir-foto-produto').count(),2);
   assert.equal(banco.prepare('PRAGMA quick_check').get().quick_check,'ok');
-  console.log('ETAPA_7_VALIDADA: exclusao autenticada individual, confirmacao, persistencia, capa substituta, visitante/cliente sem controle nem API; CADASTRO -> FOTO -> SQLITE isolado');
+  console.log('ETAPA_7_VALIDADA: exclusao autenticada individual, confirmacao, persistencia, visitante/cliente sem controle nem API; CADASTRO -> FOTO -> SQLITE isolado');
  }finally{
   if(browser)await browser.close();
   if(server)await new Promise(ok=>server.close(ok));

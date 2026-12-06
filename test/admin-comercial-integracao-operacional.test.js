@@ -431,8 +431,8 @@ test('classificação ausente na composição é ligada ao catálogo, escolhida 
  assert.deepEqual({...historico},{cor:'VERDE',minimo:2,revisao:1});
  resposta=await publicar();
  assert.equal(resposta.status,409);
- assert.deepEqual((await resposta.json()).campos,['fotoCapa']);
- x.fotosMidia.push({posicao:1,versao:1,mime:'image/png',bytes:4});
+ assert.deepEqual((await resposta.json()).campos,['fotos']);
+ x.fotosMidia.push({posicao:2,versao:1,mime:'image/png',bytes:4});
  const anuncio=await fetch(base+'/api/admin/catalogo-midia/produtos/produto-1/anuncio',
   {method:'POST',headers,body:JSON.stringify({origem:'PROPRIO',categoria:'Calçados',
    marca:'AKITEMM',corDescricao:'Azul',precoCentavos:10000,

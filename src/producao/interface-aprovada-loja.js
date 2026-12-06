@@ -725,6 +725,50 @@
  // fileiras e o restante na expansão, sem recriar CSS ou molduras.
  let abaVitrine=0;
  const expandidas=new Set();
+ const temporizadoresCarrosselFotos=new Set();
+ const estadoCarrosselFoto=new WeakMap();
+ const validarFotosProduto=(fotos,produtoId)=>{
+  const prefixo='/api/loja/produtos/'+produtoId+'/foto/';
+  return (Array.isArray(fotos)?fotos:[]).filter(f=>
+   f&&Number.isSafeInteger(f.posicao)&&f.posicao>=1&&f.posicao<=10&&
+   f.url===prefixo+f.posicao
+  ).slice().sort((a,b)=>a.posicao-b.posicao);
+ };
+ const pararCarrosselFoto=imagem=>{
+  const estado=estadoCarrosselFoto.get(imagem);
+  if(estado?.temporizador){
+   clearInterval(estado.temporizador);
+   temporizadoresCarrosselFotos.delete(estado.temporizador);
+   estado.temporizador=null;
+  }
+ };
+ const encerrarCarrosseisFotos=()=>{
+  for(const temporizador of temporizadoresCarrosselFotos)clearInterval(temporizador);
+  temporizadoresCarrosselFotos.clear();
+ };
+ const definirFotosCarrossel=(imagem,fotos,titulo,produtoId)=>{
+  const urls=validarFotosProduto(fotos,produtoId);
+  let estado=estadoCarrosselFoto.get(imagem);
+  if(!estado){estado={fotos:[],indice:0,temporizador:null,titulo};estadoCarrosselFoto.set(imagem,estado);}
+  const urlAtual=estado.fotos[estado.indice]?.url;
+  estado.fotos=urls;estado.titulo=titulo;
+  const indiceAtual=estado.fotos.findIndex(f=>f.url===urlAtual);
+  estado.indice=indiceAtual>=0?indiceAtual:0;
+  if(!estado.fotos.length){pararCarrosselFoto(imagem);imagem.removeAttribute('src');return;}
+  imagem.src=estado.fotos[estado.indice].url;
+  imagem.alt='Foto '+estado.fotos[estado.indice].posicao+' de '+titulo;
+  if(estado.fotos.length<2){pararCarrosselFoto(imagem);return;}
+  if(!estado.temporizador){
+   estado.temporizador=setInterval(()=>{
+    if(!imagem.isConnected){pararCarrosselFoto(imagem);return;}
+    if(document.hidden)return;
+    estado.indice=(estado.indice+1)%estado.fotos.length;
+    imagem.src=estado.fotos[estado.indice].url;
+    imagem.alt='Foto '+estado.fotos[estado.indice].posicao+' de '+estado.titulo;
+   },3500);
+   temporizadoresCarrosselFotos.add(estado.temporizador);
+  }
+ };
  const CORES=['ROXO','DOURADO','VERDE','CINZA',
   'CINZA','VERDE','DOURADO','ROXO'];
  let coresEspacos=Array.from({length:400},(_,i)=>CORES[i%8]);
@@ -747,6 +791,7 @@
     b.criadoEm-a.criadoEm||
      a.titulo.localeCompare(b.titulo,'pt-BR'):0);
   const lista=$('catalogoLojaLoop');
+  encerrarCarrosseisFotos();
   lista.replaceChildren();
   lista.classList.add('ak-vitrine-horizontal');
   lista.dataset.perfilVitrine=operadorAtivo?'operador':'cliente';
@@ -845,15 +890,11 @@
    card.setAttribute('aria-label','Produto '+p.titulo);
    const imagem=document.createElement('div');
    imagem.className='akitemm-imagem-produto';
-   const foto=p.fotos?.find(x=>x&&x.posicao===1)||
-    (Array.isArray(p.fotos)?p.fotos[0]:null);
-   const esperado='/api/loja/produtos/'+p.produtoId+'/foto/';
-   if(foto&&typeof foto.url==='string'&&
-      foto.url===esperado+foto.posicao&&
-      Number.isSafeInteger(foto.posicao)&&foto.posicao>=1&&foto.posicao<=10){
+   const fotosCartao=validarFotosProduto(p.fotos,p.produtoId);
+   if(fotosCartao.length){
     const img=document.createElement('img');
-    img.src=foto.url;img.alt='Fotografia de '+p.titulo;
-    img.loading='lazy';img.decoding='async';imagem.append(img);
+    img.loading='lazy';img.decoding='async';
+    definirFotosCarrossel(img,fotosCartao,p.titulo,p.produtoId);imagem.append(img);
    }
    const detalhes=document.createElement('div');
    detalhes.className='akitemm-dados-produto';
@@ -923,7 +964,7 @@
     if(fotos.length){
      const destaque=document.createElement('img');
      destaque.className='akitemm-detalhe-foto-principal';
-     destaque.src=fotos[0].url;destaque.alt='Foto principal de '+p.titulo;
+     destaque.src=fotos[0].url;destaque.alt='Foto '+fotos[0].posicao+' de '+p.titulo;
      galeria.append(destaque);
      if(fotos.length>1||operadorAtivo){
       const miniaturas=document.createElement('div');
@@ -931,14 +972,17 @@
       const estadoExclusao=document.createElement('p');
       estadoExclusao.className='akitemm-excluir-foto-status';
       estadoExclusao.setAttribute('role','status');
-      const sincronizarCatalogoFoto=principalFoto=>{
+      const sincronizarCatalogoFoto=fotosAtualizadas=>{
        const card=[...document.querySelectorAll(
         '#catalogoLojaLoop [data-produto-id]')]
         .find(x=>x.dataset.produtoId===p.produtoId);
        const imagemCard=card?.querySelector('.akitemm-imagem-produto img');
-       if(principalFoto){
-        if(imagemCard)imagemCard.src=principalFoto.url;
-       }else imagemCard?.remove();
+       if(imagemCard)definirFotosCarrossel(imagemCard,fotosAtualizadas,p.titulo,p.produtoId);
+       else if(fotosAtualizadas.length&&card){
+        const areaImagem=card.querySelector('.akitemm-imagem-produto');
+        const nova=document.createElement('img');nova.loading='lazy';nova.decoding='async';
+        definirFotosCarrossel(nova,fotosAtualizadas,p.titulo,p.produtoId);areaImagem?.append(nova);
+       }
       };
       for(const foto of fotos){
        const item=operadorAtivo?document.createElement('div'):null;
@@ -979,14 +1023,14 @@
            Number.isSafeInteger(x?.posicao)&&x.posicao>=1&&x.posicao<=10&&
            x.url==='/api/loja/produtos/'+p.produtoId+'/foto/'+x.posicao
           ).sort((a,b)=>a.posicao-b.posicao);
-          const principal=restantes.find(x=>x.posicao===1)||restantes[0]||null;
+          const selecionadaAindaExiste=restantes.some(x=>x.url===destaque.getAttribute('src'));
+          const primeiraDisponivel=restantes[0]||null;
           p.fotos=restantes;
           item.remove();
-          if(foto.posicao===1||
-             destaque.getAttribute('src')===foto.url){
-           if(principal){
-            destaque.src=principal.url;
-            destaque.alt='Foto principal de '+p.titulo;
+          if(!selecionadaAindaExiste){
+           if(primeiraDisponivel){
+            destaque.src=primeiraDisponivel.url;
+            destaque.alt='Foto '+primeiraDisponivel.posicao+' de '+p.titulo;
            }else{
             destaque.remove();
             const semFoto=document.createElement('p');
@@ -996,7 +1040,7 @@
            }
           }
           if(!restantes.length)miniaturas.remove();
-          sincronizarCatalogoFoto(principal);
+          sincronizarCatalogoFoto(restantes);
           estadoExclusao.textContent='Foto removida do catálogo.';
          }catch(e){
           estadoExclusao.textContent='Não foi possível excluir a foto: '+

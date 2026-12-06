@@ -57,7 +57,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: etapa-7-formulario-fotos-${{ matrix.computador && 'pc' || 'celular' }}
-          path: artifacts/etapa-7-formulario-fotos-*.png
+          name: etapa-8-complemento-akitemm-${{ matrix.computador && 'pc' || 'celular' }}
+          path: artifacts/etapa-*.png
           if-no-files-found: warn
           retention-days: 14

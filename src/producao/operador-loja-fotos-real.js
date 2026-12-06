@@ -795,7 +795,7 @@
   caixa.dataset.posicao=String(posicao);
   const label=document.createElement('label');
   label.className='akitemm-escolher-foto';
-  label.textContent=posicao===1?'＋ Foto de capa':'＋ Foto '+posicao;
+  label.textContent='＋ Foto '+posicao;
   const existente=document.createElement('img');existente.hidden=true;existente.alt='Foto '+posicao+' salva';
   const excluir=document.createElement('button');
   excluir.type='button';excluir.className='akitemm-excluir-foto-formulario';
@@ -809,16 +809,16 @@
   fotoSalva.append(existente,excluir);
   const input=document.createElement('input');
   input.type='file';input.accept='image/*';
-  input.setAttribute('aria-label',posicao===1?'Selecionar foto de capa':'Selecionar foto '+posicao);
+  input.setAttribute('aria-label','Selecionar foto '+posicao);
   input.dataset.recorteNativo='sim';
   label.append(input);caixa.append(label,fotoSalva);
-  const aviso=linha(posicao===1?'Obrigatória · JPG, PNG ou WebP':'Opcional');
+  const aviso=linha('Opcional · JPG, PNG ou WebP');
   caixa.append(aviso);
   const previa=document.createElement('canvas');
   previa.width=1200;previa.height=1200;
   previa.className='akitemm-foto-previa';previa.hidden=true;
   caixa.append(previa);
-  // Foto inteira por padrão; só um botão opcional para cortar a capa.
+  // Foto inteira por padrão; só um botão opcional para ajustar o corte.
   // Não exibir quadradinho/checkbox nem opções de saturação e filtros.
   const recortar=document.createElement('button');
   recortar.type='button';recortar.className='akitemm-recorte-opcional';
@@ -927,7 +927,7 @@
  function editarGaleria(form){
   const grupo=document.createElement('section');grupo.className='akitemm-midia-grupo';
   const titulo=document.createElement('h3');titulo.textContent='Fotos do produto';
-  grupo.append(titulo,linha('Toque em cada quadrinho para adicionar ou trocar. Apenas a capa é obrigatória.'));
+  grupo.append(titulo,linha('Toque em cada quadrinho para adicionar ou trocar fotos.'));
   const grade=document.createElement('div');grade.className='akitemm-midia-grade';
   grupo.append(grade);form.append(grupo);
   let produtoIdAtual=null,nomeProdutoAtual='',fotosSalvas=[];
@@ -947,13 +947,7 @@
      if(persistida)slots[i].carregar(persistida,nomeProdutoAtual);
      else slots[i].limparSalva();
     }
-    const capa=resultado.fotoPrincipal;
-    if(posicao===1&&capa)
-     slots[posicao-1].status('Foto de capa removida. Foto '+capa.posicao+
-      ' passa a ser a capa disponível.');
-    else if(posicao===1)
-     slots[posicao-1].status('Foto de capa removida. Escolha uma capa para publicar.');
-    else slots[posicao-1].status('Foto removida do catálogo.');
+    slots[posicao-1].status('Foto '+posicao+' removida do catálogo.');
     atualizarLoja();
    }catch(e){
     slots[posicao-1].status('Não foi possível excluir a foto: '+e.message);
@@ -961,8 +955,10 @@
   }));
   const video=editarVideo(grupo);
   return {
-   campo:slots[0].campo,temFoto:()=>slots[0].temFoto(),
-   temCapaSalva:()=>fotosSalvas.some(f=>f.posicao===1),video,
+   campo:slots.find(s=>s.temFoto())?.campo||slots[0].campo,
+   temFoto:()=>slots.some(s=>s.temFoto()),
+   temFotoSalva:()=>fotosSalvas.length>0,
+   temAlgumaFoto:()=>slots.some(s=>s.temFoto())||fotosSalvas.length>0,video,
    vincularProduto(id,nome){produtoIdAtual=id;nomeProdutoAtual=String(nome||id);},
    carregar(fotos,id,nome){
     if(id)this.vincularProduto(id,nome);
@@ -1268,7 +1264,7 @@
    if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
     erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
    erros.push(...anuncio.validarCampos({paraVitrine:true}),...entrega.validarCampos(),...foto.video.validarCampos());
-   if(!foto.temFoto()&&!foto.temCapaSalva())erros.push({entrada:foto.campo,mensagem:'Escolha uma foto de capa.'});
+   if(!foto.temAlgumaFoto())erros.push({entrada:foto.campo,mensagem:'Adicione pelo menos uma foto para publicar.'});
    return erros;
   });
   const criar=document.createElement('button');
@@ -1430,9 +1426,9 @@
    if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
     erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
    erros.push(...entrega.validarCampos(),...foto.video.validarCampos());
-   if(!foto.temFoto()&&!foto.temCapaSalva())
+   if(!foto.temAlgumaFoto())
     erros.push({entrada:foto.campo,mensagem:
-     'Escolha uma foto de capa para publicar; sem foto, salve como rascunho.'});
+     'Adicione pelo menos uma foto para publicar; sem foto, salve como rascunho.'});
    if(!guia.mostrar(erros)){
     aberto=false;
     void salvarRascunho().catch(falhaRascunho);
@@ -1469,7 +1465,7 @@
     anuncio.canalGravado(aAnterior.canalFornecedor?.revisao??0);
     await salvarAnuncio(id,csrf,anuncio,aAnterior.revisao);
     await salvarEntrega(id,csrf,entrega,eAnterior.revisao);
-    if(imagens.length||foto.temCapaSalva()){
+    if(imagens.length||foto.temFotoSalva()){
      for(const {blob,posicao} of imagens){const salva=await salvarFoto(id,csrf,blob,posicao);foto.registrarSalva({...salva,posicao});}
      await foto.video.salvar(id,csrf);
      const posicaoSalva=await vincularQuadradinho(indice,id);
@@ -1504,7 +1500,7 @@
     corpo.append(editar);
    }catch(e){
     if(e.campoMidia)guia.mostrar([{entrada:e.campoMidia,mensagem:'Não foi possível salvar este arquivo: '+e.message}]);
-    else if(Array.isArray(e.campos))guia.mostrar(e.campos.map(k=>({entrada:({classificacao:cor.s,precoNormal:anuncio.campoPreco,fotoCapa:foto.campo})[k],mensagem:'Confira este campo para publicar.'})));
+    else if(Array.isArray(e.campos))guia.mostrar(e.campos.map(k=>({entrada:({classificacao:cor.s,precoNormal:anuncio.campoPreco,fotos:foto.campo,foto:foto.campo})[k],mensagem:'Confira este campo para publicar.'})));
     else if(/CORES_COMERCIAIS_REGRA_INVALIDA/.test(e.message))
      guia.mostrar([{entrada:cor.s,mensagem:'Confira a classificação comercial selecionada.'}]);
     const codigo=String(e?.message||'ERRO_DESCONHECIDO');
@@ -1616,8 +1612,8 @@
     if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
      erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
     erros.push(...anuncio.validarCampos({paraVitrine:validarParaVitrine}),...entrega.validarCampos(),...foto.video.validarCampos());
-    if(validarParaVitrine&&!foto.temFoto()&&!foto.temCapaSalva())
-     erros.push({entrada:foto.campo,mensagem:'Escolha a foto de capa.'});
+    if(validarParaVitrine&&!foto.temAlgumaFoto())
+     erros.push({entrada:foto.campo,mensagem:'Adicione pelo menos uma foto para publicar.'});
     return erros;
    });
    await consultaOrdem();
@@ -1631,7 +1627,7 @@
      estado.textContent=mensagem;
      atualizarLoja();
     }catch(e){if(e.campoMidia)guia.mostrar([{entrada:e.campoMidia,mensagem:'Não foi possível salvar este arquivo: '+e.message}]);
-     else if(Array.isArray(e.campos))guia.mostrar(e.campos.map(k=>({entrada:({classificacao:cor.s,precoNormal:anuncio.campoPreco,fotoCapa:foto.campo})[k],mensagem:'Confira este campo para publicar.'})));
+     else if(Array.isArray(e.campos))guia.mostrar(e.campos.map(k=>({entrada:({classificacao:cor.s,precoNormal:anuncio.campoPreco,fotos:foto.campo,foto:foto.campo})[k],mensagem:'Confira este campo para publicar.'})));
      estado.textContent='Não foi possível salvar: '+e.message;}
     finally{aberto=false;travar(false);}
    };
@@ -1680,7 +1676,7 @@
     if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
      erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
     if(nome.value.trim().length<2)erros.unshift({entrada:nome,mensagem:'Informe o nome do produto.'});
-    if(!foto.temFoto()&&!foto.temCapaSalva())erros.push({entrada:foto.campo,mensagem:'Escolha a foto de capa.'});
+    if(!foto.temAlgumaFoto())erros.push({entrada:foto.campo,mensagem:'Adicione pelo menos uma foto para publicar.'});
     if(!guia.mostrar(erros))return;
     void botoesAtualizar(async()=>{
      let imagens;try{imagens=await foto.obterTodas();}catch(e){guia.mostrar([{entrada:e.campoMidia||foto.campo,mensagem:'Escolha outra imagem para este campo.'}]);throw e;}

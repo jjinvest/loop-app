@@ -484,8 +484,8 @@ function montarRotasCatalogoMidiaOperador({
      if(!classificacaoLoop)return res.status(503).json({erro:'CLASSIFICACAO_AINDA_NAO_CONFIGURADA'});
      const regra=classificacaoLoop.listarRegras().produtos.find(p=>p.produtoId===produtoId);
      if(!regra?.regraExplicita)return res.status(409).json({erro:'PUBLICACAO_REQUER_CLASSIFICACAO',campos:['classificacao']});
-     if(!catalogoMidia.fotos.listar(produtoId).fotos.some(f=>f.posicao===1))
-      return res.status(409).json({erro:'PUBLICACAO_REQUER_FOTO_REAL',campos:['fotoCapa']});
+     if(catalogoMidia.fotos.listar(produtoId).fotos.length===0)
+      return res.status(409).json({erro:'PUBLICACAO_REQUER_FOTO_REAL',campos:['fotos']});
      const anuncio=anunciosManuais?.consultar(produtoId);
      if(!Number.isSafeInteger(anuncio?.precoCentavos)||anuncio.precoCentavos<1)
       return res.status(409).json({erro:'PUBLICACAO_REQUER_PRECO',campos:['precoNormal']});
@@ -577,7 +577,6 @@ function montarRotasCatalogoMidiaOperador({
     }));
     return res.json({produtoId:id,posicao,excluida:removida.excluida,
      versao:removida.versao,fotos,
-     fotoPrincipal:fotos.find(f=>f.posicao===1)||fotos[0]||null,
      origem:'CATALOGO_REAL_PERSISTENTE',checkoutReal:false
     });
    }catch(e){

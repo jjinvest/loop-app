@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const fonte=x=>fs.readFileSync(path.join(__dirname,'..',x),'utf8');
-test('API exige classificação explícita, capa e preço; opcionais não bloqueiam e vídeo aceita Range',async t=>{
+test('API exige classificação explícita, qualquer foto e preço; opcionais não bloqueiam e vídeo aceita Range',async t=>{
  const express=require('express'),{once}=require('node:events');
  const {montarRotasCatalogoMidiaOperador}=require('../src/producao/rotas-catalogo-midia-operador');
  const app=express();app.use(express.json());
@@ -24,9 +24,9 @@ test('API exige classificação explícita, capa e preço; opcionais não bloque
  const base='http://127.0.0.1:'+srv.address().port+'/api/admin/catalogo-midia/produtos/produto';
  const publicar=async()=>{const r=await fetch(base+'/publicacao',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"ativo":true}'});return {status:r.status,...await r.json()};};
  assert.deepEqual((await publicar()).campos,['classificacao']);
- explicita=true;fotos=[{posicao:2}];
- assert.deepEqual((await publicar()).campos,['fotoCapa']);
- fotos=[{posicao:1}];assert.deepEqual((await publicar()).campos,['precoNormal']);
+ explicita=true;fotos=[];
+ assert.deepEqual((await publicar()).campos,['fotos']);
+ fotos=[{posicao:2}];assert.deepEqual((await publicar()).campos,['precoNormal']);
  preco=100;assert.equal((await publicar()).status,200);assert.equal(publicacoes,1);
  const r=await fetch(base+'/video/arquivo',{headers:{Range:'bytes=0-99'}});
  assert.equal(r.status,206);assert.equal((await r.arrayBuffer()).byteLength,100);
@@ -65,8 +65,8 @@ test('loja valida taxa, cidades e dados do fornecedor antes de criar produto',()
  assert.match(js,/entrada\.style\.outline='2px solid/);
  assert.match(js,/validarCampos\(\{paraVitrine=false\}=\{\}\)/);
  assert.match(js,/anuncio\.validarCampos\(\{paraVitrine:true\}\)/);
- assert.match(js,/if\(!foto\.temFoto\(\)&&!foto\.temCapaSalva\(\)\)/);
- assert.match(js,/Escolha uma foto de capa para publicar/);
+ assert.match(js,/if\(!foto\.temAlgumaFoto\(\)\)/);
+ assert.match(js,/Adicione pelo menos uma foto para publicar/);
  assert.match(js,/Informe o preço normal para exibir o produto na vitrine/);
  assert.match(js,/Para salvar na vitrine, corrija/);
  assert.match(js,/Corrigir e concluir este produto/);
@@ -75,11 +75,12 @@ test('loja valida taxa, cidades e dados do fornecedor antes de criar produto',()
  assert.match(js,/recorteAtivo=!recorteAtivo/);
 });
 
-test('galeria profissional oferece dez fotos, capa, vídeo opcional e validação sem sair da ficha',()=>{
+test('galeria profissional oferece dez fotos sem posição privilegiada, vídeo opcional e validação sem sair da ficha',()=>{
  const js=fonte('src/producao/operador-loja-fotos-real.js');
  const css=fonte('src/candidato/vitrine-horizontal.css');
  assert.match(js,/Array\.from\(\{length:10\},\(_,i\)=>editarFoto\(grade,i\+1,async/);
- assert.match(js,/Foto de capa/);
+ assert.match(js,/label\.textContent='＋ Foto '\+posicao/);
+ assert.doesNotMatch(js,/Foto de capa|capa obrigatória|temCapaSalva/);
  assert.match(js,/previa\.width=1200;previa\.height=1200/);
  assert.match(js,/for\(const \{blob,posicao\} of imagens\)\{const salva=await salvarFoto/);
  assert.match(js,/await foto\.video\.salvar\(id,csrf\)/);
@@ -90,10 +91,8 @@ test('galeria profissional oferece dez fotos, capa, vídeo opcional e validaçã
  assert.match(css,/\.akitemm-midia-grade/);
  assert.match(js,/akitemm-excluir-foto-formulario/);
  assert.match(js,/window\.akitemmExcluirFotoProduto=excluirFotoProdutoPersistida/);
- assert.match(js,/temCapaSalva:\(\)=>fotosSalvas\.some\(f=>f\.posicao===1\)/,
-  'remover a capa atualiza a mesma trava de capa obrigatória');
- assert.match(js,/resultado\.fotoPrincipal/,
-  'a galeria seleciona a próxima foto persistida depois de remover a capa');
+ assert.match(js,/temFotoSalva:\(\)=>fotosSalvas\.length>0/);
+ assert.match(js,/temAlgumaFoto:\(\)=>slots\.some\(s=>s\.temFoto\(\)\)\|\|fotosSalvas\.length>0/);
  assert.match(css,/\.akitemm-excluir-foto-formulario\{[\s\S]*position:absolute[\s\S]*top:6px;right:6px/);
  assert.match(css,/width:44px;min-width:44px;height:44px;min-height:44px/);
  const edicao=js.slice(js.indexOf('async function abrirProduto(id)'));
@@ -101,7 +100,7 @@ test('galeria profissional oferece dez fotos, capa, vídeo opcional e validaçã
  assert.match(edicao,/foto\.carregar\(galeriaSalva\.fotos,id,nome\.value\)/);
 });
 
-test('exclusao de foto exige Operador e CSRF, preserva produto e historico e persiste a capa substituta',async t=>{
+test('exclusao de foto exige Operador e CSRF, preserva produto e historico e mantém fotos restantes',async t=>{
  const express=require('express'),{once}=require('node:events');
  const {DatabaseSync}=require('node:sqlite');
  const {FotosProdutoCandidatoSQLite}=require('../src/domain/fotos-produto-candidato-sqlite');
@@ -134,8 +133,8 @@ test('exclusao de foto exige Operador e CSRF, preserva produto e historico e per
  assert.equal(removida.status,200);
  const resultado=await removida.json();
  assert.equal(resultado.excluida,true);assert.equal(resultado.produtoId,produto.id);
- assert.equal(resultado.fotoPrincipal.posicao,2);
- assert.equal(resultado.fotoPrincipal.url,'/api/loja/produtos/'+produto.id+'/foto/2');
+ assert.equal('fotoPrincipal' in resultado,false,
+  'a API nao mantem contrato de foto principal ou capa');
  assert.deepEqual(resultado.fotos.map(f=>f.posicao),[2]);
  assert.equal((await fetch(base+'/foto/1',{headers:{'x-perfil':'operador'}})).status,404);
  assert.equal((await fetch(base+'/foto/2',{headers:{'x-perfil':'operador'}})).status,200);

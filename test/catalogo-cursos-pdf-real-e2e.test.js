@@ -59,11 +59,11 @@ test('PDF real: upload autenticado, 2 versoes, bloqueio de publicacao e persiste
  assert.equal(v1.data.checkoutReal,false);
  assert.equal((await call('/produtos/'+CURSO.id+'/pdf',{method:'POST',
   mime:'application/pdf',versao:0,body:original})).status,409);
- const semCapa=await call('/produtos/'+CURSO.id,{method:'PATCH',
+ const semFoto=await call('/produtos/'+CURSO.id,{method:'PATCH',
   body:{revisaoEsperada:1,alteracoes:{estado:'PUBLICADO'}}});
- assert.equal(semCapa.status,409);
- assert.equal(semCapa.data.erro,'PUBLICACAO_EXIGE_CAPA');
- assert.equal((await call('/produtos/'+CURSO.id+'/fotos/1',{method:'POST',
+ assert.equal(semFoto.status,409);
+ assert.equal(semFoto.data.erro,'PUBLICACAO_EXIGE_FOTO');
+ assert.equal((await call('/produtos/'+CURSO.id+'/fotos/2',{method:'POST',
   mime:'image/png',versao:0,body:png})).status,201);
  const publicado=await call('/produtos/'+CURSO.id,{method:'PATCH',
   body:{revisaoEsperada:1,alteracoes:{estado:'PUBLICADO'}}});
