@@ -459,7 +459,8 @@ async function principal(){
   await painelFinal.locator('.akitemm-detalhe-foto-principal').waitFor();
   assert.equal(await painelFinal.locator('.akitemm-detalhe-foto-principal').getAttribute('src'),
    '/api/loja/produtos/primeiro-produto/foto/2');
-  assert.equal(await painelFinal.locator('.akitemm-excluir-foto-produto').count(),1);
+  assert.equal(await painelFinal.locator('.akitemm-excluir-foto-produto').count(),2,
+   'as duas fotos ativas continuam disponíveis antes da exclusão secundária');
   assert.match(await painelFinal.innerText(),/R\$\s?249,90/);
   assert.match(await painelFinal.innerText(),/Descrição de teste temporária/);
   await page.locator('#akitemmVoltarProdutos').click();
