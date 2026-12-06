@@ -472,7 +472,7 @@
     },
     {
       "path": "scripts/validar-operador-primeiro-produto-navegador.js",
-      "sha": "0f056b1eb73b62cec9790138cec4e510fa13fda0"
+      "sha": "c661745b3a669fabbda9bc24eba672dc6565ff03"
     },
     {
       "path": "scripts/validar-saques-ensaio-http.js",

@@ -690,7 +690,7 @@ async function principal(){
    'o catálogo oficial passa a usar a próxima foto disponível como capa');
   await formularioEdicao.getByRole('button',{name:'Salvar foto e publicar na vitrine'}).click();
   await formularioEdicao.locator('.akitemm-erros-cadastro')
-   .filter({hasText:'Escolha uma foto de capa.'}).waitFor();
+   .filter({hasText:'Escolha a foto de capa.'}).waitFor();
   assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3],
    'a validação de publicação continua exigindo uma capa na posição 1');
   await capaFormulario.locator('input[type=file]').setInputFiles({
