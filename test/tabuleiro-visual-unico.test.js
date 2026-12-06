@@ -198,6 +198,14 @@ test('tabuleiro circular respeita azul verde dourada e 6 eventos',()=>{
  assert.throws(()=>visual.preencherLuzes(7),/EVENTOS_TABULEIRO_INVALIDOS/);
 });
 
+test('Etapa 5 deixa branco puro apenas o encaixe externo da vaga 3',()=>{
+ const css=ler('producao/acabamento-botoes-real.css');
+ assert.match(css,/\.cliente-integrado #conteudoTabuleiro \.loop03-roda\s+\.mapa-tabuleiro-posicoes-demo > \.tabuleiro-vaga-3\{\s*background:#FFFFFF!important;border-color:#f6f9ff!important;/);
+ const regra=css.slice(css.indexOf('Etapa 5: somente o encaixe externo da vaga 3'));
+ assert.doesNotMatch(regra,/\.bola-tabuleiro-interior\s*\{/,
+  'a correção não define estilo para a bola interior');
+});
+
 test('painel responsivo preserva paginação em 30 sem reordenar as filas',()=>{
  const client=ler('candidato/checkout-candidato-ui.js');
  const real=ler('producao/interface-aprovada-contas.js');

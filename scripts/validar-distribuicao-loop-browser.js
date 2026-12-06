@@ -38,6 +38,7 @@ function paginaAutenticada(perfil){
   '<link rel="stylesheet" href="/identidade/assets/cliente.css">'+
   '<link rel="stylesheet" href="/identidade/assets/loop03-aprovado.css">'+
   '<link rel="stylesheet" href="/identidade/assets/cliente-integrado.css">'+
+  '<link rel="stylesheet" href="/identidade/assets/botoes-real.css">'+
   '<link rel="stylesheet" href="/identidade/assets/harmonia-toque-real.css">'+
   '<title>Tabuleiro '+perfil+'</title></head><body><main class="cliente-integrado">'+quadro+
   '<p id="estadoTeste" role="status"></p></main><script src="/identidade/assets/tabuleiro-visual.js"></script><script>'+ 
@@ -59,6 +60,7 @@ app.get('/api/loop/distribuicao-publica',(_req,res)=>res.set('Cache-Control','no
 app.get('/identidade/assets/cliente.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/laboratorio/checkout-staging-ui.css')));
 app.get('/identidade/assets/loop03-aprovado.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/laboratorio/loop-03-shell.css')));
 app.get('/identidade/assets/cliente-integrado.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/candidato/escritorio-cliente-integrado.css')));
+app.get('/identidade/assets/botoes-real.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/producao/acabamento-botoes-real.css')));
 app.get('/identidade/assets/identidade-visual-nick.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/producao/identidade-visual-nick.css')));
 app.get('/identidade/assets/harmonia-toque-real.css',(_req,res)=>res.type('css').sendFile(path.join(raiz,'src/producao/harmonia-toque-real.css')));
 app.get('/identidade/assets/tabuleiro-visual.js',(_req,res)=>res.type('js').sendFile(path.join(raiz,'src/shared/tabuleiro-visual-loop.js')));
@@ -90,12 +92,18 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
       return {proporcao:interior.width/externa.width,tituloExterno:titulo.bottom<=externa.top+2,
        numero:area.querySelector('.selo-posicao-demo').textContent,
        nick:area.querySelector('.nick-posicao-tabuleiro').textContent,
+       fundoExterno:getComputedStyle(area).backgroundColor,
+       imagemExterna:getComputedStyle(area).backgroundImage,
        cor:getComputedStyle(esfera).backgroundImage,
        acessivel:esfera.getAttribute('role')==='button'};
      })};
    });
    assert.equal(medidas.overflow,false,perfil+' '+device.nome+': rolagem horizontal');
    assert.equal(medidas.bolas.length,7);
+   assert.equal(medidas.bolas[2].fundoExterno,'rgb(255, 255, 255)',
+    perfil+' '+device.nome+': encaixe externo da vaga 3 branco puro');
+   assert.equal(medidas.bolas[2].imagemExterna,'none',
+    perfil+' '+device.nome+': nenhum degradê sobre o branco puro da vaga 3');
    for(const [i,b] of medidas.bolas.entries()){
     assert.ok(Math.abs(b.proporcao-.78)<.025,perfil+' '+device.nome+' esfera '+i+' tamanho '+b.proporcao);
     assert.equal(b.tituloExterno,true,perfil+' '+device.nome+' título dentro da vaga '+i);
@@ -148,6 +156,38 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
     assert.equal(await page.locator('#totalFilaVisitanteB').innerText(),'7');
    }
    await page.screenshot({path:path.join(raiz,'artifacts/distribuicao-loop-visual',perfil+'-'+device.nome+'.png'),fullPage:true});
+   const aparenciasInterior=await page.evaluate(()=>{
+    const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
+    const area=document.getElementById('tabuleiroMotorVaga3');
+    const bola=area.parentElement;
+    const externa=area.closest('.espaco-tabuleiro-demo');
+    const estados=[
+     {numero:73101,origemFila:'A'},
+     {numero:73102,origemFila:'B'},
+     {numero:73103,estadoAdesao:'PENDENTE'},
+     {numero:73104,estadoAdesao:'ACEITE_ENSAIO'},
+     {numero:73105,empresa:true}
+    ];
+    return estados.map(p=>{
+     v.preencherVaga('tabuleiroMotorVaga3',p);
+     return {interna:getComputedStyle(bola).backgroundImage,
+      texto:area.textContent,
+      externa:getComputedStyle(externa).backgroundColor,
+      fracao:bola.getBoundingClientRect().width/externa.getBoundingClientRect().width};
+    });
+   });
+   assert.equal(new Set(aparenciasInterior.map(x=>x.interna)).size,5,
+    perfil+' '+device.nome+': cores dinâmicas A/B/azul/verde/dourada preservadas');
+   for(const [i,estado] of aparenciasInterior.entries()){
+    assert.equal(estado.externa,'rgb(255, 255, 255)');
+    assert.equal(estado.texto,'#'+String(73101+i).padStart(7,'0'));
+    assert.ok(Math.abs(estado.fracao-.81)<.01,
+     perfil+' '+device.nome+': diâmetro da bola interna preservado');
+   }
+   await page.evaluate(()=>{
+    const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
+    v.preencherVaga('tabuleiroMotorVaga3',null);
+   });
    await page.evaluate(()=>{
     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
     v.preencherVaga('tabuleiroMotorVaga6',null);

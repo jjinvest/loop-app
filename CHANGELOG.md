@@ -1,3 +1,9 @@
+## [Em desenvolvimento] — 2026-12-06 — Ajuste do encaixe da vaga 3, Etapa 5
+
+- Somente o círculo externo da vaga 3 da Distribuição recebe fundo branco puro (#FFFFFF) e borda clara, no acabamento de produção compartilhado por Cliente, Operador e Visitante. O ajuste não redefine a bola interna; a cor e identidade dinâmica continuam vindo do renderer oficial.
+- A validação Chromium foi ampliada para medir o fundo externo e conferir, em computador e celular para os três perfis, as aparências A, B, azul, verde e dourada da bola interna, número e proporção. As demais vagas, o CENTRO, o renderer e o motor não foram modificados.
+- Testes locais direcionados: 24/24 aprovados; CI Linux e Chromium no GitHub Actions pendentes. A referência externa do Railway não foi alterada; não publicado, aguardando aprovação visual.
+
 ## [Em desenvolvimento] — 2026-12-06 — Minhas Posições do Cliente, Etapa 4
 
 - O quadro autenticado do Cliente mantém a contagem persistente das posições ativas do titular, com atualização pelo snapshot oficial do motor; a contagem não participa da virada diária. O resumo e a contagem ficam centralizados e continuam abrindo o seletor de posições.

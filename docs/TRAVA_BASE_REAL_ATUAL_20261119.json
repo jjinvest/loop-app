@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "1bd913c327fb3d03a1dc7a54fb1d5ba92286ca49"
+      "sha": "3110ae5947551aff6472bfe199fd084cdcd33051"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -1308,7 +1308,7 @@
     },
     {
       "path": "src/producao/acabamento-botoes-real.css",
-      "sha": "03c5569b7b30e50979a191cad873652c3918f9e3"
+      "sha": "524545b6275b2dbfc24584e6ef7a15648e53b873"
     },
     {
       "path": "src/producao/aceite-posicao-azul-ensaio-sqlite.js",
@@ -3720,7 +3720,7 @@
     },
     {
       "path": "test/tabuleiro-visual-unico.test.js",
-      "sha": "992dc807d5bdfb0438b7dffe873315383e9d2a22"
+      "sha": "2ad9e45a69254f0ba892b049cfe03ff838ebf952"
     },
     {
       "path": "test/termos-minhas-posicoes-vigentes.test.js",

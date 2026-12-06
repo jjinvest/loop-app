@@ -1448,3 +1448,10 @@ body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03AbrirSel
 body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado:focus-visible{
  outline:2px solid #f1d08d;outline-offset:2px;position:relative;z-index:1;
 }
+
+/* Etapa 5: somente o encaixe externo da vaga 3 fica branco puro.
+   A bola interior continua recebendo sua aparência dinâmica do motor. */
+.cliente-integrado #conteudoTabuleiro .loop03-roda
+ .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-3{
+ background:#FFFFFF!important;border-color:#f6f9ff!important;
+}
