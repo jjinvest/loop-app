@@ -65,7 +65,7 @@ test('loja valida taxa, cidades e dados do fornecedor antes de criar produto',()
  assert.match(js,/entrada\.style\.outline='2px solid/);
  assert.match(js,/validarCampos\(\{paraVitrine=false\}=\{\}\)/);
  assert.match(js,/anuncio\.validarCampos\(\{paraVitrine:true\}\)/);
- assert.match(js,/if\(!foto\.temFoto\(\)&&!capaSalva\)/);
+ assert.match(js,/if\(!foto\.temFoto\(\)&&!foto\.temCapaSalva\(\)\)/);
  assert.match(js,/Escolha uma foto de capa para publicar/);
  assert.match(js,/Informe o preço normal para exibir o produto na vitrine/);
  assert.match(js,/Para salvar na vitrine, corrija/);
@@ -78,19 +78,27 @@ test('loja valida taxa, cidades e dados do fornecedor antes de criar produto',()
 test('galeria profissional oferece dez fotos, capa, vídeo opcional e validação sem sair da ficha',()=>{
  const js=fonte('src/producao/operador-loja-fotos-real.js');
  const css=fonte('src/candidato/vitrine-horizontal.css');
- assert.match(js,/Array\.from\(\{length:10\},\(_,i\)=>editarFoto\(grade,i\+1\)\)/);
+ assert.match(js,/Array\.from\(\{length:10\},\(_,i\)=>editarFoto\(grade,i\+1,async/);
  assert.match(js,/Foto de capa/);
  assert.match(js,/previa\.width=1200;previa\.height=1200/);
- assert.match(js,/for\(const \{blob,posicao\} of imagens\)await salvarFoto/);
+ assert.match(js,/for\(const \{blob,posicao\} of imagens\)\{const salva=await salvarFoto/);
  assert.match(js,/await foto\.video\.salvar\(id,csrf\)/);
  assert.match(js,/produtoJaCriado\|\|informado\|\|idAutomatico/);
  assert.match(js,/const alvo=entrada\.type==='file'/);
  assert.match(js,/alvo\.scrollIntoView\(\{block:'center',behavior:'instant'\}\)/);
  assert.match(css,/\.akitemm-campo-pendente\{\s*border:2px solid #e6bd73!important/);
  assert.match(css,/\.akitemm-midia-grade/);
+ assert.match(js,/akitemm-excluir-foto-formulario/);
+ assert.match(js,/window\.akitemmExcluirFotoProduto=excluirFotoProdutoPersistida/);
+ assert.match(js,/temCapaSalva:\(\)=>fotosSalvas\.some\(f=>f\.posicao===1\)/,
+  'remover a capa atualiza a mesma trava de capa obrigatória');
+ assert.match(js,/resultado\.fotoPrincipal/,
+  'a galeria seleciona a próxima foto persistida depois de remover a capa');
+ assert.match(css,/\.akitemm-excluir-foto-formulario\{[\s\S]*position:absolute[\s\S]*top:6px;right:6px/);
+ assert.match(css,/width:44px;min-width:44px;height:44px;min-height:44px/);
  const edicao=js.slice(js.indexOf('async function abrirProduto(id)'));
  assert.match(edicao,/const entrega=camposEntrega\(form\)/);
- assert.match(edicao,/foto\.carregar\(galeriaSalva\.fotos\)/);
+ assert.match(edicao,/foto\.carregar\(galeriaSalva\.fotos,id,nome\.value\)/);
 });
 
 test('exclusao de foto exige Operador e CSRF, preserva produto e historico e persiste a capa substituta',async t=>{

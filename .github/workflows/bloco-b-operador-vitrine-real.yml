@@ -53,3 +53,11 @@ jobs:
         env:
           AKITEMM_PC_PROVA: ${{ matrix.computador && '1' || '0' }}
         run: node scripts/validar-operador-primeiro-produto-navegador.js
+      - name: Guardar capturas do formulário de fotos do produto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etapa-7-formulario-fotos-${{ matrix.computador && 'pc' || 'celular' }}
+          path: artifacts/etapa-7-formulario-fotos-*.png
+          if-no-files-found: warn
+          retention-days: 14

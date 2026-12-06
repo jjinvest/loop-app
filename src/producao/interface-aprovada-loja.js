@@ -963,31 +963,18 @@
         excluir.title='Excluir esta foto';
         excluir.addEventListener('click',async ev=>{
          ev.preventDefault();ev.stopPropagation();
-         if(!operadorAtivo||!window.confirm('Excluir somente a foto '+
-          foto.posicao+' de "'+p.titulo+'"? O produto e as outras fotos serão preservados.'))
-          return;
+         if(!operadorAtivo)return;
          excluir.disabled=true;estadoExclusao.textContent='Excluindo foto…';
          try{
-          const sessao=await pegar('/api/admin/comercial/sessao');
-          if(typeof sessao.csrfToken!=='string'||sessao.csrfToken.length<24)
-           throw Error('SESSAO_OPERADOR_INVALIDA');
-          const galeriaAtual=await pegar('/api/admin/catalogo-midia/produtos/'+
-           encodeURIComponent(p.produtoId)+'/fotos');
-          const fotoAtual=galeriaAtual.fotos?.find(x=>x.posicao===foto.posicao);
-          if(!Number.isSafeInteger(fotoAtual?.versao)||fotoAtual.versao<1)
-           throw Error('FOTO_NAO_ENCONTRADA');
-          const resposta=await fetch('/api/admin/catalogo-midia/produtos/'+
-           encodeURIComponent(p.produtoId)+'/fotos/'+foto.posicao,{
-           method:'DELETE',credentials:'same-origin',cache:'no-store',
-           headers:{'Content-Type':'application/json',
-            'X-Loop-Admin-Csrf':sessao.csrfToken},
-           body:JSON.stringify({revisaoEsperada:fotoAtual.versao})
+          if(typeof window.akitemmExcluirFotoProduto!=='function')
+           throw Error('FOTO_EXCLUSAO_INDISPONIVEL');
+          const resultado=await window.akitemmExcluirFotoProduto({
+           produtoId:p.produtoId,posicao:foto.posicao,nomeProduto:p.titulo
           });
-          const resultado=await resposta.json().catch(()=>({}));
-          if(!resposta.ok||resultado.excluida!==true||
-             resultado.produtoId!==p.produtoId||
+          if(resultado.cancelada){estadoExclusao.textContent='';return;}
+          if(resultado.excluida!==true||resultado.produtoId!==p.produtoId||
              !Array.isArray(resultado.fotos))
-           throw Error(resultado.erro||'FOTO_NAO_EXCLUIDA');
+           throw Error('FOTO_NAO_EXCLUIDA');
           const restantes=resultado.fotos.filter(x=>
            Number.isSafeInteger(x?.posicao)&&x.posicao>=1&&x.posicao<=10&&
            x.url==='/api/loja/produtos/'+p.produtoId+'/foto/'+x.posicao

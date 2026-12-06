@@ -1,3 +1,9 @@
+## [Em desenvolvimento] — 2026-12-06 — Exclusão de fotos no formulário de edição, Etapa 7 reaberta
+
+- O formulário do Operador “Editar produto · AKITEMM”, na seção “Fotos do produto”, mostra um botão × sobre cada foto já cadastrada, inclusive a capa. A confirmação reaproveita a rota de exclusão existente, com sessão autenticada, CSRF e revisão esperada; a edição atualiza a galeria persistida e o catálogo oficial sem remover o produto ou as outras fotos.
+- Ao excluir a capa, a próxima foto disponível é selecionada pela resposta canônica da galeria. Sem foto na posição de capa, a validação de publicação continua impedindo a publicação até adicionar ou trocar a capa. O fluxo de adicionar/substituir fotos foi mantido. Cliente e Visitante não recebem esse controle.
+- A prova Chromium do formulário cobre computador e celular, confirmação/cancelamento, remoção de capa, persistência após recarregar e adição de nova capa; as imagens da validação ficam como artefatos do GitHub Actions. Testes locais direcionados: 8/8 aprovados. CI Chromium e atualização da trava local aguardam conclusão; não publicado, aguardando autorização. A Etapa 8 permanece intacta.
+
 ## [Em desenvolvimento] — 2026-12-06 — Ajuste da leitura dos termos, Etapa 8
 
 - Etapa 8: o leitor “Ler os termos vigentes” não exibe a linha editorial “Versão 1.0 — Minuta para revisão”. A recorrência vinha da interface reapresentar `rotuloVersao` da API em um elemento separado, embora o corpo já retirasse essa linha. Removida apenas essa projeção visual; documento, 35 cláusulas, versão/hash e registros permanecem intactos. Referências SHA-1 de interface e teste Chromium foram atualizadas no manifesto, sem alterar o verificador. Testes de unidade e Chromium desktop/celular verificam ausência do rótulo na interface.

@@ -60,7 +60,7 @@
     },
     {
       "path": ".github/workflows/bloco-b-operador-vitrine-real.yml",
-      "sha": "b68b07337461fd30f61c9602cbf5a2efa1dbc6f3"
+      "sha": "d41f07661e80e63a7a3d81e88d2d20cb9d095e8b"
     },
     {
       "path": ".github/workflows/carga-continua-loop-1m.yml",
@@ -472,7 +472,7 @@
     },
     {
       "path": "scripts/validar-operador-primeiro-produto-navegador.js",
-      "sha": "8857bda436cf9e98436fef4dd7141450bc7c640d"
+      "sha": "62ec2820f594b720c7ebfb69387375c04f297447"
     },
     {
       "path": "scripts/validar-saques-ensaio-http.js",
@@ -552,7 +552,7 @@
     },
     {
       "path": "src/candidato/vitrine-horizontal.css",
-      "sha": "d324a9d9ae71c90750e26a03a56c5a230a3a3d92"
+      "sha": "02fbdaf5e084018be603884a39a543534ca720d0"
     },
     {
       "path": "src/domain/adesoes-posicoes-demo-sqlite.js",
@@ -1556,7 +1556,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
-      "sha": "e9bbfa9be55cccacaaa11adbb0ab28366b3d6075"
+      "sha": "16ec645adb29c71d6c8ce11d74c3d44e80983869"
     },
     {
       "path": "src/producao/interface-aprovada-loop.js",
@@ -1608,7 +1608,7 @@
     },
     {
       "path": "src/producao/operador-loja-fotos-real.js",
-      "sha": "a7c4b91cdbfbe814541c275938517b06c0f70c0f"
+      "sha": "210e56d77d9c091f913c81875fe0f69ebb93e90a"
     },
     {
       "path": "src/producao/outbox-compra-loop-sqlite.js",
@@ -2864,7 +2864,7 @@
     },
     {
       "path": "test/guia-cadastro-produtos-operador-real.test.js",
-      "sha": "090918a3fdfbcf5dc304bea909a3701556c3e39b"
+      "sha": "a036f80222514ec3d4ce40dc6f8e06916621c185"
     },
     {
       "path": "test/harmonia-toque-real.test.js",

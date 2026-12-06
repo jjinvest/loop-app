@@ -20,6 +20,35 @@
   if(!res.ok){const e=Error(dados.erro||'SERVICO_INDISPONIVEL');e.campos=dados.campos;throw e;}
   return dados;
  };
+ async function excluirFotoProdutoPersistida({produtoId,posicao,nomeProduto}={}){
+  if(!operadorAutenticado||!operador)throw Error('OPERADOR_NAO_AUTORIZADO');
+  if(typeof produtoId!=='string'||!ID.test(produtoId)||
+     !Number.isSafeInteger(posicao)||posicao<1||posicao>10)
+   throw Error('FOTO_EXCLUSAO_PARAMETROS_INVALIDOS');
+  const nome=String(nomeProduto||produtoId).slice(0,150);
+  if(!window.confirm('Excluir somente a foto '+posicao+' de "'+nome+
+   '"? O produto e as outras fotos serão preservados.'))
+   return {cancelada:true};
+  const sessao=await fetchJson('/api/admin/comercial/sessao');
+  if(typeof sessao.csrfToken!=='string'||sessao.csrfToken.length<24)
+   throw Error('SESSAO_OPERADOR_INVALIDA');
+  const rota='/api/admin/catalogo-midia/produtos/'+
+   encodeURIComponent(produtoId)+'/fotos';
+  const galeria=await fetchJson(rota);
+  const foto=galeria.fotos?.find(x=>x.posicao===posicao);
+  if(!Number.isSafeInteger(foto?.versao)||foto.versao<1)
+   throw Error('FOTO_NAO_ENCONTRADA');
+  const resultado=await fetchJson(rota+'/'+posicao,{
+   method:'DELETE',headers:{'Content-Type':'application/json',
+    'X-Loop-Admin-Csrf':sessao.csrfToken},
+   body:JSON.stringify({revisaoEsperada:foto.versao})
+  });
+  if(resultado.excluida!==true||resultado.produtoId!==produtoId||
+     !Array.isArray(resultado.fotos))
+   throw Error('FOTO_NAO_EXCLUIDA');
+  return {...resultado,posicao,cancelada:false};
+ }
+ window.akitemmExcluirFotoProduto=excluirFotoProdutoPersistida;
  async function verificarOperador(){
   try{
    const r=await fetchJson('/api/operador/estado');
@@ -761,17 +790,28 @@
   });
  }
  // Recorte quadrado feito no aparelho. Não modifica cores nem o original salvo.
- function editarFoto(form,posicao=1){
+ function editarFoto(form,posicao=1,aoExcluir=()=>{}){
   const caixa=document.createElement('section');caixa.className='akitemm-midia-slot';
+  caixa.dataset.posicao=String(posicao);
   const label=document.createElement('label');
   label.className='akitemm-escolher-foto';
   label.textContent=posicao===1?'＋ Foto de capa':'＋ Foto '+posicao;
   const existente=document.createElement('img');existente.hidden=true;existente.alt='Foto '+posicao+' salva';
+  const excluir=document.createElement('button');
+  excluir.type='button';excluir.className='akitemm-excluir-foto-formulario';
+  excluir.textContent='×';excluir.hidden=true;
+  excluir.title='Excluir somente esta foto cadastrada';
+  excluir.setAttribute('aria-label','Excluir foto '+posicao+' cadastrada');
+  excluir.addEventListener('click',ev=>{
+   ev.preventDefault();ev.stopPropagation();void aoExcluir(posicao,excluir);
+  });
+  const fotoSalva=document.createElement('div');fotoSalva.className='akitemm-foto-salva';
+  fotoSalva.append(existente,excluir);
   const input=document.createElement('input');
   input.type='file';input.accept='image/*';
   input.setAttribute('aria-label',posicao===1?'Selecionar foto de capa':'Selecionar foto '+posicao);
   input.dataset.recorteNativo='sim';
-  label.append(input);caixa.append(label,existente);
+  label.append(input);caixa.append(label,fotoSalva);
   const aviso=linha(posicao===1?'Obrigatória · JPG, PNG ou WebP':'Opcional');
   caixa.append(aviso);
   const previa=document.createElement('canvas');
@@ -846,7 +886,7 @@
      if(img.naturalWidth<50||img.naturalHeight<50){
       reject(Error('FOTO_RESOLUCAO_BAIXA'));return;
      }
-     imagem=img;existente.hidden=true;previa.hidden=false;ajustes.hidden=true;
+     imagem=img;existente.hidden=true;excluir.hidden=true;previa.hidden=false;ajustes.hidden=true;
      recortar.hidden=false;
      redesenhar();aviso.textContent='Foto enquadrada automaticamente. Se precisar, use Ajustar corte.';
      resolve();
@@ -865,7 +905,13 @@
   });
   return {
    campo:input,
-   carregar(f){if(f){existente.src=f.url;existente.hidden=false;aviso.textContent='Foto salva · toque para trocar';}},
+   status(texto){aviso.textContent=texto;},
+   carregar(f,nomeProduto){if(f){existente.src=f.url;existente.hidden=false;excluir.hidden=false;
+    excluir.setAttribute('aria-label','Excluir foto '+posicao+' de '+nomeProduto);
+    aviso.textContent='Foto salva · toque para trocar';}},
+   limparSalva(){existente.removeAttribute('src');existente.hidden=true;excluir.hidden=true;},
+   registrarSalva(f,nomeProduto){if(f){existente.src=f.url;existente.hidden=false;excluir.hidden=false;
+    excluir.setAttribute('aria-label','Excluir foto '+posicao+' de '+nomeProduto);}},
    temFoto:()=>Boolean(input.files?.length),
    obter:async()=>{
     if(carregando)await carregando;
@@ -884,11 +930,56 @@
   grupo.append(titulo,linha('Toque em cada quadrinho para adicionar ou trocar. Apenas a capa é obrigatória.'));
   const grade=document.createElement('div');grade.className='akitemm-midia-grade';
   grupo.append(grade);form.append(grupo);
-  const slots=Array.from({length:10},(_,i)=>editarFoto(grade,i+1));
+  let produtoIdAtual=null,nomeProdutoAtual='',fotosSalvas=[];
+  const slots=Array.from({length:10},(_,i)=>editarFoto(grade,i+1,async(posicao,botao)=>{
+   if(!produtoIdAtual)return;
+   botao.disabled=true;
+   try{
+    const resultado=await window.akitemmExcluirFotoProduto({
+     produtoId:produtoIdAtual,posicao,nomeProduto:nomeProdutoAtual
+    });
+    if(resultado.cancelada)return;
+    if(resultado.excluida!==true||resultado.produtoId!==produtoIdAtual||
+       !Array.isArray(resultado.fotos))throw Error('FOTO_NAO_EXCLUIDA');
+    fotosSalvas=resultado.fotos;
+    for(let i=0;i<slots.length;i++){
+     const persistida=fotosSalvas.find(f=>f.posicao===i+1);
+     if(persistida)slots[i].carregar(persistida,nomeProdutoAtual);
+     else slots[i].limparSalva();
+    }
+    const capa=resultado.fotoPrincipal;
+    if(posicao===1&&capa)
+     slots[posicao-1].status('Foto de capa removida. Foto '+capa.posicao+
+      ' passa a ser a capa disponível.');
+    else if(posicao===1)
+     slots[posicao-1].status('Foto de capa removida. Escolha uma capa para publicar.');
+    else slots[posicao-1].status('Foto removida do catálogo.');
+    atualizarLoja();
+   }catch(e){
+    slots[posicao-1].status('Não foi possível excluir a foto: '+e.message);
+   }finally{botao.disabled=false;}
+  }));
   const video=editarVideo(grupo);
   return {
-   campo:slots[0].campo,temFoto:()=>slots[0].temFoto(),video,
-   carregar(fotos){for(const f of fotos||[])slots[f.posicao-1]?.carregar(f);},
+   campo:slots[0].campo,temFoto:()=>slots[0].temFoto(),
+   temCapaSalva:()=>fotosSalvas.some(f=>f.posicao===1),video,
+   vincularProduto(id,nome){produtoIdAtual=id;nomeProdutoAtual=String(nome||id);},
+   carregar(fotos,id,nome){
+    if(id)this.vincularProduto(id,nome);
+    fotosSalvas=Array.isArray(fotos)?fotos.slice():[];
+    for(let i=0;i<slots.length;i++){
+     const persistida=fotosSalvas.find(f=>f.posicao===i+1);
+     if(persistida)slots[i].carregar(persistida,nomeProdutoAtual);
+     else slots[i].limparSalva();
+    }
+   },
+   registrarSalva(f){
+    if(!f||!Number.isSafeInteger(f.posicao)||f.posicao<1||f.posicao>10)return;
+    const atual=fotosSalvas.filter(x=>x.posicao!==f.posicao);
+    fotosSalvas=[...atual,{posicao:f.posicao,versao:f.versao,
+     url:'/api/loja/produtos/'+produtoIdAtual+'/foto/'+f.posicao}];
+    slots[f.posicao-1]?.registrarSalva(fotosSalvas.find(x=>x.posicao===f.posicao),nomeProdutoAtual);
+   },
    async obterTodas(){
     const arquivos=[];
     for(let i=0;i<slots.length;i++){
@@ -1159,6 +1250,7 @@
   const entrega=camposEntrega(form);
   const cor=escolhaCor();
   form.append(cor.label);
+  let produtoJaCriado=null;
   const foto=editarGaleria(form);
   const opcoes=document.createElement('details');
   const resumo=document.createElement('summary');
@@ -1176,7 +1268,7 @@
    if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
     erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
    erros.push(...anuncio.validarCampos({paraVitrine:true}),...entrega.validarCampos(),...foto.video.validarCampos());
-   if(!foto.temFoto()&&!capaSalva)erros.push({entrada:foto.campo,mensagem:'Escolha uma foto de capa.'});
+   if(!foto.temFoto()&&!foto.temCapaSalva())erros.push({entrada:foto.campo,mensagem:'Escolha uma foto de capa.'});
    return erros;
   });
   const criar=document.createElement('button');
@@ -1187,7 +1279,7 @@
   let revisaoRascunho=rascunhoInicial?.revisao||0;
   let salvarEmCurso=Promise.resolve(),temporizadorRascunho=null;
   let formularioFinalizado=false,formularioAlterado=false;
-  const idAutomatico=slugManual();let produtoJaCriado=null,capaSalva=false;
+  const idAutomatico=slugManual();
   const avisoRascunho=linha('Os campos digitados são salvos como rascunho. '+
    'A foto ainda não enviada precisa ser selecionada novamente.');
   avisoRascunho.className='akitemm-estado-rascunho';
@@ -1296,8 +1388,7 @@
     const [galeria,videoSalvo]=await Promise.all([
      fetchJson('/api/admin/catalogo-midia/produtos/'+produtoJaCriado+'/fotos'),
      fetchJson('/api/admin/catalogo-midia/produtos/'+produtoJaCriado+'/video')]);
-    foto.carregar(galeria.fotos);foto.video.carregar(produtoJaCriado,videoSalvo);
-    capaSalva=galeria.fotos?.some(f=>f.posicao===1)===true;
+    foto.carregar(galeria.fotos,produtoJaCriado,nome.value);foto.video.carregar(produtoJaCriado,videoSalvo);
    }
    const existentes=r.produtos.filter(p=>ID.test(p.produtoId)&&
     (p.estado==='RASCUNHO'||!vinculados.has(p.produtoId)));
@@ -1339,7 +1430,7 @@
    if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
     erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
    erros.push(...entrega.validarCampos(),...foto.video.validarCampos());
-   if(!foto.temFoto()&&!capaSalva)
+   if(!foto.temFoto()&&!foto.temCapaSalva())
     erros.push({entrada:foto.campo,mensagem:
      'Escolha uma foto de capa para publicar; sem foto, salve como rascunho.'});
    if(!guia.mostrar(erros)){
@@ -1367,6 +1458,7 @@
     if(produto.produtoId!==id||produto.ativo!==false)
      throw Error('CADASTRO_NAO_CONFIRMADO');
     criado=true;produtoJaCriado=id;codigo.value=id;codigo.disabled=true;
+    foto.vincularProduto(id,titulo);
     await salvarRascunho();
     }else{
      const anterior=await fetchJson('/api/admin/catalogo-midia/produtos/'+id);
@@ -1377,8 +1469,8 @@
     anuncio.canalGravado(aAnterior.canalFornecedor?.revisao??0);
     await salvarAnuncio(id,csrf,anuncio,aAnterior.revisao);
     await salvarEntrega(id,csrf,entrega,eAnterior.revisao);
-    if(imagens.length||capaSalva){
-     for(const {blob,posicao} of imagens){await salvarFoto(id,csrf,blob,posicao);if(posicao===1)capaSalva=true;}
+    if(imagens.length||foto.temCapaSalva()){
+     for(const {blob,posicao} of imagens){const salva=await salvarFoto(id,csrf,blob,posicao);foto.registrarSalva({...salva,posicao});}
      await foto.video.salvar(id,csrf);
      const posicaoSalva=await vincularQuadradinho(indice,id);
      await publicarFoto(id,csrf);
@@ -1512,7 +1604,7 @@
    nome.value=dados.nome;descricao.value=dados.descricao;
    anuncio.preencher(precos);revisaoAnuncio=precos.revisao;
    entrega.preencher(entregaDados);revisaoEntrega=entregaDados.revisao;
-   foto.carregar(galeriaSalva.fotos);foto.video.carregar(id,videoSalvo);
+   foto.carregar(galeriaSalva.fotos,id,nome.value);foto.video.carregar(id,videoSalvo);
    estaPublicado=dados.estado==='PUBLICADO';
    const regra=regras.produtos?.find(r=>r.produtoId===id);
    if(regra?.regraExplicita)cor.s.value=regra.cor;
@@ -1524,7 +1616,7 @@
     if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
      erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
     erros.push(...anuncio.validarCampos({paraVitrine:validarParaVitrine}),...entrega.validarCampos(),...foto.video.validarCampos());
-    if(validarParaVitrine&&!foto.temFoto()&&!galeriaSalva.fotos?.some(f=>f.posicao===1))
+    if(validarParaVitrine&&!foto.temFoto()&&!foto.temCapaSalva())
      erros.push({entrada:foto.campo,mensagem:'Escolha a foto de capa.'});
     return erros;
    });
@@ -1588,7 +1680,7 @@
     if(!['CINZA','VERDE','DOURADO','ROXO'].includes(cor.s.value))
      erros.push({entrada:cor.s,mensagem:'Selecione a classificação comercial.'});
     if(nome.value.trim().length<2)erros.unshift({entrada:nome,mensagem:'Informe o nome do produto.'});
-    if(!foto.temFoto()&&!galeriaSalva.fotos?.some(f=>f.posicao===1))erros.push({entrada:foto.campo,mensagem:'Escolha a foto de capa.'});
+    if(!foto.temFoto()&&!foto.temCapaSalva())erros.push({entrada:foto.campo,mensagem:'Escolha a foto de capa.'});
     if(!guia.mostrar(erros))return;
     void botoesAtualizar(async()=>{
      let imagens;try{imagens=await foto.obterTodas();}catch(e){guia.mostrar([{entrada:e.campoMidia||foto.campo,mensagem:'Escolha outra imagem para este campo.'}]);throw e;}
@@ -1597,7 +1689,7 @@
      const a=await salvarAnuncio(id,csrf,anuncio,revisaoAnuncio);revisaoAnuncio=a.revisao;
      const en=await salvarEntrega(id,csrf,entrega,revisaoEntrega);revisaoEntrega=en.revisao;
      await salvarCor(id,csrf,cor.s.value);
-     for(const {blob,posicao} of imagens)await salvarFoto(id,csrf,blob,posicao);
+     for(const {blob,posicao} of imagens){const salva=await salvarFoto(id,csrf,blob,posicao);foto.registrarSalva({...salva,posicao});}
      await foto.video.salvar(id,csrf);
      if(!slotsAtuais.some(x=>x.produtoId===id))
       await vincularQuadradinho(1,id);

@@ -637,6 +637,76 @@ async function principal(){
    })).status(),200);
   assert.equal(await page.locator('#registrarPedidoLoja').isDisabled(),true);
 
+  // A Etapa 7 também precisa funcionar no formulário de edição,
+  // incluindo a capa, sem depender da tela Ver detalhes.
+  const capaReposta=await midia.fotos.salvar({produtoId:'primeiro-produto',
+   posicao:1,bytes:FOTO,mime:'image/png',revisaoEsperada:0});
+  assert.equal(capaReposta.posicao,1);
+  await page.evaluate(()=>window.dispatchEvent(new Event('akitemm:catalogo-atualizar')));
+  await page.waitForTimeout(250);
+  await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-alca-arrastar').click();
+  const formularioEdicao=page.locator('#akitemmOperadorFotosReal');
+  await formularioEdicao.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
+  const grupoFotos=formularioEdicao.locator('.akitemm-midia-grupo').filter({
+   has:formularioEdicao.getByRole('heading',{name:'Fotos do produto'})
+  });
+  const slotsFotos=grupoFotos.locator('.akitemm-midia-slot');
+  assert.equal(await slotsFotos.count(),10,'o formulário preserva os dez espaços de foto');
+  const capaFormulario=grupoFotos.locator('.akitemm-midia-slot[data-posicao="1"]');
+  const excluirCapa=capaFormulario.locator('.akitemm-excluir-foto-formulario');
+  await excluirCapa.waitFor({state:'visible'});
+  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario').count(),3,
+   'cada foto cadastrada, inclusive a capa, tem seu próprio × no formulário');
+  const geometriaX=await excluirCapa.evaluate(el=>{
+   const b=el.getBoundingClientRect(),i=el.closest('.akitemm-foto-salva')
+    .querySelector('img').getBoundingClientRect();
+   return {alvo:{largura:b.width,altura:b.height},dentroFoto:
+    b.left>=i.left&&b.top>=i.top&&b.right<=i.right+1&&b.bottom<=i.bottom+1,
+    posicao:getComputedStyle(el).position};
+  });
+  assert.deepEqual(geometriaX,{alvo:{largura:44,altura:44},dentroFoto:true,posicao:'absolute'},
+   'o × fica no canto da imagem e mantém alvo acessível no computador/celular');
+  fs.mkdirSync(path.join(process.cwd(),'artifacts'),{recursive:true});
+  const nomeCaptura=process.env.AKITEMM_PC_PROVA==='1'?
+   'etapa-7-formulario-fotos-pc.png':'etapa-7-formulario-fotos-celular.png';
+  await formularioEdicao.screenshot({path:path.join(process.cwd(),'artifacts',nomeCaptura)});
+  page.once('dialog',dialog=>void dialog.dismiss());
+  await excluirCapa.click();
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[1,2,3],
+   'cancelar a confirmação não altera a galeria cadastrada');
+  page.once('dialog',dialog=>void dialog.accept());
+  await excluirCapa.click();
+  await capaFormulario.locator('.akitemm-foto-salva img').waitFor({state:'hidden'});
+  await capaFormulario.getByText('Foto de capa removida. Foto 2 passa a ser a capa disponível.').waitFor();
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3]);
+  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario').count(),2,
+   'a edição remove somente o X da imagem apagada e mantém as demais');
+  const catalogoAposExclusao=await page.evaluate(async()=>fetch('/api/loja/catalogo',{
+   credentials:'same-origin',cache:'no-store'}).then(r=>r.json()));
+  assert.deepEqual(catalogoAposExclusao.produtos.find(x=>x.produtoId==='primeiro-produto')
+   .fotos.map(x=>x.posicao),[2,3],
+   'o catálogo oficial passa a usar a próxima foto disponível como capa');
+  await formularioEdicao.getByRole('button',{name:'Salvar foto e publicar na vitrine'}).click();
+  await formularioEdicao.locator('.akitemm-erros-cadastro')
+   .filter({hasText:'Escolha uma foto de capa.'}).waitFor();
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3],
+   'a validação de publicação continua exigindo uma capa na posição 1');
+  await capaFormulario.locator('input[type=file]').setInputFiles({
+   name:'nova-capa.png',mimeType:'image/png',buffer:FOTO
+  });
+  await capaFormulario.locator('canvas:not([hidden])').waitFor({state:'visible'});
+  await formularioEdicao.getByRole('button',{name:'Salvar foto e publicar na vitrine'}).click();
+  await formularioEdicao.locator('.akitemm-editor-status')
+   .filter({hasText:'Foto gravada. Produto disponível na vitrine'}).waitFor();
+  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[1,2,3],
+   'adicionar/trocar a capa pelo próprio formulário continua funcionando');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-alca-arrastar').click();
+  const formularioReaberto=page.locator('#akitemmOperadorFotosReal');
+  await formularioReaberto.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
+  assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario').count(),3,
+   'as três fotos e os controles de edição persistem após recarregar');
+
   // Visitante usa a MESMA vitrine real criada pelo operador,
   // mas não recebe controles de administração nem consegue editar.
   const viewportEtapa7=process.env.AKITEMM_PC_PROVA==='1'?1280:390;
@@ -681,6 +751,8 @@ async function principal(){
    .waitFor({state:'visible'});
   assert.equal(await cliente.locator('#akitemmProdutoInlineConteudo .akitemm-excluir-foto-produto').count(),0,
    'visitante nao recebe controle de exclusao');
+  assert.equal(await cliente.locator('#akitemmOperadorFotosReal .akitemm-excluir-foto-formulario').count(),0,
+   'cliente não recebe controle de exclusão no formulário do Operador');
   assert.equal(await cliente.evaluate(()=>fetch(
    '/api/admin/catalogo-midia/produtos/primeiro-produto/fotos/2',{
     method:'DELETE',headers:{'Content-Type':'application/json'},
