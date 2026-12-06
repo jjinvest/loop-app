@@ -179,3 +179,10 @@ Registro central de alterações. Histórico anterior preservado no [índice vig
 - A regressão de Minhas Posições injeta uma resposta isolada HTTP 200 do espelho (sem depender da bancada) e verifica a consulta autenticada do motor; a fixture é removida logo após essa prova.
 - O CI de desenvolvimento passou a executar o cenário autenticado isolado de Minhas Posições em computador e celular, gerando capturas sem dados pessoais após conferir o espelho HTTP 200, a consulta do estado, IDs, estados, indicações e dez cartões. Os demais fluxos Chromium permanecem fora desse cenário direcionado.
 - A prova Chromium compara o texto de indicações do cartão com a mesma posição devolvida pelo estado autenticado.
+
+## [Em desenvolvimento] — 2026-12-06 — Indicadores de vendas e curtidas AKITEMM
+
+- Os cartões Cliente e Operador projetam a quantidade de unidades vendidas somente a partir dos itens de pedidos aprovados para expedição com `pagamento_id` registrado. Pedidos pendentes, sem pagamento e cancelados ficam fora; a composição imutável por pedido/SKU evita duplicar linhas.
+- Cliente autenticado pode curtir/descurtir. A gravação é idempotente por produto/titular no SQLite da identidade, a API exige sessão, origem e CSRF, e a vitrine retorna o total e o estado individual sem expor titulares. Operador e Visitante só consultam o total.
+- Os indicadores ficam sobrepostos à área de imagem sem alterar dimensões do cartão, textos, preços ou o carrossel. A estrutura persistente é reconhecida e validada na reabertura da base, preservando a trava contra tabelas de laboratório.
+- Testes SQLite e HTTP direcionados aprovados localmente; Chromium no Termux não inicia por incompatibilidade da plataforma Android. Prova desktop/celular e CI Linux completos pendentes do GitHub Actions. Não publicado; aguardando aprovação.

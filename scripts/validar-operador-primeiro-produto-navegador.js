@@ -411,6 +411,13 @@ async function principal(){
   const produto=catalogo.buscarProdutoAdministrativo({
    produtoId:'primeiro-produto'
   });
+  const indicadoresOperador=page.locator(
+   '#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-indicadores-produto');
+  await indicadoresOperador.waitFor({state:'visible'});
+  assert.match(await indicadoresOperador.innerText(),/Vendidas 0/);
+  assert.equal(await indicadoresOperador.locator('.akitemm-curtir-produto').count(),0,
+   'Operador consulta o contador sem receber ação de curtida de Cliente');
+  assert.equal(await indicadoresOperador.locator('.akitemm-contagem-curtidas').count(),1);
   assert.equal(produto.titulo,'Produto de ensaio de operador');
   assert.equal(produto.ativo,true);
   if(process.env.AKITEMM_PC_PROVA==='1')await page.setViewportSize({width:1280,height:844});
@@ -897,6 +904,37 @@ async function principal(){
    httpOnly:true,secure:true,sameSite:'Strict'}]);
   const clienteAutenticado=await ctxAutenticado.newPage();
   await clienteAutenticado.goto(base+'/loja',{waitUntil:'domcontentloaded'});
+  const indicadoresCliente=clienteAutenticado.locator(
+   '#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-indicadores-produto');
+  await indicadoresCliente.waitFor({state:'visible'});
+  assert.match(await indicadoresCliente.innerText(),/Vendidas 0/);
+  const botaoCurtir=indicadoresCliente.locator('.akitemm-curtir-produto');
+  await botaoCurtir.waitFor({state:'visible'});
+  assert.equal(await botaoCurtir.getAttribute('aria-pressed'),'false');
+  assert.match(await botaoCurtir.innerText(),/♡ 0/);
+  await botaoCurtir.click();
+  await clienteAutenticado.waitForFunction(()=>{
+   const b=document.querySelector('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-curtir-produto');
+   return b?.getAttribute('aria-pressed')==='true'&&b.textContent.includes('1');
+  });
+  await clienteAutenticado.reload({waitUntil:'domcontentloaded'});
+  const likePersistido=clienteAutenticado.locator(
+   '#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-curtir-produto');
+  await likePersistido.waitFor({state:'visible'});
+  assert.equal(await likePersistido.getAttribute('aria-pressed'),'true',
+   'a curtida do titular persiste após recarregar a vitrine');
+  assert.match(await likePersistido.innerText(),/♥ 1/);
+  await likePersistido.click();
+  await clienteAutenticado.waitForFunction(()=>{
+   const b=document.querySelector('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-curtir-produto');
+   return b?.getAttribute('aria-pressed')==='false'&&b.textContent.includes('0');
+  });
+  await clienteAutenticado.reload({waitUntil:'domcontentloaded'});
+  const unlikePersistido=clienteAutenticado.locator(
+   '#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-curtir-produto');
+  await unlikePersistido.waitFor({state:'visible'});
+  assert.equal(await unlikePersistido.getAttribute('aria-pressed'),'false',
+   'a descurtida também persiste após recarregar');
   await clienteAutenticado.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"]')
    .getByRole('button',{name:'Ver detalhes'}).click();
   await clienteAutenticado.locator('#akitemmProdutoInlineConteudo .akitemm-detalhe-foto-principal')

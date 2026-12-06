@@ -135,9 +135,26 @@ function prepararEstruturaIdentidadeReal({
    "name NOT IN ('akitemm_banner_mosaico_layout',",
    "'akitemm_banner_mosaico_foto',",
    "'akitemm_banner_mosaico_layout_ampliado',",
-   "'akitemm_banner_mosaico_foto_extra')) OR name LIKE 'loop_lab_%') LIMIT 1"
+   "'akitemm_banner_mosaico_foto_extra',"+
+   "'akitemm_produto_curtidas')) OR name LIKE 'loop_lab_%') LIMIT 1"
   ].join(' ')).get();
   if(invasao)erro('BANCO_LABORATORIO_NAO_PODE_SER_REAL');
+  const interacoesPresente=banco.prepare(
+   "SELECT 1 FROM sqlite_master WHERE type='table' AND name='akitemm_produto_curtidas'"
+  ).get();
+  if(interacoesPresente){
+   const colunasLikes=banco.prepare(
+    'PRAGMA table_info(akitemm_produto_curtidas)'
+   ).all();
+   if(colunasLikes.map(x=>x.name).join(',')!==
+      'produto_id,titular_id,criado_em'||
+      colunasLikes[0].pk!==1||colunasLikes[1].pk!==2||
+      colunasLikes[2].pk!==0||
+      !banco.prepare('PRAGMA foreign_key_list(akitemm_produto_curtidas)')
+       .all().some(x=>x.table==='loop_real_contas'&&x.from==='titular_id'&&
+        x.to==='id'&&x.on_delete==='RESTRICT'))
+    erro('INTERACOES_PRODUTO_REAL_ESTRUTURA_INVALIDA');
+  }
   const presente=banco.prepare([
    "SELECT name FROM sqlite_master WHERE type='table'",
    "AND name IN ('akitemm_banner_mosaico_layout',",

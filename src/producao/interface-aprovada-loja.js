@@ -896,6 +896,63 @@
     img.loading='lazy';img.decoding='async';
     definirFotosCarrossel(img,fotosCartao,p.titulo,p.produtoId);imagem.append(img);
    }
+   const indicadores=document.createElement('div');
+   indicadores.className='akitemm-indicadores-produto';
+   const vendidas=document.createElement('span');
+   vendidas.className='akitemm-unidades-vendidas';
+   vendidas.textContent='Vendidas '+p.unidadesConfirmadas;
+   vendidas.setAttribute('aria-label',p.unidadesConfirmadas+
+    ' unidades vendidas');
+   const estadoCurtida=document.createElement('span');
+   estadoCurtida.className='akitemm-estado-curtida';
+   estadoCurtida.setAttribute('role','status');
+   estadoCurtida.setAttribute('aria-live','polite');
+   const exibirCurtidas=alvo=>{
+    const total=p.curtidas;
+    const texto=(p.curtidoPeloCliente?'♥ ':'♡ ')+total;
+    alvo.textContent=texto;
+    alvo.setAttribute('aria-label',total+' curtidas');
+    if(alvo.tagName==='BUTTON'){
+     alvo.setAttribute('aria-pressed',String(p.curtidoPeloCliente));
+     alvo.setAttribute('aria-label',(p.curtidoPeloCliente?'Descurtir ':'Curtir ')+
+      p.titulo+'. '+total+' curtidas');
+     alvo.title=p.curtidoPeloCliente?'Descurtir este produto':'Curtir este produto';
+    }
+   };
+   const podeCurtir=!visitante&&!operadorAtivo&&typeof csrfLoja==='string';
+   const controleCurtida=document.createElement(podeCurtir?'button':'span');
+   if(podeCurtir){
+    controleCurtida.type='button';
+    controleCurtida.className='akitemm-curtir-produto';
+    controleCurtida.addEventListener('click',async ev=>{
+     ev.preventDefault();ev.stopPropagation();
+     if(visitante||operadorAtivo||!csrfLoja||controleCurtida.disabled)return;
+     controleCurtida.disabled=true;estadoCurtida.textContent='';
+     const desejado=!p.curtidoPeloCliente;
+     try{
+      const r=await fetch('/api/loja/produtos/'+encodeURIComponent(p.produtoId)+
+       '/curtida',{method:'POST',credentials:'same-origin',
+       headers:{'Content-Type':'application/json','X-Loop-Csrf':csrfLoja},
+       body:JSON.stringify({curtido:desejado})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok||d.interacaoPersistida!==true||d.produtoId!==p.produtoId||
+         d.curtidoPeloCliente!==desejado||!Number.isSafeInteger(d.curtidas)||
+         d.curtidas<0)throw Error(d.erro||'CURTIDA_NAO_PERSISTIDA');
+      p.curtidoPeloCliente=d.curtidoPeloCliente;p.curtidas=d.curtidas;
+      exibirCurtidas(controleCurtida);
+     }catch{
+      estadoCurtida.textContent='Curtida não salva.';
+      controleCurtida.title='Não foi possível salvar. Tente novamente.';
+     }finally{controleCurtida.disabled=false;}
+    });
+   }else{
+    controleCurtida.className='akitemm-contagem-curtidas';
+    if(operadorAtivo)controleCurtida.title='Contagem de curtidas dos clientes';
+    else controleCurtida.title='Entre como cliente para curtir este produto';
+   }
+   exibirCurtidas(controleCurtida);
+   indicadores.append(vendidas,controleCurtida,estadoCurtida);
+   imagem.append(indicadores);
    const detalhes=document.createElement('div');
    detalhes.className='akitemm-dados-produto';
    const tipo=document.createElement('p');
@@ -1250,6 +1307,8 @@
        !Number.isSafeInteger(p.criadoEm)||
        !Number.isSafeInteger(p.unidadesConfirmadas)||
        p.unidadesConfirmadas<0||
+       !Number.isSafeInteger(p.curtidas)||p.curtidas<0||
+       typeof p.curtidoPeloCliente!=='boolean'||
        (p.precoAnunciadoCentavos!==undefined&&
          p.precoAnunciadoCentavos!==null&&
          (!Number.isSafeInteger(p.precoAnunciadoCentavos)||

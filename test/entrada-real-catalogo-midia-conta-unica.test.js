@@ -41,9 +41,10 @@ test('entrada real exibe mercadoria publicada do acervo de fotos pelo mesmo logi
   try{midia.fechar()}catch{}
   banco.close();fs.rmSync(pasta,{recursive:true,force:true});
  });
+ const chavesIdentidade={chaveEmail:randomBytes(32),
+  chaveCifra:randomBytes(32),chaveCodigo:randomBytes(32)};
  const contas=new IdentidadeClienteLoopReal({
-  banco,chaveEmail:randomBytes(32),chaveCifra:randomBytes(32),
-  chaveCodigo:randomBytes(32),
+  banco,...chavesIdentidade,
   termos:{versao:'LOOP-TERMO-ATUAL',texto:DOC},
   privacidade:{versao:'LOOP-PRIV-ATUAL',texto:DOC},
   enviarEmail:async()=>true
@@ -154,6 +155,35 @@ test('entrada real exibe mercadoria publicada do acervo de fotos pelo mesmo logi
  assert.equal(d.produtos[0].unidadesConfirmadas,0);
  assert.equal(d.produtos[0].compravel,false);
  assert.equal(d.produtos[0].fotos.length,2);
+ assert.equal(d.produtos[0].curtidas,0);
+ assert.equal(d.produtos[0].curtidoPeloCliente,false);
+ assert.equal((await fetch(base+'/api/loja/produtos/camiseta-preta/curtida',{
+  method:'POST',headers:{Origin:ORIGEM,'Content-Type':'application/json'},
+  body:JSON.stringify({curtido:true})})).status,401);
+ const curtir=()=>fetch(base+'/api/loja/produtos/camiseta-preta/curtida',{
+  method:'POST',headers:{Cookie:cookie,Origin:ORIGEM,'X-Loop-Csrf':csrf,
+   'Content-Type':'application/json'},body:JSON.stringify({curtido:true})});
+ const primeiroLike=await curtir();assert.equal(primeiroLike.status,200,JSON.stringify(await primeiroLike.clone().json()));
+ assert.deepEqual(await primeiroLike.json(),{produtoId:'camiseta-preta',curtido:true,
+  curtidas:1,curtidoPeloCliente:true,interacaoPersistida:true});
+ const likeIdempotente=await curtir();assert.equal(likeIdempotente.status,200);
+ assert.equal((await likeIdempotente.json()).curtidas,1);
+ const catalogoComLike=await (await get('/api/loja/catalogo',params)).json();
+ const estadoComLike=catalogoComLike.produtos.find(p=>p.produtoId==='camiseta-preta');
+ assert.equal(estadoComLike.curtidoPeloCliente,true);assert.equal(estadoComLike.curtidas,1);
+ const descurtir=await fetch(base+'/api/loja/produtos/camiseta-preta/curtida',{
+  method:'POST',headers:{Cookie:cookie,Origin:ORIGEM,'X-Loop-Csrf':csrf,
+   'Content-Type':'application/json'},body:JSON.stringify({curtido:false})});
+ assert.equal(descurtir.status,200);assert.equal((await descurtir.json()).curtidas,0);
+ const catalogoSemLike=await (await get('/api/loja/catalogo',params)).json();
+ assert.equal(catalogoSemLike.produtos.find(p=>p.produtoId==='camiseta-preta').curtidoPeloCliente,false);
+ // O cadastro autorizado da tabela AKITEMM não pode parecer tabela de laboratório
+ // quando a mesma base de identidade é aberta novamente.
+ const identidadeReaberta=new IdentidadeClienteLoopReal({
+  banco,...chavesIdentidade,termos:{versao:'LOOP-TERMO-ATUAL',texto:DOC},
+  privacidade:{versao:'LOOP-PRIV-ATUAL',texto:DOC},enviarEmail:async()=>true
+ });
+ assert.ok(identidadeReaberta.sessao(cookie.slice(cookie.indexOf('=')+1)));
  const urlVideo='/api/loja/produtos/camiseta-preta/video';
  assert.equal(d.produtos[0].videoUrl,urlVideo);
  const v=await get(urlVideo);assert.equal(v.status,200);assert.deepEqual(Buffer.from(await v.arrayBuffer()),mp4);

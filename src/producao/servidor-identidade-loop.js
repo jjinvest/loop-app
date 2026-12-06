@@ -31,6 +31,8 @@ const {AvaliacoesProdutoAkitemmSQLite}=
 const {FotoPerfilRealSQLite}=require('./foto-perfil-real-sqlite');
 const {CarrinhoInternoRealSQLite}=require('./carrinho-interno-real-sqlite');
 const {AtendimentoAkitemmSQLite}=require('./atendimento-akitemm-sqlite');
+const {InteracoesProdutoAkitemmSQLite}=
+ require('./interacoes-produto-akitemm-sqlite');
 const {projetarAgendaTabuleiroCompartilhada}=
  require('./projecao-agenda-tabuleiro-compartilhada');
 const {documentoParticipacao}=require('./regulamento-participacao-loop-v1');
@@ -135,6 +137,9 @@ function criarAppIdentidadeLoop({contas,origemHttps,
  const posicoesVitrine=(catalogoVitrine||catalogoMidiaLeitura)?
   new PosicoesVitrineRealSQLite({banco:contas.banco,
    auditoria:adminComercial?.auditoria||null}):null;
+ const interacoesProduto=new InteracoesProdutoAkitemmSQLite({
+  banco:contas.banco
+ });
  const anunciosManuais=catalogoVitrine?
   new AnunciosManuaisAkitemmSQLite({banco:contas.banco,
    auditoria:adminComercial?.auditoria||null,
@@ -975,7 +980,7 @@ function criarAppIdentidadeLoop({contas,origemHttps,
  // estimado, carrinho ou estoque antes de fornecedor homologado.
  // A vitrine PUBLICADA e somente leitura: visitante pode explorar antes
  // de se cadastrar, mas pedidos, saques, checkout e rascunhos seguem privados.
- app.get('/api/loja/catalogo',(_req,res)=>{
+ app.get('/api/loja/catalogo',(req,res)=>{
   if(!catalogoVitrine&&!catalogoMidiaLeitura)return res.status(503).json({
    erro:'CATALOGO_NAO_CONECTADO',checkoutReal:false
   });
@@ -1005,8 +1010,18 @@ function criarAppIdentidadeLoop({contas,origemHttps,
        !Number.isSafeInteger(p.unidadesConfirmadas)||
        p.unidadesConfirmadas<0))
     throw Error('VITRINE_NAO_CONFIAVEL');
+   const titular=sessao(req)?.titularId??null;
+   const resumo=interacoesProduto.resumo({
+    produtoIds:produtos.map(p=>p.produtoId),titularId:titular
+   });
+   const produtosComResumo=produtos.map(p=>{
+    const estado=resumo.get(p.produtoId);
+    if(!estado)throw Error('INTERACOES_PRODUTO_AUSENTES');
+    return {...p,unidadesConfirmadas:estado.unidadesConfirmadas,
+     curtidas:estado.curtidas,curtidoPeloCliente:estado.curtidoPeloCliente};
+   });
    const posicoes=posicoesVitrine?
-    posicoesVitrine.projetar(produtos):produtos;
+    posicoesVitrine.projetar(produtosComResumo):produtosComResumo;
    const publicados=anunciosManuais?
     anunciosManuais.projetar(posicoes):posicoes;
    const layoutVazio=posicoesVitrine?
@@ -1020,6 +1035,25 @@ function criarAppIdentidadeLoop({contas,origemHttps,
     checkoutReal:false});
   }
  });
+ app.post('/api/loja/produtos/:produtoId/curtida',protegido,mutation,csrf,
+  (req,res)=>{
+   const produtoId=req.params.produtoId,b=req.body;
+   if(typeof produtoId!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(produtoId)||
+      !b||Array.isArray(b)||Object.keys(b).join(',')!=='curtido'||
+      typeof b.curtido!=='boolean')
+    return res.status(400).json({erro:'CURTIDA_CAMPOS_INVALIDOS'});
+   try{
+    if(!publicacoesCarrinho().has(produtoId))
+     return res.status(404).json({erro:'PRODUTO_NAO_PUBLICADO'});
+    const estado=interacoesProduto.definirCurtida({produtoId,
+     titularId:req.conta.titularId,curtido:b.curtido});
+    return res.set('Cache-Control','private, no-store')
+     .json({...estado,curtidoPeloCliente:estado.curtido,
+      interacaoPersistida:true});
+   }catch(e){
+    return res.status(503).json({erro:'CURTIDA_INDISPONIVEL'});
+   }
+  });
  // Avaliações públicas vêm exclusivamente de pedidos verificados.
  // Nenhuma API publica avaliações de fantasia nem expõe dados pessoais.
  app.get('/api/loja/produtos/:produtoId/avaliacoes',(_req,res)=>{

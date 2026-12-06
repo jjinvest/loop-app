@@ -338,6 +338,7 @@ class CatalogoMultiDistribuidoresSQLite{
    'FROM loja_real_custos_pedido c',
    'JOIN loja_real_pedidos p ON p.pedido_id=c.pedido_id',
    "WHERE p.status='APROVADO_PARA_EXPEDICAO'",
+   'AND p.pagamento_id IS NOT NULL',
    'AND c.produto_id IS NOT NULL GROUP BY c.produto_id'
   ].join(' ')).all():[];
   const porProduto=new Map(vendas.map(x=>[x.produto_id,x.unidades]));

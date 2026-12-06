@@ -10,6 +10,12 @@ on:
       - 'src/shared/acabamento-visual-loop.js'
       - 'src/producao/rotas-catalogo-midia-operador.js'
       - 'src/producao/interface-aprovada-loja.js'
+      - 'src/producao/servidor-identidade-loop.js'
+      - 'src/producao/interacoes-produto-akitemm-sqlite.js'
+      - 'src/producao/catalogo-multidistribuidores-sqlite.js'
+      - 'src/candidato/vitrine-horizontal.css'
+      - 'test/interacoes-produto-akitemm-sqlite.test.js'
+      - 'test/entrada-real-catalogo-midia-conta-unica.test.js'
       - '.github/workflows/bloco-b-operador-vitrine-real.yml'
   pull_request:
     paths:
@@ -18,6 +24,12 @@ on:
       - 'src/shared/acabamento-visual-loop.js'
       - 'src/producao/rotas-catalogo-midia-operador.js'
       - 'src/producao/interface-aprovada-loja.js'
+      - 'src/producao/servidor-identidade-loop.js'
+      - 'src/producao/interacoes-produto-akitemm-sqlite.js'
+      - 'src/producao/catalogo-multidistribuidores-sqlite.js'
+      - 'src/candidato/vitrine-horizontal.css'
+      - 'test/interacoes-produto-akitemm-sqlite.test.js'
+      - 'test/entrada-real-catalogo-midia-conta-unica.test.js'
       - '.github/workflows/bloco-b-operador-vitrine-real.yml'
   workflow_dispatch:
 permissions:
