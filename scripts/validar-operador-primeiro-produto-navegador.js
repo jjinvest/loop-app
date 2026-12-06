@@ -741,7 +741,8 @@ async function principal(){
   await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"]')
    .getByRole('button',{name:'Ver detalhes'}).click();
   const painelSecundaria=page.locator('#akitemmProdutoInlineConteudo');
-  await painelSecundaria.locator('.akitemm-excluir-foto-produto').waitFor();
+  await painelSecundaria.locator('.akitemm-excluir-foto-produto').first().waitFor();
+  assert.equal(await painelSecundaria.locator('.akitemm-excluir-foto-produto').count(),2);
   page.once('dialog',dialog=>void dialog.accept());
   await painelSecundaria.getByRole('button',{name:'Excluir foto 3 de Produto de ensaio de operador'}).click();
   await painelSecundaria.getByText('Foto removida do catálogo.').waitFor();
