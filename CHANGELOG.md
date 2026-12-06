@@ -1,8 +1,11 @@
+Warning: truncated output (original token count: 13294)
+Total output lines: 312
+
 ## [Em desenvolvimento] — 2026-12-06 — Fotos sem posição privilegiada e carrossel AKITEMM, complemento Etapa 8
 
 - As dez vagas da galeria exibem “Foto 1” a “Foto 10”; adicionar, trocar e excluir continuam por foto. O formulário e as rotas deixam de exigir a posição 1. Para publicação permanece a validação genérica de pelo menos uma foto, aceita em qualquer posição. A resposta da exclusão não identifica mais uma foto como principal/capa.
 - Os cartões da vitrine percorrem todas as fotos publicadas por ordem de posição e recomeçam continuamente; com uma foto, ela permanece fixa. Só o `src`/texto alternativo do elemento de imagem muda. Formato, dimensão, textos, preços, botões e bordas dos cartões não são alterados. O vídeo continua apenas nos detalhes, sem `autoplay`, e depende de ação do usuário.
-- Testes locais direcionados aprovados: 24/24, incluindo publicação com foto na posição 2, API genérica, persistência da galeria, fluxo PDF, catálogo e vitrine. Validação Chromium Linux desktop/celular da criação sem posição privilegiada, carrossel cíclico e estático, edição/exclusão, imagens do Cliente/Operador e vídeo está pendente no GitHub Actions. Nenhuma promoção ou publicação feita; aguardando aprovação.
+- Testes locais direcionados aprovados: 24/24, incluindo publicação com foto na posição 2, API genérica, persistência da galeria, fluxo PDF, catálogo e vitrine. Chromium Linux desktop e celular aprovados no GitHub Actions (execução 47665427102), cobrindo cadastro sem posição privilegiada, carrossel cíclico e estático, edição/exclusão e permissões. CI Linux completo aprovado (execução 47665426943). Capturas desktop e celular foram armazenadas como artefatos da execução Chromium. Nenhuma promoção ou publicação feita; aguardando aprovação.
 
 ## [Em desenvolvimento] — 2026-12-06 — Exclusão de fotos no formulário de edição, Etapa 7 reaberta
 
@@ -87,141 +90,7 @@ Registro central de alterações. Histórico anterior preservado no [índice vig
 ## [Em desenvolvimento] — 2026-12-05 — Acabamento visual do painel CPF/termos
 
 - Aplicados fundo escuro, bordas douradas, cabeçalho LOOP 3.0, subtítulo, confirmação e identificação da posição somente ao painel CPF aberto em Minhas Posições. Campo, leitura expansível, concordância e botão recebem acabamento local, sem mudar seus estados ou ações.
-- Conteúdo canônico das 35 cláusulas e demais cartões/componentes permanecem intactos. Estilos ficam limitados a `.loop03-controles-cpf-termos` dentro de `#conteudoPosicoes`.
-- Testes Chromium autenticados PC/celular conferem os rótulos, posição, cores/borda do componente e capturam o painel com leitura expandida. Sem publicação nesta etapa.
-
-## [Em desenvolvimento] — 2026-12-04 — Termos de adesão e regulamento LOOP 3.0
-
-- Reproduzidas em módulo versionado as 35 cláusulas fornecidas pelo proprietário; hash SHA-256 `a527813b38d233c03b78994783f27a24a6e0f15b1bb1d69d3501a4a443f7706a`. Documentos de cadastro vigentes permanecem separados.
-- Preparada leitura responsiva em Minhas Posições com fundo escuro e acabamento dourado. O checkbox inicia desmarcado e `CONFIRMAR PARTICIPAÇÃO` fica bloqueado até revisão.
-- Criado registro aditivo imutável somente para teste isolado: titular, posição, HMAC do CPF, versão/hash, aceite explícito e timestamp; sem mudança no motor, posição, fila, banco ativo ou movimentação financeira.
-- Acrescentadas rotas autenticadas para leitura e recuperação do documento aceito; a mutação exige sessão, origem, CSRF, limite de tentativas, CPF e titularidade. O aceite não é habilitado em produção e a persistência isolada recusa `NODE_ENV=production`.
-- Conferência técnica das divergências das cláusulas 3, 6, 9, 15, 20–22, 27–29 e 32 registrada em [relatório Missão 3](docs/MISSAO3_TERMOS_ADESAO_REGULAMENTO_LOOP.md), sem alterar o texto aprovado.
-- Testes direcionados locais: 7 aprovados (5 SQLite + 2 HTTP autenticados). Chromium local indisponível no Termux/Android; workflow Linux/Chromium incluído para capturas PC/celular. Trava local aprovada com 952 arquivos; CI Linux integral aprovou 1.839/1.839 testes no run 47348503319. Duas execuções do Chromium desta minuta detectaram seletores de texto frágeis no próprio teste visual (subtítulo e versão); a versão agora é conferida no elemento dedicado, capturas preservadas, terceiro run pendente. Sem commit, promoção ou publicação até validação.
-
-## [Em desenvolvimento] — 2026-12-04 — Destinação interna simulada dos cofres
-
-- No ciclo normal de seis eventos, os eventos internos 2, 4 e 6 passam a seguir Reserva, Investimento e Reserva. A simulação de três lançamentos de R$ 250 deve refletir R$ 250 em Investimento e R$ 500 em Reserva nos resumos compartilhados do Operador e da Central.
-- Ciclos históricos sem marcador permanecem sob a regra anterior; novos ciclos registram `DESTINACAO_INTERNA_V2`. `DOURADA_INTEGRAL_V2`, nomes e identificadores dos cofres, bancos ativos e travas financeiras permanecem inalterados.
-- Verificações focadas da regra financeira, cofre espelhado, snapshots e exceção dourada passaram; `node scripts/trava-base-real.js` aprovou 946 arquivos e `test/trava-base-real.test.js` passou com verificador e âncora externa intactos. `npm test` no Termux terminou com 1.808/1.832 aprovados; 23 falhas ocorreram nos fluxos de restauração/backup do ambiente Termux e a falha restante era o manifesto candidato anterior, corrigida e retestada isoladamente. CI Linux Ubuntu 24.04 aprovado no workflow 47323383830; validação Chromium desktop/celular da Distribuição aprovada no 47323383666 e da Central no 47323383879. A âncora externa permaneceu inalterada e a publicação não está autorizada. Nenhum banco ativo, saldo real, produção ou branch diferente de `desenvolvimento` foi alterado.
-
-## [Em desenvolvimento] — 2026-12-03 — Ajustes da Distribuição LOOP
-
-- O resumo financeiro agora prioriza o controle ativo da catraca para modo, giros e meta; caixa fictício permanece informativo e sem autorização de giros.
-- O tabuleiro preserva a identidade numérica/nick da posição dentro da bola interna de 78%; títulos ficam externos, sem contadores de indicação na roda. A fila conserva as indicações.
-- Nicks passam a comparar caixa de letras, a troca exige sessão, CSRF, senha atual e confirmação de CPF, e aliases mantêm links anteriores. A migração NOCASE preserva dados e FKs; o backup cifrado valida e cobre aliases.
-- Testes direcionados de identidade, API, motor, caixa e renderer aprovados conforme [relatório desta revisão](docs/AJUSTES_FINAIS_DISTRIBUICAO_ESPELHAMENTO_03DEZ2026.md). Validação visual em navegador, superfície de visitante e restauração no Termux permanecem pendentes; nenhuma promoção ou publicação executada.
-
-## [Em desenvolvimento] — 2026-12-04 — Financeiro interno e precificação AKITEMM
-
-- Revisado o percurso técnico de indicação: obrigação projetada, crédito reconhecido no livro imutável e disponibilidade permanecem estados distintos. Saques continuam bloqueados; cobertura bancária real não foi comprovada e depende de conciliação contábil/jurídica.
-- Documentada, sem execução, a proposta de redirecionar o evento 6 de `LOOP_ESQUERDA` para `LOOP_DIREITA` em ciclos futuros, com valores de referência do ensaio e efeito matemático nos totais. Regra dourada V2, ciclos anteriores, saldos e históricos ficam preservados; execução condicionada à validação contábil e jurídica.
-- Adicionados campos opcionais por oferta para impostos e taxas estimados e orçamento promocional, com revisão concorrente, auditoria e histórico imutável. Margem só é calculada com todos os componentes conhecidos; nenhum valor desconhecido vira zero ou valor apurado. Exportação inclui as estimativas e sua completude.
-- Formulário administrativo conectado por rota protegida com sessão, origem e CSRF. Campos opcionais não modificam a publicação; custo fornecedor já era opcional. Catálogo público não recebe custo nem estimativas.
-- Backup valida e inclui o grupo de tabelas de estimativas quando presente, sem rejeitar backups históricos sem essas tabelas.
-- Testes direcionados de economia e Central/API: 9 aprovados. CI Linux do commit `62836c0d` aprovou `npm test`; Chromium aprovou Distribuição e Central em desktop/celular. A restauração do backup passou no CI Linux (no Termux, o hard link local retornou `EACCES`). Sem banco ativo, dinheiro real, promoção ou publicação.
-- Relatório técnico: [Missão 2 — financeiro interno e precificação](docs/MISSAO2_FINANCEIRO_INTERNO_PRECIFICACAO_AKITEMM.md).
-
-## [Em desenvolvimento] — 2026-12-04 — Estrutura universal de fornecedores AKITEMM
-
-- Acrescentado contrato versionado v2 de adaptador, mantendo v1; suporte explícito a conexão Sandbox, catálogo validado, disponibilidade, cobertura, frete, status, rastreamento, envio idempotente, cancelamento e devolução.
-- Adicionado registro SQLite multi-fornecedor: credenciais apenas por referência externa, tentativas sem payload, eventos hash de sincronização, catálogo em revisão sem publicação e operações com bloqueio de reenvio após timeout indeterminado.
-- Conectadas rotas da Central com autenticação e CSRF e painel compatível com a identidade existente. Produção bloqueia sincronização e despacho Sandbox; checkout e dinheiro real continuam bloqueados.
-- Documentação: Guia de adaptadores e Integrações externas.
-- Testes direcionados: 39 aprovados antes do CI. A primeira execução Linux aprovou 1.828/1.830 e revelou que as cinco tabelas novas não estavam cobertas pelo validador do backup integral da identidade. A allowlist e a validação estrutural/hash foram ampliadas para incluir o grupo universal completo; execução Linux final pendente. Os dois workflows Chromium aprovaram desktop/celular. Trava REAL local aprovada com 946 entradas, verificador e âncoras externas preservados.
-
-## [Em desenvolvimento] — 2026-12-01
-
-### Organização
-- Criadas as branches `desenvolvimento` e `preservacao/antes-consolidacao-20261201` a partir de `ba05bd9`.
-- Inventário inicial das 183 branches originais: 155 vinculadas a PRs integrados, 7 ancestrais, 20 divergentes e 1 oficial. [Inventário](docs/INVENTARIO_CONSOLIDACAO_BRANCHES_20261201.md).
-- Implantado este registro central. Nenhuma alteração funcional, exclusão ou migração de produção nesta etapa.
-- Validação: leitura GitHub e comparação de históricos; testes funcionais ainda não executados.
-
-### Histórico recente recuperado (não é novo trabalho)
-- Espelhamento Operador e Cliente — [PR #173](https://github.com/jjinvest/loop-app/pull/173), merge `ba05bd9cc68ffbfe53e64a9ac471dbd64b626be1`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Identidade visual da posição da fila na Distribuição — [PR #172](https://github.com/jjinvest/loop-app/pull/172), merge `581f3015c971e03e11ea2dc3f6b2b01fa74f0935`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Registrar marco aprovado e referência de recuperação — [PR #171](https://github.com/jjinvest/loop-app/pull/171), merge `1d4e4ea42847dcb94aa521afa9316cca4a42a596`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- START geral e relógio no lote fictício, STOP preserva fila — [PR #170](https://github.com/jjinvest/loop-app/pull/170), merge `2757bd3a972a976c672eb3a67cd311029d3150cf`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Documentar decisão vigente: START, STOP, relógio e fila viva — [PR #169](https://github.com/jjinvest/loop-app/pull/169), merge `63c15f5157e6b2405ad9de7f0c769e1f38e8b7de`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Salvar programação arma o relógio de conferência — [PR #168](https://github.com/jjinvest/loop-app/pull/168), merge `a962bcf585485d7cd5799ca9918f01bb5a63fb59`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Escritório normal exibe lote de conferência persistido — [PR #167](https://github.com/jjinvest/loop-app/pull/167), merge `da3349c42fe64f60da8a09c322248409999ee9b0`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Créditos fictícios individuais no escritório do titular — [PR #166](https://github.com/jjinvest/loop-app/pull/166), merge `f685ef5ff3a1516eb2b4a3753f3ec24cfe99c5d9`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- PDF individual: caixa, fila e contadores na conferência — [PR #165](https://github.com/jjinvest/loop-app/pull/165), merge `c9b623f1594ac475f824df97597f14bf01c71bd0`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Separar START do relógio e porteira na conferência — [PR #164](https://github.com/jjinvest/loop-app/pull/164), merge `d718ac1ede0edb9905c678698a88143693beabe6`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-- Correcao da catraca e relogio — [PR #163](https://github.com/jjinvest/loop-app/pull/163), merge `f3d53c4a8cc4e81134716b5028d1b7fea3c15b52`. Testes e aceite: consultar evidências originais; não revalidados nesta auditoria.
-
-## Política obrigatória
-Cada implementação deve registrar data, objetivo, alterações, arquivos ou PR/commit, testes efetivamente realizados, pendências, aprovação e publicação quando aplicável. Usar desenvolvimento como integração; main recebe versão aprovada. Não duplicar especificações: referenciar documentação canônica. Preservar histórico e telas aprovadas. Não confundir publicação técnica com autorização financeira ou comercial.
-
-### Consolidação documental
-- Recuperados 18 guias temáticos de 26/11 a partir de `b353a02`, preservados como acervo histórico, sem substituir regras vigentes.
-- Criada entrada central `docs/README.md`; README e AGENTS atualizados com política desenvolvimento → aprovação → main → Railway.
-- Escopo documental; nenhuma mudança em código funcional ou bancos. Testes funcionais ainda pendentes.
-
-### Validação da nova branch
-- Adicionado CI exclusivo de desenvolvimento e PR para main, Node 24 conforme package.json, npm ci e npm test, sem credenciais de produção ou deploy. Resultado deve ser conferido no GitHub Actions antes da promoção.
-
-### Evidência de testes e preparação da limpeza
-- 1.803 testes passaram, zero falhas e zero ignorados no commit 6d204d7 ([CI](https://github.com/jjinvest/loop-app/actions/runs/46741571403)). Trava mantida; inventário candidato atualizado sem promover âncora externa.
-- Criada [lista única de limpeza](docs/limpeza-branches/README.md): 159 candidatas e 26 reservadas. Exclusão ainda não autorizada pela validação final; não houve alteração de refs antigas, main, Railway ou bancos.
-
-## 2026-12-02 — Continuidade documental
-- Recuperados 6 documentos históricos de catálogo, integridade e navegação. Entrada central atualizada, sem substituir decisões vigentes. Inventários de infraestrutura e exportações não importados automaticamente.
-- CI anterior do HEAD d381622 aprovado: https://github.com/jjinvest/loop-app/actions/runs/46745536326. Novo HEAD deverá ser validado.
-
-## 2026-12-02 — Consolidação funcional
-- Recuperada ocultação temporária da entrada durante consulta de sessão (296d1f0), sem mudar autenticação.
-- Limitado índice do relógio às luzes planejadas (c8e933e), preservando modos e bloqueios atuais.
-- Adicionadas duas regressões e atualizados hashes candidatos. CI pendente; nenhuma promoção ou alteração de banco.
-
-## 2026-12-03 — Consolidação e auditoria de preservação
-
-- Recuperada de `0f9910b` a configuração auditada de cores da vitrine sem exigir chave de pedidos. A validação da cópia verifica o histórico da classificação, e a habilitação de pedidos continua separada. Checkout e regras financeiras reais permanecem bloqueados.
-- Atualizada a leitura vigente para trabalhar em desenvolvimento e aguardar aprovação explícita antes de promover para main e publicar no Railway. Incluída a [conferência das 26 reservadas](docs/limpeza-branches/REVISAO_RESERVADAS_20261203.md) com os 20 históricos divergentes, a conferência das 159 candidatas, o stash e os passos da futura promoção.
-- Node 24 no Termux: 52 testes direcionados passaram em três execuções, sem falhas. Cobertura de classificação, trava de base, sessão, relógio, caixa, espelhamento, banners e reinício do motor. A suíte geral no Termux encontrou restrição de hard links (`EACCES`) em restaurações. Validação integral do novo HEAD pelo CI Linux.
-- Pendentes: equivalência funcional das divergências indicadas na conferência, verificação do Railway produtivo e aprovação para promoção e limpeza.
-- Preparação da promoção: alinhado o rótulo de uma etapa manual Sandbox ao de main, mantendo gatilhos, comandos e segredos configurados. Nenhum workflow Sandbox foi disparado.
-- Recuperada de `31729696` a proteção contra respostas atrasadas do Financeiro. O saldo e o histórico agora verificam se a sessão e o painel ainda correspondem à consulta. A regressão cobre troca de sessão e reabertura do histórico. Passaram 25 testes direcionados, incluindo o contrato visual e o saldo por posição.
-- O CI Linux do commit `91e37ced` aprovou 1.806 testes ([execução](https://github.com/jjinvest/loop-app/actions/runs/47025599148)). A execução geral no Termux registrou 1.783 aprovações e 23 falhas de restauração relacionadas à restrição de hard links. Passaram outros 39 testes direcionados de contagem, cofres, filas e programação persistida.
-- Confirmados em consulta somente leitura o SHA e a branch do último deploy bem-sucedido de loop-identidade-real no Railway. A simulação de promoção concluiu sem conflitos após alinhar o rótulo Sandbox. Aprovação, verificação dos demais serviços e publicação seguem pendentes.
-
-## 2026-12-03 — Retomada das divergências funcionais
-
-- Recuperada de `baa7f7c` a preservação da cadência ao repetir START. Regressão cobre os dois comandos de início, a virada do dia e o fechamento do mesmo ciclo.
-- Protegidas as consultas de cofres, douradas e distribuição contra resultados de outra sessão administrativa ou de visita anterior ao cenário. A interface mantém o contrato visual.
-- Recuperada de `de9c618` a exigência de capa ao publicar um novo PDF. Os testes passam pela API e pela ponte e verificam que o checkout continua fechado.
-- Recuperadas as evidências históricas do relógio de 27/11 e documentados os dados disponíveis sobre o volume Railway. A consulta não encontrou backups nativos nem agendamentos. A restauração produtiva continua por comprovar.
-- Passaram 45 testes direcionados de proteção da base, sessão, catálogo, cofres, espelhamento, relógio, banners e contrato visual, além da regressão de START e virada do dia.
-- Recuperada de `8ce9cfcd` a prova dos contadores do lote de 100 PDFs no contrato atual. Conferidas também as âncoras de produção via metadados somente leitura do Railway e os quatro caminhos públicos sem autenticação. O manifesto candidato possui hash diferente do publicado, como esperado antes da promoção.
-- O CI de 85209b7 apontou uma prova textual da chamada antiga de saldo das douradas. A asserção passou a exigir a mesma projeção compartilhada com verificação de sessão entre a consulta e a atualização. O log do deploy ativo também confirmou a prova histórica de backup de mídia offsite na inicialização de 01/12.
-- Identificado por metadados do Railway o serviço que recebe o domínio oficial. O Dockerfile e os scripts da imagem de entrada coincidem com o candidato. A revisão da identidade e as âncoras publicadas permanecem apontadas para a branch anterior.
-
-### Catálogo público e recuperação independente
-- PDFs próprios publicados com capa e arquivo privado aparecem na vitrine e no filtro Cursos, usando os componentes aprovados e sem liberar checkout, entrega ou posição.
-- O backup de mídia inclui manifesto para custódia externa. O recuperador verifica o envelope assinado antes de fazer GET, confere tamanho e SHA-256 e restaura o catálogo em diretório temporário. A prova usou dados de teste e o arquivo original fora do caminho.
-- Passaram 33 testes direcionados de mídia, catálogo, autenticação pelo gateway, fotos, banners, filas e espelhamento. Mantidas as variantes visuais e comerciais que divergem das regras vigentes.
-- O catálogo de PDFs é informativo. O tipo PDF permanece fora do carrinho e frete físicos, com validação da API autenticada e o mesmo componente de detalhe da vitrine.
-
-### Fechamento da janela móvel e da prova de mídia
-- Recuperado das conexões compartilhadas o número de ciclos concluídos nas últimas 24 h. A contagem usa a data persistida de conclusão do centro e mantém separados dia civil e histórico. A regressão cobre o limite exato da janela.
-- A prova independente de mídia valida e informa vídeos ativos e suas versões. O executor recusa manifesto e chave pública resolvidos em volume ativo.
-- A suíte direcionada confirmou cinco provas de mídia, duas regressões de cadência e contagem e uma prova de isolamento do manifesto.
-- Promoção autorizada: preservados no candidato os dois workflows manuais Sandbox exclusivos de main. Os arquivos entram na trava antes do merge para que a árvore integrada mantenha a integridade validada.
-
-### Correção do relógio e do espelhamento da Distribuição
-- A data civil de Brasília determina os contadores diários e a aplicabilidade da meta. A meta vencida sai da projeção sem reset do livro, ciclo, filas, tabuleiro ou cofres. Turnos noturnos válidos e nova programação conservam sua cadência.
-- A bancada emite uma projeção compartilhada para as duas sessões. Quadro superior, relógio, filas A/B, centro e seis vagas usam a mesma leitura e o mesmo renderizador. Identidades privadas permanecem fora do espelho.
-- As regressões cobrem virada diária, nova agenda, eventos preservados, projeções HTTP iguais nas duas sessões e atualização dos dois painéis com as sete vagas.
-- O gateway encaminha apenas GET da rota exata de espelhamento para a identidade, que continua exigindo sessão. Regressão cobre rejeição de POST e distinção entre cliente sem sessão e conferência indisponível.
-- A verificação de inicialização registra data de Brasília, meta diária, eventos do dia e posição do ciclo pelo mesmo DTO exibido, sem incluir identidades.
-
-### Prova de endereço móvel e fechamento de pendências
-- Corrigida a espera da jornada móvel. O formulário de laboratório já gravava o endereço e exibia a confirmação de gravação, enquanto o teste aguardava o texto de carregamento de um endereço existente.
-- A prova confere o POST, a confirmação visual e a leitura dos campos persistidos. A regressão de API reabre o SQLite com o mesmo arquivo e verifica isolamento entre titulares.
-- Consolidado o estado das seis missões e a distinção entre testes autenticados e verificações públicas de produção.
-- A jornada móvel passou pela gravação e releitura do endereço e revelou outra expectativa textual antiga. O passo seguinte passa a conferir o pré-pedido exato no SQLite e o estado vigente sem cobrança Pix.
-- Adicionada prova isolada no Chromium para salvar o endereço e reabrir a página no celular. A jornada ampla verifica o estado do pré-pedido pela API e o identificador renderizado, pois a lista usa linguagem de laboratório distinta do contrato do Sandbox.
+- Conteúdo canônico das 35 cláusulas e demais cartões/componentes permanecem intactos. Estilos ficam limitados a `.loop03-controles-cpf-termos` dentro de `#conteud…5294 tokens truncated…stado do pré-pedido pela API e o identificador renderizado, pois a lista usa linguagem de laboratório distinta do contrato do Sandbox.
 
 ### Conexões internas e jornada AKITEMM — 03/12/2026
 - A conferência individual informa a geração do lote e a data do vínculo persistido. O Financeiro valida os totais contra as posições e a visibilidade da sessão antes de exibir a consulta.
