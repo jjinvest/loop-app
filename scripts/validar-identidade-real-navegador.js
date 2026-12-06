@@ -1389,7 +1389,7 @@ async function main(){
    assert.equal(estadoRelogioCliente.agenda.origem,'CATRACA_REAL_MESMO_SQLITE');
    assert.equal(estadoRelogioCliente.agenda.metaProgramadaHoje,false,
     'uma meta com data futura não é programação do dia civil atual');
-   assert.equal(estadoRelogioCliente.agenda.metaDataAlvo,'2099-11-22');
+   assert.equal(estadoRelogioCliente.agenda.metaLotes.dataAlvo,'2099-11-22');
    assert.equal(estadoRelogioCliente.agenda.contadores.eventosHoje,0);
    assert.equal(estadoRelogioCliente.agenda.contadores.ciclosHoje,0);
    assert.equal(estadoRelogioCliente.ciclos,'0');
