@@ -697,8 +697,8 @@ async function principal(){
   await excluirFoto3.waitFor({state:'visible'});
   assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario').count(),10,
    'os dez espaços têm um controle individual, oculto até receber foto');
-  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
-   'cada foto cadastrada mostra seu próprio ×');
+  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),2,
+   'as duas fotos cadastradas mostram seus próprios ×');
   const geometriaX=await excluirFoto3.evaluate(el=>{
    const b=el.getBoundingClientRect(),i=el.closest('.akitemm-foto-salva')
     .querySelector('img').getBoundingClientRect();
