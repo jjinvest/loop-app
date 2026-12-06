@@ -1,6 +1,6 @@
 ## [Em desenvolvimento] — 2026-12-06 — Ajuste da leitura dos termos, Etapa 8
 
-- Etapa 8: o leitor “Ler os termos vigentes” não exibe a linha editorial “Versão 1.0 — Minuta para revisão”. A recorrência vinha da interface reapresentar `rotuloVersao` da API em um elemento separado, embora o corpo já retirasse essa linha. Removida apenas essa projeção visual; documento, 35 cláusulas, versão/hash e registros permanecem intactos. Testes de unidade e Chromium desktop/celular verificam ausência do rótulo na interface.
+- Etapa 8: o leitor “Ler os termos vigentes” não exibe a linha editorial “Versão 1.0 — Minuta para revisão”. A recorrência vinha da interface reapresentar `rotuloVersao` da API em um elemento separado, embora o corpo já retirasse essa linha. Removida apenas essa projeção visual; documento, 35 cláusulas, versão/hash e registros permanecem intactos. Referências SHA-1 de interface e teste Chromium foram atualizadas no manifesto, sem alterar o verificador. Testes de unidade e Chromium desktop/celular verificam ausência do rótulo na interface.
 
 ## [Em desenvolvimento] — 2026-12-06 — Gestão individual de fotos AKITEMM, Etapa 7
 
