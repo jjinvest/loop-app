@@ -451,7 +451,8 @@ async function principal(){
   await painelReaberto.locator('.akitemm-detalhe-foto-principal').waitFor();
   assert.equal(await painelReaberto.locator('.akitemm-detalhe-foto-principal').getAttribute('src'),
    '/api/loja/produtos/primeiro-produto/foto/3','a foto restante deve persistir após recarregar');
-  assert.equal(await painelReaberto.locator('.akitemm-excluir-foto-produto').count(),1);
+  assert.equal(await painelReaberto.locator('.akitemm-excluir-foto-produto').count(),2,
+   'as duas fotos restantes persistem após recarregar');
   assert.equal(catalogo.buscarProdutoAdministrativo({produtoId:'primeiro-produto'}).titulo,
    'Produto de ensaio de operador');
   await page.reload({waitUntil:'domcontentloaded'});
