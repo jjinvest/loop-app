@@ -708,6 +708,7 @@ async function principal(){
   await formularioReaberto.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
   assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
    'as três fotos e os controles de edição persistem após recarregar');
+  await formularioReaberto.getByRole('button',{name:'Fechar'}).click();
   capaOperador=await imagemOperador.evaluate(async img=>{
    await img.decode();
    return {url:new URL(img.src).pathname,
