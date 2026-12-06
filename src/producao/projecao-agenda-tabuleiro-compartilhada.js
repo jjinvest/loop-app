@@ -18,6 +18,7 @@ function projetarAgendaTabuleiroCompartilhada(estado){
     estado.ciclosConcluidos<0||
     !Number.isSafeInteger(estado.girosHoje)||estado.girosHoje<0||
     !Number.isSafeInteger(estado.giros24h)||estado.giros24h<0||
+    (estado.hoje!==undefined&&!DATA.test(estado.hoje))||
     (estado.luzesRelogio24h!==undefined&&
      (!Number.isSafeInteger(estado.luzesRelogio24h)||estado.luzesRelogio24h<0))||
     (estado.ciclosRelogio24h!==undefined&&
@@ -43,6 +44,12 @@ function projetarAgendaTabuleiroCompartilhada(estado){
   dentroDoHorario:estado.horarioPermitido===true,
   abertura:estado.janelaInicio,fechamento:estado.janelaFim,
   agoraServidorMs:estado.agoraServidorMs,
+  // Dia civil calculado pelo servidor no fuso oficial para sincronizar
+  // a virada do placar sem confiar no fuso do aparelho.
+  hoje:estado.hoje??null,
+  metaAplicavelHoje:estado.metaAplicavelHoje??true,
+  metaProgramadaHoje:estado.metaProgramadaHoje??false,
+  metaCentrosDia:estado.metaCentrosDia,
   luzesDoRelogioCompartilhado:true,
   marcoZeramentoVisualMs:estado.marcoZeramentoVisualMs??null,
   eventosReaisNoCiclo:estado.eventosNoCiclo,

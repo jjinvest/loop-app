@@ -1,3 +1,10 @@
+## [Em desenvolvimento] — 2026-12-05 — Quadros do Cliente da Etapa 3
+
+- Conectada a contagem “Minhas Posições” exclusivamente à lista autenticada do titular no snapshot do motor; a posição selecionada exibe ID, ordem, nick, localização, indicações e estado individuais, atualizando ao escolher outra. Sem seleção, o quadro mostra traço.
+- Ciclos e luzes do dia usam os contadores oficiais do motor e a data/hora do servidor em `America/Sao_Paulo`. A programação oficial fornece a meta do dia, inclusive com o modo Manual/STOP; sem programação aplicável hoje, o Cliente mostra `0 / 00`. O cálculo de previsão do relógio continua separado e sem mudança de regra.
+- A virada de data civil em Brasília limpa imediatamente os contadores no Cliente e solicita novo snapshot oficial; a data de aplicabilidade do denominador é separada da regra operacional de turno noturno, que permanece intacta. A projeção compartilhada encaminha dia/meta do servidor; o modelo e os quadros específicos do Operador permanecem preservados.
+- Testes direcionados funcionais em larguras de desktop e celular: 56/56 aprovados, incluindo contagem titular de 0/10 a 10/10, seleção individual, ausência de seleção, contadores oficiais, programação ausente/manual/futura e virada de meia-noite. `node scripts/trava-base-real.js` aprovou o inventário (957 arquivos) e `test/trava-base-real.test.js` passou 5/5 após atualizar somente hashes dos arquivos modificados. A suíte completa `npm test` no Termux foi executada, mas teve falhas em cenários de backup/restauração; nenhum arquivo de backup foi alterado nesta etapa. Chromium local não inicia no Termux Android (`playwright: Unsupported platform: android`); execução Linux/Chromium via GitHub Actions pendente. Sem publicação.
+
 # 2026-12-05 — Restaura acabamento histórico das filas A/B
 
 - Objetivo: recuperar exclusivamente a apresentação aprovada das bolinhas das filas A/B, conforme o contrato visual: fila A amarelo metálico com contorno prateado; fila B branco metálico com aro prateado; douradas da empresa permanecem ouro metálico.

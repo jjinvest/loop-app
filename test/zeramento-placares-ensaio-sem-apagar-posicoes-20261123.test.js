@@ -25,7 +25,8 @@ test('zerar somente relógio: 5 posições na B e 2 cadastros permanecem, idempo
  const anterior=operador.consultar();
  operador.configurar({modo:'AUTOMATICA',janelaInicio:'09:00',
   janelaFim:'18:00',limiteDiario:null,revisaoEsperada:anterior.revisao,
-  metaCentrosDia:10,metaDataAlvo:'2026-11-23',motivo:'TESTES INTERNOS'});
+  metaCentrosDia:10,metaDataAlvo:'2026-11-23',
+  hoje:'2026-11-23',metaProgramadaHoje:true,motivo:'TESTES INTERNOS'});
  agora=Date.parse('2026-11-23T12:00:00-03:00');
  let d=operador.consultar();
  assert.equal(d.luzesRelogioHoje,20);
@@ -63,6 +64,7 @@ test('LEDs e 3 indicadores compartilhados recomeçam em zero no marco',()=>{
  const estado={modo:'AUTOMATICA',janelaInicio:'09:00',janelaFim:'18:00',
   agoraServidorMs:agora,proximaLuzPrevistaEmMs:agora+540000,
   metaCentrosDia:10,metaDataAlvo:'2026-11-23',
+  hoje:'2026-11-23',metaProgramadaHoje:true,
   intervaloLuzSegundos:540,horarioPermitido:true,
   eventosNoCiclo:0,ciclosConcluidos:0,girosHoje:0,giros24h:0,
   luzesRelogioHoje:0,ciclosRelogioHoje:0,

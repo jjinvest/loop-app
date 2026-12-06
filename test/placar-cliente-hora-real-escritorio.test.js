@@ -19,7 +19,8 @@ test('os tres quadros pertencem ao shell comum de todas as abas do cliente',()=>
  assert.match(js,/else if\(!modoOperadorAtual&&\$\('painelConta'\)\?\.hidden===false\)/);
  assert.match(js,/if\(placarClienteConsultando\|\|modoOperadorAtual/);
  assert.match(js,/atualizarTopoPosicaoReal\(\)/);
- assert.match(js,/posicoesResumoReal\[0\]\.numero/);
+ assert.match(js,/posicaoSelecionada=''/);
+ assert.doesNotMatch(js,/posicaoSelecionada=posicoesResumoReal\.length\?/);
 });
 test('contadores separados de giros persistidos e luzes no relógio',()=>{
  const admin=source('src/producao/operacao-catraca-admin-sqlite.js');
@@ -68,7 +69,7 @@ test('moldura central do operador usa ciclos confirmados e luzes do turno do cli
    girosReaisHora:3,girosReaisHoje:6,girosReais24h:0,
    ciclosReaisConcluidos:1,
    ciclosRelogio24h:1,luzesRelogio24h:6,
-   eventosReaisNoCiclo:0,
+   eventosReaisNoCiclo:0,metaCentrosDia:5,metaAplicavelHoje:true,metaProgramadaHoje:true,
    metaLotes:{ativa:true,quantidade:5,dataAlvo:null}
   });
   return {giros:elements.loop03Giros24Integrado.textContent,
@@ -131,7 +132,7 @@ test('progresso atual/meta aparece igual para cliente e operador; só o operador
    luzesDoRelogioCompartilhado:true,
    abertura:'09:00',fechamento:'18:00',agoraServidorMs:agora,
    ciclosRelogio24h:0,luzesRelogio24h:0,
-   eventosReaisNoCiclo:0,
+   eventosReaisNoCiclo:0,metaCentrosDia:10,metaAplicavelHoje:true,metaProgramadaHoje:true,
    metaLotes:{ativa:true,quantidade:10,dataAlvo:null}
   });
   return {luzes:elementos.loop03LuzesHoraIntegrado.textContent,
@@ -160,4 +161,93 @@ test('progresso atual/meta aparece igual para cliente e operador; só o operador
  assert.match(fonteOperador,/visorCatraca\.registrarAgenda\(controle\.agenda\)/);
  assert.match(fonteOperador,/visorCatraca\.registrarAgenda\(d\.agenda\)/);
  assert.doesNotMatch(codigo,/executarGiro\(|registrarCompra\(|registrarPosicao\(/);
+});
+
+test('seleção autenticada mostra a posição individual e deixa traço sem escolha em PC e celular',()=>{
+ const vm=require('node:vm');
+ const js=source('src/producao/interface-aprovada-contas.js');
+ const css=source('src/producao/acabamento-botoes-real.css');
+ const inicio=js.indexOf(' function fecharPopupReal(){');
+ const fim=js.indexOf(' const formatarDinheiroReal=',inicio);
+ assert.ok(inicio>=0&&fim>inicio,'encontrar funções reais do quadro selecionado');
+ const funcoes=js.slice(inicio,fim);
+ for(const largura of [1365,390]){
+  const elementos=new Map(),botoes=[];
+  const el=id=>{if(!elementos.has(id))elementos.set(id,{textContent:'',hidden:false,
+   setAttribute(){},replaceChildren(){},appendChild(){}});return elementos.get(id);};
+  const ctx={posicoesResumoReal:[
+   {numero:4102,fila:'A',local:'FILA_A',indicacoesVinculadas:2,estadoAdesao:'CONFIRMADA'},
+   {numero:9876,fila:'B',local:'VAGA_3',indicacoesVinculadas:5,estadoAdesao:'ACEITE_ENSAIO'}
+  ],posicaoSelecionada:'',posicaoResumoEscolhidaManualmente:false,
+   popupPosicoesRealAberto:true,nickResumoReal:'TitularTeste',
+   nickVisivel:x=>x,$:el,carregarMotor:()=>{},carregarFinanceiroReal:()=>{},
+   ensaioFinanceiroAtivo:false,document:{createElement:()=>({
+    setAttribute(){},addEventListener:(nome,fn)=>{if(nome==='click')botoes.push(fn);}
+   })}};
+  vm.runInNewContext(funcoes+';this.atualizar=atualizarTopoPosicaoReal;'+
+   'this.preencher=preencherPopupReal;',ctx);
+  ctx.atualizar();
+  assert.equal(el('loop03NumeroIntegrado').textContent,'—','sem seleção: computador/celular '+largura);
+  assert.equal(el('loop03StatusPosicao').textContent,'');
+  ctx.preencher();
+  assert.equal(botoes.length,2);
+  botoes[1]();
+  assert.equal(ctx.posicaoSelecionada,'9876');
+  assert.equal(el('loop03NumeroIntegrado').textContent,'#9876');
+  assert.match(el('loop03StatusPosicao').textContent,/Posição 2 · @TitularTeste/);
+  assert.match(el('loop03StatusPosicao').textContent,/Vaga 3 · Indicações: 5/);
+  assert.match(el('loop03StatusPosicao').textContent,/Aceite registrado/);
+  assert.match(css,/@media\(max-width:600px\)[\s\S]*grid-template-columns:repeat\(3,minmax\(0,1fr\)/);
+ }
+});
+
+test('a virada para meia-noite de Brasília zera imediatamente os contadores diários do Cliente',()=>{
+ const vm=require('node:vm');
+ const js=source('src/producao/interface-aprovada-contas.js');
+ const inicio=js.indexOf(' let placarClienteConsultando=false;');
+ const fim=js.indexOf(' async function atualizarPlacarCliente(){',inicio);
+ assert.ok(inicio>=0&&fim>inicio,'encontrar o controle real do dia do Cliente');
+ let agora=Date.parse('2026-11-23T02:59:59.000Z'),atualizacoes=0;
+ const elementos=Object.fromEntries([
+  'painelConta','loop03Giros24Integrado','loop03LuzesHoraIntegrado'
+ ].map(id=>[id,{hidden:id==='painelConta'?false:undefined,
+  textContent:id==='loop03Giros24Integrado'?'8':'48 / 60'}]));
+ const FakeDate=class extends Date{static now(){return agora;}};
+ const ctx={modoOperadorAtual:false,Date:FakeDate,Intl,Math,Number,Object,
+  $:id=>elementos[id],visorCatraca:{registrarAgenda(){}},
+  atualizarPlacarCliente:()=>{atualizacoes++;}};
+ vm.runInNewContext(js.slice(inicio,fim)+
+  ';this.registrar=registrarAgendaCliente;this.verificar=verificarViradaDiariaCliente;',ctx);
+ ctx.registrar({origem:'CATRACA_REAL_MESMO_SQLITE',hoje:'2026-11-22',
+  agoraServidorMs:agora});
+ agora+=1000;
+ ctx.verificar();
+ assert.equal(elementos.loop03Giros24Integrado.textContent,'0');
+ assert.equal(elementos.loop03LuzesHoraIntegrado.textContent,'0 / 00');
+ assert.equal(atualizacoes,1);
+});
+
+test('o cliente exige contadores oficiais do motor, independentes das luzes estimadas do relógio',()=>{
+ const vm=require('node:vm');
+ const codigo=source('src/shared/visor-catraca.js');
+ const agora=Date.parse('2026-11-22T12:00:00-03:00');
+ const elementos=Object.fromEntries([
+  'relogioTabuleiroIntegrado','tituloRelogioTabuleiro','estadoRelogioTabuleiro',
+  'loop03Giros24Integrado','loop03LuzesHoraIntegrado','loop03NumeroIntegrado',
+  'loop03StatusPosicao'
+ ].map(id=>[id,{textContent:'—'}]));
+ const DateFake=class extends Date{static now(){return agora;}};
+ const contexto={window:{setInterval:()=>1},document:{hidden:false,body:{classList:{contains:()=>false}}},
+  Date:DateFake,Intl,Math,Number,String,Object};
+ vm.runInNewContext(codigo,contexto,{timeout:2000});
+ const visor=contexto.window.LoopVisorCatraca.criar({elemento:id=>elementos[id]});
+ visor.registrarAgenda({origem:'CATRACA_REAL_MESMO_SQLITE',somenteLeitura:true,
+  financeiroReal:false,luzesDoRelogioCompartilhado:true,modoExecucao:'AGENDADA',
+  pausaManual:false,abertura:'09:00',fechamento:'18:00',agoraServidorMs:agora,
+  hoje:'2026-11-22',metaCentrosDia:10,metaAplicavelHoje:true,metaProgramadaHoje:true,
+  eventosReaisNoCiclo:0,ciclosReaisConcluidos:0,
+  luzesRelogioHoje:40,metaLotes:{ativa:true,quantidade:10,dataAlvo:null},
+  contadores:{eventosHoje:5,ciclosHoje:2}});
+ assert.equal(elementos.loop03Giros24Integrado.textContent,'2');
+ assert.equal(elementos.loop03LuzesHoraIntegrado.textContent,'5 / 60');
 });

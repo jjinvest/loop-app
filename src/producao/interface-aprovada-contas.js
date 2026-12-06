@@ -2511,12 +2511,18 @@
  function atualizarTopoPosicaoReal(){
   const i=posicoesResumoReal.findIndex(p=>String(p.numero)===posicaoSelecionada);
   const p=i<0?null:posicoesResumoReal[i];
-  $('loop03NumeroIntegrado').textContent=p?(i+1)+'ª posição':'—';
+  $('loop03NumeroIntegrado').textContent=p?'#'+p.numero:'—';
+  const vaga=/^VAGA_([1-6])$/.exec(p?.local||'');
+  const local=p?.local==='CENTRO'?'Centro':vaga?'Vaga '+vaga[1]:
+   p?.fila==='A'||p?.fila==='B'?'Fila '+p.fila:
+    p?.local==='EM_REVISAO_PSP'?'Em revisão':'Aguardando definição';
+  const estado=p?.estadoAdesao==='CONFIRMADA'?'Confirmada':
+   p?.estadoAdesao==='ACEITE_ENSAIO'?'Aceite registrado · validação pendente':
+   p?.estadoAdesao==='REVISAR_PSP'?'Pedido em revisão':'Aguardando confirmação';
   $('loop03StatusPosicao').textContent=p?
-   '@'+nickVisivel(nickResumoReal)+'\n'+
-   (p.fila==='A'||p.fila==='B'?'Fila '+p.fila:
-    /^VAGA_[1-6]$/.test(p.local||'')||p.local==='CENTRO'?
-     'No tabuleiro':'Fila aguardando definição'):'';
+   'Posição '+(i+1)+' · @'+nickVisivel(nickResumoReal)+'\n'+
+   local+' · Indicações: '+(Number.isSafeInteger(p.indicacoesVinculadas)?
+    p.indicacoesVinculadas:0)+' · '+estado:'';
   atualizarSituacaoRodapeReal();
  }
  function preencherPopupReal(){
@@ -2713,6 +2719,38 @@
  // Atualização leve do placar em TODAS as abas, sem reconstruir os cartões,
  // apagar formulários, perder o scroll ou reabrir a aba do Tabuleiro.
  let placarClienteConsultando=false;
+ let diaContadoresCliente=null,agendaServidorClienteMs=null,
+  agendaClienteRecebidaEmMs=null,diaViradaClienteSolicitada=null;
+ function diaBrasiliaCliente(agoraMs){
+  if(!Number.isSafeInteger(agoraMs)||agoraMs<0)return null;
+  const partes=Object.fromEntries(new Intl.DateTimeFormat('en-US',{
+   timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(new Date(agoraMs)).map(x=>[x.type,x.value]));
+  return partes.year+'-'+partes.month+'-'+partes.day;
+ }
+ function registrarAgendaCliente(agenda){
+  if(!agenda||agenda.origem!=='CATRACA_REAL_MESMO_SQLITE'||
+     !/^\d{4}-\d{2}-\d{2}$/.test(agenda.hoje||'')||
+     !Number.isSafeInteger(agenda.agoraServidorMs))
+   throw Error('AGENDA_CLIENTE_DIA_INVALIDO');
+  diaContadoresCliente=agenda.hoje;
+  agendaServidorClienteMs=agenda.agoraServidorMs;
+  agendaClienteRecebidaEmMs=Date.now();
+  if(diaViradaClienteSolicitada===agenda.hoje)diaViradaClienteSolicitada=null;
+  visorCatraca.registrarAgenda(agenda);
+ }
+ function verificarViradaDiariaCliente(){
+  if(modoOperadorAtual||$('painelConta')?.hidden!==false||
+     !diaContadoresCliente||!Number.isSafeInteger(agendaServidorClienteMs)||
+     !Number.isSafeInteger(agendaClienteRecebidaEmMs))return;
+  const agora=agendaServidorClienteMs+Math.max(0,Date.now()-agendaClienteRecebidaEmMs);
+  const hoje=diaBrasiliaCliente(agora);
+  if(!hoje||hoje===diaContadoresCliente||hoje===diaViradaClienteSolicitada)return;
+  diaViradaClienteSolicitada=hoje;
+  $('loop03Giros24Integrado').textContent='0';
+  $('loop03LuzesHoraIntegrado').textContent='0 / 00';
+  void atualizarPlacarCliente();
+ }
  async function atualizarPlacarCliente(){
   if(placarClienteConsultando||modoOperadorAtual||
      $('painelConta')?.hidden!==false)return;
@@ -2727,16 +2765,27 @@
    if(d.fonte!=='IDENTIDADE_E_MOTOR_MESMO_SQLITE'||
       d.somenteLeitura!==true||d.financeiroReal!==false||
       !Array.isArray(d.minhasPosicoes)||
+      d.minhasPosicoes.some(p=>!p||!Number.isSafeInteger(p.numero)||p.numero<1)||
+      new Set(d.minhasPosicoes.map(p=>p.numero)).size!==d.minhasPosicoes.length||
       d.agenda?.origem!=='CATRACA_REAL_MESMO_SQLITE'||
-      d.agenda?.luzesDoRelogioCompartilhado!==true)return;
+      d.agenda?.luzesDoRelogioCompartilhado!==true||
+      !d.agenda.contadores||
+      !Number.isSafeInteger(d.agenda.contadores.eventosHoje)||
+      d.agenda.contadores.eventosHoje<0||
+      !Number.isSafeInteger(d.agenda.contadores.ciclosHoje)||
+      d.agenda.contadores.ciclosHoje<0||
+      !Number.isSafeInteger(d.agenda.agoraServidorMs)||
+      !/^\d{4}-\d{2}-\d{2}$/.test(d.agenda.hoje||'')||
+      !Number.isSafeInteger(d.limitePosicoesAtivas)||
+      d.limitePosicoesAtivas<1||
+      d.minhasPosicoes.length>d.limitePosicoesAtivas)return;
    if(modoOperadorAtual||$('painelConta')?.hidden!==false||
       versao!==versaoEntradaOperador||token!==csrf)return;
    posicoesResumoReal=d.minhasPosicoes.filter(p=>Number.isSafeInteger(p.numero))
     .sort((a,b)=>a.numero-b.numero);
    if(!posicoesResumoReal.some(p=>String(p.numero)===posicaoSelecionada)){
     posicaoResumoEscolhidaManualmente=false;
-    posicaoSelecionada=posicoesResumoReal.length?
-     String(posicoesResumoReal[0].numero):'';
+    posicaoSelecionada='';
    }
    $('loop03TotalIntegrado').textContent=String(d.minhasPosicoes.length)+
     ' / '+String(d.limitePosicoesAtivas);
@@ -2744,7 +2793,7 @@
    atualizarTopoPosicaoReal();
    if(popupPosicoesRealAberto)preencherPopupReal();
    // O visor central usa o mesmo dia civil de Brasília nos dois perfis.
-   visorCatraca.registrarAgenda(d.agenda);
+   registrarAgendaCliente(d.agenda);
   }catch{
    // Uma leitura indisponível não altera cartões, posições ou contas.
   }finally{placarClienteConsultando=false;}
@@ -2845,6 +2894,10 @@
     }
    }
   },2000);
+  window.setInterval(()=>{
+   if(document.hidden||modoOperadorAtual||$('painelConta')?.hidden!==false)return;
+   verificarViradaDiariaCliente();
+  },1000);
   // Sem reproduzir os cartões ao atualizar o placar nas outras abas.
   // O operador mantém seu fluxo de atualização somente no Tabuleiro.
   window.setInterval(()=>{
@@ -4048,16 +4101,23 @@
     visualTabuleiro.preencherVaga('tabuleiroMotorVaga'+(i+1),
      visao(d.tabuleiro.vagas[i]));
    visualTabuleiro.preencherLuzes(d.tabuleiro.eventosNoCiclo);
-   if(d.agenda&&(
+   if(!d.agenda||
      d.agenda.origem!=='CATRACA_REAL_MESMO_SQLITE'||
      d.agenda.luzesDoRelogioCompartilhado!==true||
+     !d.agenda.contadores||
+     !Number.isSafeInteger(d.agenda.contadores.eventosHoje)||
+     d.agenda.contadores.eventosHoje<0||
+     !Number.isSafeInteger(d.agenda.contadores.ciclosHoje)||
+     d.agenda.contadores.ciclosHoje<0||
+     !Number.isSafeInteger(d.agenda.agoraServidorMs)||
+     !/^\d{4}-\d{2}-\d{2}$/.test(d.agenda.hoje||'')||
      d.agenda.eventosReaisNoCiclo!==d.tabuleiro.eventosNoCiclo||
      d.agenda.ciclosReaisConcluidos!==d.tabuleiro.ciclosConcluidos||
      d.agenda.girosReais24h!==d.catraca?.giros24h||
      !Number.isSafeInteger(d.agenda.ciclosRelogio24h)||
-     !Number.isSafeInteger(d.agenda.luzesRelogio24h)))
+     !Number.isSafeInteger(d.agenda.luzesRelogio24h))
     throw Error('AGENDA_CLIENTE_DIVERGENTE');
-   visorCatraca.registrarAgenda(d.agenda);
+   registrarAgendaCliente(d.agenda);
    visorCatraca.observar(d.catraca.giros,d.tabuleiro.eventosNoCiclo,{centro:d.tabuleiro.centro,fonte:modoOperadorAtual?'OPERADOR':'CLIENTE'});
    // Mensagem da catraca é atualizada somente pelo visor compartilhado;
    // o evento real continua em d.tabuleiro.eventosNoCiclo.
@@ -4074,8 +4134,7 @@
     const opcoes=d.minhasPosicoes.map(p=>String(p.numero));
     if(!opcoes.includes(posicaoSelecionada)){
      posicaoResumoEscolhidaManualmente=false;
-     posicaoSelecionada=posicoesResumoReal.length?
-      String(posicoesResumoReal[0].numero):'';
+     posicaoSelecionada='';
     }
     atualizarSituacaoRodapeReal(posicoesResumoReal);
     seletor.replaceChildren();
@@ -4091,7 +4150,7 @@
     if(seletorRotulo)seletorRotulo.hidden=opcoes.length===0;
     atualizarTopoPosicaoReal();
     // Restaurar o placar do relógio após carregar os números do motor.
-    visorCatraca.registrarAgenda(d.agenda);
+    registrarAgendaCliente(d.agenda);
    }
    // A quantidade de cartões deriva do MESMO limite enviado pelo motor;
    // não esconder vagas vazias nem fabricar posições/pedidos.

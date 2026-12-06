@@ -7,6 +7,7 @@ const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const vm=require('node:vm');
 const {OperacaoCatracaAdminSQLite}=require('../src/producao/operacao-catraca-admin-sqlite');
+const {projetarAgendaTabuleiroCompartilhada}=require('../src/producao/projecao-agenda-tabuleiro-compartilhada');
 const {BancadaModulosLoopSQLite}=require('../src/producao/bancada-modulos-loop-sqlite');
 const {avaliarExecucaoDistribuicao}=require('../src/domain/politica-execucao-distribuicao-loop');
 const ms=s=>Date.parse(s+'-03:00');
@@ -242,4 +243,26 @@ test('Agendada de uma pessoa em 09–18 produz seis lançamentos de R$250 e pres
  assert.equal(x.financeiro.contadores.eventosHistorico,6);
  assert.equal(x.financeiro.contadores.ciclosHistorico,1);
  assert.equal(lote.processarRelogio().processado,false);
+});
+
+
+test('a meta de ontem deixa de ser meta de hoje à meia-noite de Brasília no turno noturno',t=>{
+ const banco=new DatabaseSync(':memory:');t.after(()=>banco.close());
+ let agora=ms('2026-11-27T23:59:00');
+ const motor={banco,consultar:()=>({
+  tabuleiro:{eventosNoCiclo:0,ciclosConcluidos:0},catraca:{giros:0},filaA:0,filaB:0
+ }),_transacao:fn=>{banco.exec('BEGIN IMMEDIATE');try{const r=fn(null);banco.exec('COMMIT');return r;}catch(e){banco.exec('ROLLBACK');throw e;}}};
+ const catraca=new OperacaoCatracaAdminSQLite({banco,motor,agora:()=>new Date(agora)});
+ catraca.configurar({modo:'AUTOMATICA',janelaInicio:'22:00',janelaFim:'02:00',
+  metaCentrosDia:10,metaDataAlvo:'2026-11-27',limiteDiario:null,
+  revisaoEsperada:catraca.consultar().revisao,motivo:'TESTE_VIRADA_DIA_CIVIL'});
+ agora=ms('2026-11-28T00:01:00');
+ const estado=catraca.consultar();
+ assert.equal(estado.hoje,'2026-11-28');
+ assert.equal(estado.metaAplicavelHoje,true,
+  'regra do turno noturno permanece intacta');
+ assert.equal(estado.metaProgramadaHoje,false,
+  'a meta do dia civil anterior não continua como denominador do novo dia');
+ assert.equal(projetarAgendaTabuleiroCompartilhada(estado).metaProgramadaHoje,false,
+  'a projeção compartilhada preserva a data civil definida pelo servidor');
 });

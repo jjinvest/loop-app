@@ -78,6 +78,7 @@ test('os dois visores respeitam a próxima luz oficial em vez de recalculá-la p
  const agora=ms('2026-11-27T09:00:00');
  const agenda={origem:'CATRACA_REAL_MESMO_SQLITE',modoExecucao:'AGENDADA',pausaManual:false,
   abertura:'09:00',fechamento:'12:00',agoraServidorMs:agora,luzesDoRelogioCompartilhado:true,
+  metaCentrosDia:5,metaProgramadaHoje:true,
   metaLotes:{ativa:true,quantidade:5,dataAlvo:'2026-11-27',proximaLuzPrevistaEmMs:agora+120000}};
  for(const perfil of [false,true])assert.equal(visor(agenda,perfil).relogioTabuleiroIntegrado.textContent,'02:00');
 });

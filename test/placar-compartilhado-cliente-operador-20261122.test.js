@@ -22,7 +22,9 @@ function cenario(){
   luzesDoRelogioCompartilhado:true,girosReaisHora:2,
   luzesRelogio24h:8,ciclosRelogio24h:1,
   girosReaisHoje:2,girosReais24h:2,eventosReaisNoCiclo:3,
-  ciclosReaisConcluidos:0
+  ciclosReaisConcluidos:0,hoje:'2026-11-22',
+  agoraServidorMs:Date.parse('2026-11-22T12:00:00-03:00'),
+  contadores:{eventosHoje:3,ciclosHoje:0}
  };
  const motor={
   fonte:'IDENTIDADE_E_MOTOR_MESMO_SQLITE',financeiroReal:false,
@@ -229,4 +231,26 @@ test('placar e sete vagas aplicam a projeção da conferência em ambos os perfi
   return JSON.stringify(registros);
  };
  assert.equal(aplicar(false),aplicar(true));
+});
+
+test('o contador de posições do cliente usa somente as posições próprias retornadas pelo motor',async()=>{
+ const x=cenario();
+ x.cliente.minhasPosicoes=[{numero:80201},{numero:99012}];
+ await x.contexto.atualizarCliente();
+ assert.equal(x.elementos.loop03TotalIntegrado.textContent,'2 / 10');
+ assert.equal(x.contexto.posicaoSelecionada,'',
+  'a atualização não escolhe uma posição sem manifestação do cliente');
+});
+
+
+test('Minhas Posições apresenta cada quantidade titular de 0/10 a 10/10',async()=>{
+ const x=cenario();
+ for(let quantidade=0;quantidade<=10;quantidade++){
+  x.cliente.minhasPosicoes=Array.from({length:quantidade},(_,i)=>({
+   numero:80000+i
+  }));
+  await x.contexto.atualizarCliente();
+  assert.equal(x.elementos.loop03TotalIntegrado.textContent,
+   quantidade+' / 10','quantidade do titular '+quantidade);
+ }
 });

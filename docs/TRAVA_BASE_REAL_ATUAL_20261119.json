@@ -1552,7 +1552,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "825c568300f90fcfc0d709df3461d71f68f63a28"
+      "sha": "45bc53039ae582599be1cfdc2a97da28fb03e091"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -1604,7 +1604,7 @@
     },
     {
       "path": "src/producao/operacao-catraca-admin-sqlite.js",
-      "sha": "23f5fd981a5fad7a6e569949f0a5cd3cdae06524"
+      "sha": "3cfd03a1fc85016f0e20370d4d319c4180214d2c"
     },
     {
       "path": "src/producao/operador-loja-fotos-real.js",
@@ -1644,7 +1644,7 @@
     },
     {
       "path": "src/producao/projecao-agenda-tabuleiro-compartilhada.js",
-      "sha": "2c998565df278053bc7fbfad874366778dfb05f0"
+      "sha": "28671e8d8b575d42aaf6afe5556932e00fdfddfd"
     },
     {
       "path": "src/producao/projecao-filas-relacional-sqlite.js",
@@ -1932,7 +1932,7 @@
     },
     {
       "path": "src/shared/visor-catraca.js",
-      "sha": "a0deb958bd2d23a7e57dda3419c0e4681243bcfe"
+      "sha": "8625651ad383587b87cd76a7f3d69259ae045300"
     },
     {
       "path": "test/acabamento-visual-unificado.test.js",
@@ -2468,7 +2468,7 @@
     },
     {
       "path": "test/checkup-tabuleiro-agenda-compartilhada.test.js",
-      "sha": "7ea1da2b1060bc857c69b79401d9b0d30f631691"
+      "sha": "23049cfa4904849b83d0338645afd0209593e99f"
     },
     {
       "path": "test/circuit-break-ponte-v6-demo.test.js",
@@ -2532,7 +2532,7 @@
     },
     {
       "path": "test/conexoes-internas-relogio-persistido.test.js",
-      "sha": "700d46434067c3fb9ee780f6cb873e7c8a3f15fe"
+      "sha": "d4616c5ad8902d5c849ffdbb1e62209306540903"
     },
     {
       "path": "test/conferencia-observacoes-psp.test.js",
@@ -3376,11 +3376,11 @@
     },
     {
       "path": "test/placar-cliente-hora-real-escritorio.test.js",
-      "sha": "2643c829d3ceb7c71c9d4a4acd78c986b82c069d"
+      "sha": "6e67d310d1997c6ff1fd8e33a69e13cb42a32822"
     },
     {
       "path": "test/placar-compartilhado-cliente-operador-20261122.test.js",
-      "sha": "6bdfc31f1ae0dbeff9eb693036a7913881bf83a7"
+      "sha": "c4e0c54f3808010dd9b498ab5e1edcf77ca2afd2"
     },
     {
       "path": "test/planejamento-vendas-fisicas-demo.test.js",
@@ -3616,7 +3616,7 @@
     },
     {
       "path": "test/relogio-fluxo-grade-financeiro.test.js",
-      "sha": "90b1cc9aa2ed72b68b4189bb7ef032a5e4028f91"
+      "sha": "60f786190d0534465bbc2ae778b39886ea6f2e80"
     },
     {
       "path": "test/repositorio-catalogo-sqlite.test.js",
@@ -3792,7 +3792,7 @@
     },
     {
       "path": "test/visor-catraca-unico.test.js",
-      "sha": "2f2e4eef8ef5accb736d68ec3843ff6b06e33a6a"
+      "sha": "7034b6ba7d084ae3298c763bc544d1bdc9326f6d"
     },
     {
       "path": "test/visor-filas-vizinhos-paginacao-real.test.js",
@@ -3844,7 +3844,7 @@
     },
     {
       "path": "test/zeramento-placares-ensaio-sem-apagar-posicoes-20261123.test.js",
-      "sha": "944bf644d41e8fd4186633c8d5b530335431877a"
+      "sha": "f75b6c80ba2841c29aef132746f0f19570af8057"
     }
   ],
   "alteracoesPontuaisAutorizadas": [

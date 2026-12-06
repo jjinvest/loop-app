@@ -344,6 +344,8 @@ class OperacaoCatracaAdminSQLite{
    agoraServidorMs:tempo.ts,proximaLuzPrevistaEmMs,
    metaCentrosDia:meta.centrosDia,metaDataAlvo:meta.dataAlvo,
    metaAplicavelHoje:metaAplicavel,
+   metaProgramadaHoje:meta.centrosDia>0&&
+    (meta.dataAlvo===null||meta.dataAlvo===tempo.dia),
    luzesPlanejadas:metaAplicavel?Number(calculo.luzesPlanejadas):0,
    luzesProgramacao:Number(calculo.luzesPlanejadas),
    intervaloLuzSegundos:calculo.intervaloLuzSegundos,

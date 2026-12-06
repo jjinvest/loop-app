@@ -132,17 +132,18 @@
     const luzesDia=registros?registros.eventosHoje:fonteDia?hoje:(valido?estado.passadas:null);
     const centrosDia=registros?registros.ciclosHoje:fonteDia?Math.floor(hoje/6):
      (valido?Math.floor(estado.passadas/6):null);
-    const pulsosMeta=agendaVisorCatraca?.metaLotes?.quantidade;
-    // Sem meta salva no relógio, mostrar zero; não reutilizar 60.
-    const totalMeta=agendaVisorCatraca?.metaLotes===null?0:
-     Number.isSafeInteger(pulsosMeta)&&pulsosMeta>=0?
-     pulsosMeta*6:(valido?estado.total:null);
+    const metaProgramada=agendaVisorCatraca?.metaCentrosDia;
+    // Só há denominador se a meta estiver programada para o dia civil atual.
+    // A programação permanece visível mesmo quando o modo está em Manual/STOP.
+    const metaDoDia=agendaVisorCatraca?.metaProgramadaHoje===true;
+    const totalMeta=!metaDoDia||!Number.isSafeInteger(metaProgramada)||
+     metaProgramada<=0?0:metaProgramada*6;
     const ciclos=$('loop03Giros24Integrado');
     if(ciclos)ciclos.textContent=centrosDia===null?'—':
      String(centrosDia);
     const luzes24h=$('loop03LuzesHoraIntegrado');
-    if(luzes24h)luzes24h.textContent=luzesDia===null?'—':
-     luzesDia+' / '+(totalMeta===null?'—':totalMeta);
+    if(luzes24h)luzes24h.textContent=totalMeta===0?'0 / 00':
+     luzesDia===null?'—':luzesDia+' / '+(totalMeta===null?'—':totalMeta);
     if(operadorAberto&&selecionada&&luzesDia!==null){
      selecionada.textContent=(registros?agendaVisorCatraca.eventosReaisNoCiclo:
       (luzesDia===0?0:((luzesDia-1)%6)+1))+' / 6';
@@ -212,7 +213,8 @@
      Number.isSafeInteger(fluxo.metaCentrosDia)?fluxo.metaCentrosDia*6:null,fluxo.dataHoje??fluxo.metaDataAlvo);
     const luzesHoje=$('loop03LuzesHoraIntegrado'),ciclosHoje=$('loop03Giros24Integrado');
     if(luzesHoje&&Number.isSafeInteger(fluxo.contadores?.eventosHoje))
-     luzesHoje.textContent=fluxo.contadores.eventosHoje+' / '+(fluxo.metaCentrosDia*6);
+     luzesHoje.textContent=fluxo.metaCentrosDia>0?
+      fluxo.contadores.eventosHoje+' / '+(fluxo.metaCentrosDia*6):'0 / 00';
     if(ciclosHoje&&Number.isSafeInteger(fluxo.contadores?.ciclosHoje))
      ciclosHoje.textContent=String(fluxo.contadores.ciclosHoje);
     const contador=$('motorContadorEventos');

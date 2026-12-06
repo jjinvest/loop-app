@@ -148,6 +148,7 @@ test('registros oficiais prevalecem sobre 180 luzes previstas nos dois perfis e 
    modoExecucao:'AGENDADA',pausaManual:false,abertura:'09:00',fechamento:'18:00',
    agoraServidorMs:agora,metaLotes:{ativa:true,quantidade:15,dataAlvo:'2026-11-28'},
    luzesRelogioHoje:180,eventosReaisNoCiclo:2,
+   metaCentrosDia:15,metaAplicavelHoje:true,metaProgramadaHoje:true,
    contadores:{eventosHoje:8,ciclosHoje:1,eventosHistorico:20}};
   for(const pausa of [false,true]){
    visor.registrarAgenda({...agenda,pausaManual:pausa});

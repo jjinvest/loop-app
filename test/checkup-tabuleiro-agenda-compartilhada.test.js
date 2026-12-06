@@ -15,7 +15,8 @@ const controle={
  metaCentrosDia:100,metaDataAlvo:'2026-11-21',
  intervaloLuzSegundos:78,horarioPermitido:true,
  eventosNoCiclo:0,ciclosConcluidos:0,girosHoje:0,girosHora:0,giros24h:0,
- luzesRelogio24h:0,ciclosRelogio24h:0
+ luzesRelogio24h:0, ciclosRelogio24h:0,
+ hoje:'2026-11-21',metaProgramadaHoje:true
 };
 function criarVisor(visao,agenda,instante=agora){
  const e={
@@ -291,4 +292,43 @@ test('agenda salva no SQLite reaparece nos dois visores antes de abrir, durante 
  instante=Date.parse('2026-11-27T08:00:00-03:00');
  salvar('09:00','18:00','2026-11-28');
  conferir('1518:00',/2026-11-28 · 09:00–18:00/);
+});
+
+test('sem programação, luzes de hoje exibem 0/00 sem reaproveitar uma meta fixa',()=>{
+ const instancia=Date.parse('2026-11-22T12:00:00-03:00');
+ const painel=criarVisor('cliente',{
+  origem:'CATRACA_REAL_MESMO_SQLITE',somenteLeitura:true,
+  financeiroReal:false,luzesDoRelogioCompartilhado:true,
+  modoExecucao:'NATURAL',pausaManual:false,
+  abertura:'09:00',fechamento:'18:00',agoraServidorMs:instancia,
+  hoje:'2026-11-22',metaProgramadaHoje:false,metaLotes:null,
+  eventosReaisNoCiclo:0,ciclosReaisConcluidos:0,
+  contadores:{eventosHoje:0,ciclosHoje:0}
+ },instancia);
+ assert.equal(painel.loop03Giros24Integrado.textContent,'0');
+ assert.equal(painel.loop03LuzesHoraIntegrado.textContent,'0 / 00');
+});
+
+
+test('meta diária configurada continua como denominador em modo Manual, sem criar previsão',()=>{
+ const instante=Date.parse('2026-11-22T12:00:00-03:00');
+ const agenda=projetarAgendaTabuleiroCompartilhada({
+  ...controle,modo:'MANUAL',metaCentrosDia:10,metaAplicavelHoje:true,
+  metaProgramadaHoje:true,hoje:'2026-11-22',contadores:{eventosHoje:12,ciclosHoje:2}
+ });
+ assert.equal(agenda.metaLotes,null,'modo Manual não ganha cronômetro agendado');
+ const painel=criarVisor('cliente',{...agenda,agoraServidorMs:instante},instante);
+ assert.equal(painel.loop03Giros24Integrado.textContent,'2');
+ assert.equal(painel.loop03LuzesHoraIntegrado.textContent,'12 / 60');
+});
+
+test('programação válida para outro dia não apresenta meta como ativa hoje',()=>{
+ const instante=Date.parse('2026-11-22T12:00:00-03:00');
+ const agenda=projetarAgendaTabuleiroCompartilhada({
+  ...controle,modo:'AUTOMATICA',metaCentrosDia:10,metaAplicavelHoje:false,
+  metaProgramadaHoje:false,hoje:'2026-11-22',contadores:{eventosHoje:0,ciclosHoje:0}
+ });
+ const painel=criarVisor('cliente',{...agenda,agoraServidorMs:instante},instante);
+ assert.equal(painel.loop03Giros24Integrado.textContent,'0');
+ assert.equal(painel.loop03LuzesHoraIntegrado.textContent,'0 / 00');
 });
