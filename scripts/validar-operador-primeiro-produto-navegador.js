@@ -356,8 +356,8 @@ async function principal(){
    const slotFoto2=m.locator('.akitemm-midia-slot').nth(1);
    assert.equal(await m.locator('.akitemm-midia-slot').count(),10);
    assert.equal(await m.locator('.akitemm-midia-video input[type=file]').count(),1);
-   assert.equal((await m.locator('.akitemm-midia-slot').first().locator('.akitemm-escolher-foto').textContent()).trim(),'＋ Foto 1');
-   assert.equal((await slotFoto2.locator('.akitemm-escolher-foto').textContent()).trim(),'＋ Foto 2');
+   assert.equal(await m.locator('.akitemm-midia-slot').first().locator('.akitemm-escolher-foto').evaluate(el=>el.childNodes[0].textContent),'＋ Foto 1');
+   assert.equal(await slotFoto2.locator('.akitemm-escolher-foto').evaluate(el=>el.childNodes[0].textContent),'＋ Foto 2');
    assert.match(await m.locator('.akitemm-editor-status').textContent(),
     /Adicione pelo menos uma foto para publicar/);
    assert.doesNotMatch(await m.innerText(),/Foto de capa|capa obrigatória/i);
