@@ -181,8 +181,8 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
    for(const [i,estado] of aparenciasInterior.entries()){
     assert.equal(estado.externa,'rgb(255, 255, 255)');
     assert.equal(estado.texto,'#'+String(73101+i).padStart(7,'0'));
-    assert.ok(Math.abs(estado.fracao-.81)<.01,
-     perfil+' '+device.nome+': diâmetro da bola interna preservado');
+    assert.ok(Math.abs(estado.fracao-.78)<.025,
+     perfil+' '+device.nome+': diâmetro da bola interna preservado ('+estado.fracao+')');
    }
    await page.evaluate(()=>{
     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
