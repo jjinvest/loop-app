@@ -92,6 +92,8 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
       return {proporcao:interior.width/externa.width,tituloExterno:titulo.bottom<=externa.top+2,
        numero:area.querySelector('.selo-posicao-demo').textContent,
        nick:area.querySelector('.nick-posicao-tabuleiro').textContent,
+       rotulo:area.querySelector('.titulo-espaco-tabuleiro-demo').textContent,
+       corRotulo:getComputedStyle(area.querySelector('.titulo-espaco-tabuleiro-demo')).color,
        fundoExterno:getComputedStyle(area).backgroundColor,
        imagemExterna:getComputedStyle(area).backgroundImage,
        cor:getComputedStyle(esfera).backgroundImage,
@@ -101,6 +103,12 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
    assert.equal(medidas.overflow,false,perfil+' '+device.nome+': rolagem horizontal');
    assert.equal(medidas.bolas.length,7);
    if(perfil!=='visitante'){
+    assert.deepEqual(medidas.bolas.slice(0,6).map(b=>b.corRotulo),
+     Array(6).fill('rgb(255, 255, 255)'),
+     perfil+' '+device.nome+': identificadores 1 a 6 em branco puro');
+    assert.equal(medidas.bolas[6].rotulo,'CENTRO');
+    assert.equal(medidas.bolas[6].corRotulo,'rgb(245, 201, 104)',
+     perfil+' '+device.nome+': cor aprovada do CENTRO preservada');
     assert.equal(medidas.bolas[2].fundoExterno,'rgb(255, 255, 255)',
      perfil+' '+device.nome+': encaixe externo da vaga 3 branco puro');
     assert.equal(medidas.bolas[2].imagemExterna,'none',

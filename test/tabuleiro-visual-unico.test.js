@@ -206,6 +206,19 @@ test('Etapa 5 deixa branco puro apenas o encaixe externo da vaga 3',()=>{
   'a correção não define estilo para a bola interior');
 });
 
+test('identificadores das vagas 1 a 6 são brancos e excluem o CENTRO',()=>{
+ const css=ler('producao/acabamento-botoes-real.css');
+ const inicio=css.indexOf('Identificadores numéricos das seis vagas');
+ assert.notEqual(inicio,-1);
+ const regra=css.slice(inicio);
+ for(let i=1;i<=6;i++)assert.ok(regra.includes(
+  '.mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-'+i+
+  ' > .titulo-espaco-tabuleiro-demo'));
+ assert.match(regra,/\{\s*color:#FFFFFF!important;\s*\}/);
+ assert.doesNotMatch(regra,/tabuleiro-centro/,
+  'o CENTRO conserva a cor já aprovada');
+});
+
 test('painel responsivo preserva paginação em 30 sem reordenar as filas',()=>{
  const client=ler('candidato/checkout-candidato-ui.js');
  const real=ler('producao/interface-aprovada-contas.js');

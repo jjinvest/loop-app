@@ -26,6 +26,11 @@
 
 # CHANGELOG — LOOP 3.0 / AKITEMM
 
+## [Em desenvolvimento] — 2026-12-06 — Identificadores numéricos da catraca
+
+- Ajustada exclusivamente a cor dos números externos das vagas 1 a 6 para branco puro (`#FFFFFF`) na folha de acabamento compartilhada pelo Cliente e Operador. A regra não alcança o rótulo CENTRO; seu dourado aprovado permanece intacto.
+- Testes unitários e Chromium verificam os seis rótulos em computador e celular para Cliente e Operador, além de confirmar a cor original do CENTRO. A revisão aguarda CI e aprovação visual; não publicada.
+
 ## [Em desenvolvimento] — 2026-12-05 — Espelhamento oficial das filas A/B
 
 - Causa corrigida: o caminho normal do Cliente aplicava o endpoint de conferência isolada sobre o tabuleiro e podia manter essa lista antiga quando a leitura autenticada do motor atualizava somente os contadores. Cliente e Operador agora consomem as filas do mesmo motor SQLite oficial; cada leitura de estado e suas páginas carregam a revisão do snapshot e o contrato somente-leitura; a interface descarta respostas defasadas.

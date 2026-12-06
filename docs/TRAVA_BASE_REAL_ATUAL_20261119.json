@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "6224fb425551a3936ecab2ac3300f04a76d9f21e"
+      "sha": "4bdb51a600206791fea0064b6a569e1dcfffc30c"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -1308,7 +1308,7 @@
     },
     {
       "path": "src/producao/acabamento-botoes-real.css",
-      "sha": "524545b6275b2dbfc24584e6ef7a15648e53b873"
+      "sha": "01d76b153b373b53eedbec4fc810f9728c4f1cc5"
     },
     {
       "path": "src/producao/aceite-posicao-azul-ensaio-sqlite.js",
@@ -3720,7 +3720,7 @@
     },
     {
       "path": "test/tabuleiro-visual-unico.test.js",
-      "sha": "2ad9e45a69254f0ba892b049cfe03ff838ebf952"
+      "sha": "94cf39d2e6721adaca68b94fd882370237549f05"
     },
     {
       "path": "test/termos-minhas-posicoes-vigentes.test.js",
@@ -7770,6 +7770,27 @@
       "antes": "beb0dbaa26ce64ff3c8a4e51c3ca9920b71a9a1e",
       "depois": "1bd913c327fb3d03a1dc7a54fb1d5ba92286ca49",
       "objetivo": "A checagem visual valida uso de folha base pela cor efetiva não branca, sem acoplar o teste a um RGB de fundo que varia entre tema cliente e operador."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "src/producao/acabamento-botoes-real.css",
+      "antes": "524545b6275b2dbfc24584e6ef7a15648e53b873",
+      "depois": "01d76b153b373b53eedbec4fc810f9728c4f1cc5",
+      "objetivo": "Identificadores das vagas 1 a 6 em branco puro no Cliente e Operador, sem modificar a cor do CENTRO; validação Chromium desktop/celular."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "6224fb425551a3936ecab2ac3300f04a76d9f21e",
+      "depois": "4bdb51a600206791fea0064b6a569e1dcfffc30c",
+      "objetivo": "Identificadores das vagas 1 a 6 em branco puro no Cliente e Operador, sem modificar a cor do CENTRO; validação Chromium desktop/celular."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "test/tabuleiro-visual-unico.test.js",
+      "antes": "2ad9e45a69254f0ba892b049cfe03ff838ebf952",
+      "depois": "94cf39d2e6721adaca68b94fd882370237549f05",
+      "objetivo": "Identificadores das vagas 1 a 6 em branco puro no Cliente e Operador, sem modificar a cor do CENTRO; validação Chromium desktop/celular."
     }
   ],
   "candidatoDesenvolvimento": {
