@@ -798,6 +798,7 @@ async function principal(){
    'um produto com uma foto permanece fixo no cartão');
   const produtoCliente=cliente.locator(
    '#catalogoLojaLoop [data-produto-id="primeiro-produto"]');
+  await produtoCliente.scrollIntoViewIfNeeded();
   assert.match(await produtoCliente.innerText(),/R\$\s?249,90/);
   const fotoCliente=await produtoCliente.locator('.akitemm-imagem-produto img')
    .evaluate(async img=>{
