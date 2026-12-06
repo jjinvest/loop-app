@@ -426,10 +426,10 @@ async function principal(){
   await page.waitForFunction(()=>document.querySelectorAll(
    '#akitemmProdutoInlineConteudo .akitemm-excluir-foto-produto').length===3);
   assert.equal(await controlesExcluir.count(),3);
-  const botaoX=await painelOperador.getByRole('button',{name:'Excluir foto 1 de Produto de ensaio de operador'}).boundingBox();
-  console.log('CONTROLE_X_CAIXA='+JSON.stringify(botaoX));
-  assert.ok(botaoX&&botaoX.width<=32&&botaoX.height<=40,
-   'o controle × deve continuar compacto e acessível em computador e celular: '+JSON.stringify(botaoX));
+  const seletorX=painelOperador.getByRole('button',{name:'Excluir foto 1 de Produto de ensaio de operador'});
+  const botaoX=await seletorX.evaluate(el=>{const r=el.getBoundingClientRect(),p=getComputedStyle(el,'::before');return {alvo:{largura:r.width,altura:r.height},icone:{largura:parseFloat(p.width),altura:parseFloat(p.height)}}});
+  assert.deepEqual(botaoX,{alvo:{largura:44,altura:44},icone:{largura:22,altura:22}},
+   'o × deve ser visualmente pequeno, com alvo de toque acessível em computador e celular');
   page.once('dialog',dialog=>void dialog.dismiss());
   await painelOperador.getByRole('button',{name:'Excluir foto 2 de Produto de ensaio de operador'}).click();
   assert.equal(await controlesExcluir.count(),3,'cancelar confirmacao nao remove a foto');
