@@ -88,7 +88,7 @@ test('contrato definitivo: cadastro so apos acao e convite preservado sem libera
  assert.ok(conta.includes("parametrosEntrada.get('cadastro')==='1'"));
  assert.ok(conta.includes("mostrarLogin('cadastro')"));
  assert.ok(conta.includes("...(indicadorNick?{indicadorNick}:{})"));
- assert.ok(servidor.includes("app.get('/api/loja/catalogo',(_req,res)=>"));
+ assert.ok(servidor.includes("app.get('/api/loja/catalogo',(req,res)=>"));
  assert.ok(servidor.includes("app.get('/api/loja/pedidos',protegido,"));
  assert.ok(servidor.includes("app.get('/api/loja/estado',protegido,"));
  assert.ok(servidor.includes("app.get('/api/loja/capacidade',protegido,"));
