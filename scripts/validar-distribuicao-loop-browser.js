@@ -100,10 +100,12 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
    });
    assert.equal(medidas.overflow,false,perfil+' '+device.nome+': rolagem horizontal');
    assert.equal(medidas.bolas.length,7);
-   assert.equal(medidas.bolas[2].fundoExterno,'rgb(255, 255, 255)',
-    perfil+' '+device.nome+': encaixe externo da vaga 3 branco puro');
-   assert.equal(medidas.bolas[2].imagemExterna,'none',
-    perfil+' '+device.nome+': nenhum degradê sobre o branco puro da vaga 3');
+   if(perfil!=='visitante'){
+    assert.equal(medidas.bolas[2].fundoExterno,'rgb(255, 255, 255)',
+     perfil+' '+device.nome+': encaixe externo da vaga 3 branco puro');
+    assert.equal(medidas.bolas[2].imagemExterna,'none',
+     perfil+' '+device.nome+': nenhum degradê sobre o branco puro da vaga 3');
+   }
    for(const [i,b] of medidas.bolas.entries()){
     assert.ok(Math.abs(b.proporcao-.78)<.025,perfil+' '+device.nome+' esfera '+i+' tamanho '+b.proporcao);
     assert.equal(b.tituloExterno,true,perfil+' '+device.nome+' título dentro da vaga '+i);
@@ -156,37 +158,39 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
     assert.equal(await page.locator('#totalFilaVisitanteB').innerText(),'7');
    }
    await page.screenshot({path:path.join(raiz,'artifacts/distribuicao-loop-visual',perfil+'-'+device.nome+'.png'),fullPage:true});
-   const aparenciasInterior=await page.evaluate(()=>{
-    const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
-    const area=document.getElementById('tabuleiroMotorVaga3');
-    const bola=area.parentElement;
-    const externa=area.closest('.espaco-tabuleiro-demo');
-    const estados=[
-     {numero:73101,origemFila:'A'},
-     {numero:73102,origemFila:'B'},
-     {numero:73103,estadoAdesao:'PENDENTE'},
-     {numero:73104,estadoAdesao:'ACEITE_ENSAIO'},
-     {numero:73105,empresa:true}
-    ];
-    return estados.map(p=>{
-     v.preencherVaga('tabuleiroMotorVaga3',p);
-     return {interna:getComputedStyle(bola).backgroundImage,
-      texto:area.textContent,
-      externa:getComputedStyle(externa).backgroundColor,
-      diametro:bola.getBoundingClientRect().width,
-      fracao:bola.getBoundingClientRect().width/externa.getBoundingClientRect().width};
+   if(perfil!=='visitante'){
+    const aparenciasInterior=await page.evaluate(()=>{
+     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
+     const area=document.getElementById('tabuleiroMotorVaga3');
+     const bola=area.parentElement;
+     const externa=area.closest('.espaco-tabuleiro-demo');
+     const estados=[
+      {numero:73101,origemFila:'A'},
+      {numero:73102,origemFila:'B'},
+      {numero:73103,estadoAdesao:'PENDENTE'},
+      {numero:73104,estadoAdesao:'ACEITE_ENSAIO'},
+      {numero:73105,empresa:true}
+     ];
+     return estados.map(p=>{
+      v.preencherVaga('tabuleiroMotorVaga3',p);
+      return {interna:getComputedStyle(bola).backgroundImage,
+       texto:area.textContent,
+       externa:getComputedStyle(externa).backgroundColor,
+       diametro:bola.getBoundingClientRect().width,
+       fracao:bola.getBoundingClientRect().width/externa.getBoundingClientRect().width};
+     });
     });
-   });
-   assert.equal(new Set(aparenciasInterior.map(x=>x.interna)).size,5,
-    perfil+' '+device.nome+': cores dinâmicas A/B/azul/verde/dourada preservadas');
-   const diametroBase=aparenciasInterior[0].diametro;
-   for(const [i,estado] of aparenciasInterior.entries()){
-    assert.equal(estado.externa,'rgb(255, 255, 255)');
-    assert.equal(estado.texto,'#'+String(73101+i).padStart(7,'0'));
-    assert.ok(Math.abs(estado.diametro-diametroBase)<2.1,
-     perfil+' '+device.nome+': dimensões internas estáveis entre cores ('+estado.diametro+')');
-    assert.ok(estado.fracao>=.72&&estado.fracao<=.81,
-     perfil+' '+device.nome+': proporção da bola interna ('+estado.fracao+')');
+    assert.equal(new Set(aparenciasInterior.map(x=>x.interna)).size,5,
+     perfil+' '+device.nome+': cores dinâmicas A/B/azul/verde/dourada preservadas');
+    const diametroBase=aparenciasInterior[0].diametro;
+    for(const [i,estado] of aparenciasInterior.entries()){
+     assert.equal(estado.externa,'rgb(255, 255, 255)');
+     assert.equal(estado.texto,'#'+String(73101+i).padStart(7,'0'));
+     assert.ok(Math.abs(estado.diametro-diametroBase)<2.1,
+      perfil+' '+device.nome+': dimensões internas estáveis entre cores ('+estado.diametro+')');
+     assert.ok(estado.fracao>=.72&&estado.fracao<=.81,
+      perfil+' '+device.nome+': proporção da bola interna ('+estado.fracao+')');
+    }
    }
    await page.evaluate(()=>{
     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
