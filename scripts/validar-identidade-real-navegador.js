@@ -1381,15 +1381,23 @@ async function main(){
    const estadoRelogioCliente=await page.evaluate(async()=>{
     const r=await fetch('/api/loop/estado',{credentials:'same-origin',cache:'no-store'});
     const d=await r.json();
-    return {status:r.status,agenda:d.agenda,visor:document.getElementById('relogioTabuleiroIntegrado')?.innerText,
-     titulo:document.getElementById('tituloRelogioTabuleiro')?.innerText,
-     estado:document.getElementById('estadoRelogioTabuleiro')?.innerText};
+    return {status:r.status,agenda:d.agenda,
+     ciclos:document.getElementById('loop03Giros24Integrado')?.innerText,
+     luzes:document.getElementById('loop03LuzesHoraIntegrado')?.innerText};
    });
-   console.log('E2E_RELOGIO_CLIENTE='+JSON.stringify(estadoRelogioCliente));
-   assert.equal(await relogio.innerText(),'--:--',
-    'sem agenda homologada nao anunciar contagem ficticia');
+   assert.equal(estadoRelogioCliente.status,200);
+   assert.equal(estadoRelogioCliente.agenda.origem,'CATRACA_REAL_MESMO_SQLITE');
+   assert.equal(estadoRelogioCliente.agenda.metaProgramadaHoje,false,
+    'uma meta com data futura não é programação do dia civil atual');
+   assert.equal(estadoRelogioCliente.agenda.metaDataAlvo,'2099-11-22');
+   assert.equal(estadoRelogioCliente.agenda.contadores.eventosHoje,0);
+   assert.equal(estadoRelogioCliente.agenda.contadores.ciclosHoje,0);
+   assert.equal(estadoRelogioCliente.ciclos,'0');
+   assert.equal(estadoRelogioCliente.luzes,'0 / 00',
+    'sem programação aplicável hoje, Cliente não inventa meta diária');
    assert.match(await page.locator('#tituloRelogioTabuleiro').innerText(),
-    /AGUARDANDO AGENDA/);
+    /PRÓXIMA LUZ · EVENTO/,
+    'o relógio mantém a programação futura oficial sem usá-la como meta de hoje');
    assert.equal(await page.locator('#celebracaoGiroCatraca').count(),1);
    assert.equal(await page.locator('#celebracaoGiroCatraca').locator('.confete').count(),0);
    assert.equal(await page.locator('#conteudoTabuleiro').getByText(
