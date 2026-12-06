@@ -915,12 +915,23 @@ async function principal(){
    .getByRole('button',{name:'Ver detalhes'}).click();
   const painelSecundaria=page.locator('#akitemmProdutoInlineConteudo');
   await painelSecundaria.locator('.akitemm-excluir-foto-produto').first().waitFor();
-  assert.equal(await painelSecundaria.locator('.akitemm-excluir-foto-produto').count(),2,
+  const controlesFotoSecundaria=painelSecundaria.locator('.akitemm-excluir-foto-produto');
+  assert.equal(await controlesFotoSecundaria.count(),2,
    'as imagens restantes continuam com controle individual');
+  const fotosAntesExclusaoSecundaria=midia.fotos.listar('primeiro-produto').fotos
+   .map(f=>f.posicao);
+  const controleFotoSecundaria=controlesFotoSecundaria.last();
+  const posicaoExcluida=Number((await controleFotoSecundaria.getAttribute('aria-label'))
+   .match(/foto\s+(\d+)/i)?.[1]);
+  assert.ok(fotosAntesExclusaoSecundaria.includes(posicaoExcluida));
   page.once('dialog',dialog=>void dialog.accept());
-  await painelSecundaria.getByRole('button',{name:'Excluir foto 3 de Produto de ensaio de operador'}).click();
+  await controleFotoSecundaria.click();
   await painelSecundaria.getByText('Foto removida do catálogo.').waitFor();
-  assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[1,2]);
+  const fotosDepoisExclusaoSecundaria=midia.fotos.listar('primeiro-produto').fotos
+   .map(f=>f.posicao);
+  assert.deepEqual(fotosDepoisExclusaoSecundaria,
+   fotosAntesExclusaoSecundaria.filter(posicao=>posicao!==posicaoExcluida));
+  assert.equal(fotosDepoisExclusaoSecundaria.length,1);
   assert.match(await painelSecundaria.innerText(),/R\$\s?249,90/);
   assert.match(await painelSecundaria.innerText(),/Descrição de teste temporária/);
   await page.reload({waitUntil:'domcontentloaded'});
@@ -929,8 +940,8 @@ async function principal(){
   const painelPersistido=page.locator('#akitemmProdutoInlineConteudo');
   await painelPersistido.locator('.akitemm-detalhe-foto-principal').waitFor();
   assert.equal(await painelPersistido.locator('.akitemm-detalhe-foto-principal').getAttribute('src'),
-   '/api/loja/produtos/primeiro-produto/foto/1');
-  assert.equal(await painelPersistido.locator('.akitemm-excluir-foto-produto').count(),2);
+   '/api/loja/produtos/primeiro-produto/foto/'+fotosDepoisExclusaoSecundaria[0]);
+  assert.equal(await painelPersistido.locator('.akitemm-excluir-foto-produto').count(),1);
   assert.equal(banco.prepare('PRAGMA quick_check').get().quick_check,'ok');
   console.log('ETAPA_7_VALIDADA: exclusao autenticada individual, confirmacao, persistencia, visitante/cliente sem controle nem API; CADASTRO -> FOTO -> SQLITE isolado');
  }finally{
