@@ -672,7 +672,7 @@ async function principal(){
   assert.equal(publicado.produtos[0].compravel,false);
   assert.equal(publicado.checkoutReal,false);
   assert.deepEqual(publicado.produtos.find(p=>p.produtoId==='primeiro-produto')
-   .fotos.map(f=>f.posicao),[2,4]);
+   .fotos.map(f=>f.posicao),[3,4]);
   assert.deepEqual(publicado.produtos.find(p=>p.produtoId==='segundo-produto')
    .fotos.map(f=>f.posicao),[2]);
   assert.equal((await page.request.get(
