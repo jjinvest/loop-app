@@ -7846,22 +7846,26 @@
   "candidatoDesenvolvimento": {
     "branch": "desenvolvimento",
     "baseGit": "63cc7464",
-    "commitValidado": null,
-    "ciLinuxRun": null,
-    "ciChromiumRuns": [],
-    "estado": "VALIDACAO_PENDENTE",
+    "commitValidado": "5c2d7f0d50005b6ac3a2dcd1448b55ac2d4fb2d1",
+    "ciLinuxRun": "47673678872",
+    "ciChromiumRuns": [
+      "47671893454"
+    ],
+    "estado": "CI_APROVADO_AGUARDANDO_APROVACAO",
     "publicado": false
   },
   "revisaoPendente": {
     "branch": "desenvolvimento",
     "baseGit": "63cc7464",
-    "estado": "VALIDACAO_PENDENTE",
+    "estado": "CI_APROVADO_AGUARDANDO_APROVACAO",
     "publicacaoAutorizada": false,
     "verificadorAlterado": false,
     "ancoraExternaAlterada": false,
     "pathsAtualizados": 13,
-    "ciLinuxRun": null,
-    "ciChromiumRuns": [],
+    "ciLinuxRun": "47673678872",
+    "ciChromiumRuns": [
+      "47671893454"
+    ],
     "publicado": false
   }
 }
