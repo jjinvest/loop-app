@@ -1455,19 +1455,3 @@ body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosico
  .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-3{
  background:#FFFFFF!important;border-color:#f6f9ff!important;
 }
-
-/* Identificadores numéricos das seis vagas: branco puro, sem atingir o CENTRO. */
-.cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-1 > .titulo-espaco-tabuleiro-demo,
-.cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-2 > .titulo-espaco-tabuleiro-demo,
-.cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-3 > .titulo-espaco-tabuleiro-demo,
-.cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-4 > .titulo-espaco-tabuleiro-demo,
-.cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-5 > .titulo-espaco-tabuleiro-demo,
-.cliente-integrado #conteudoTabuleiro .loop03-roda
- .mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-6 > .titulo-espaco-tabuleiro-demo{
- color:#FFFFFF!important;
-}

@@ -28,8 +28,8 @@
 
 ## [Em desenvolvimento] — 2026-12-06 — Identificadores numéricos da catraca
 
-- Ajustada exclusivamente a cor dos números externos das vagas 1 a 6 para branco puro (`#FFFFFF`) na folha de acabamento compartilhada pelo Cliente e Operador. A regra não alcança o rótulo CENTRO; seu dourado aprovado permanece intacto.
-- Testes unitários e Chromium verificam os seis rótulos em computador e celular para Cliente e Operador, além de confirmar a cor original do CENTRO. A revisão aguarda CI e aprovação visual; não publicada.
+- Causa corrigida no renderer: a cor dinâmica inline da bola também era aplicada ao rótulo externo da vaga. A instância compartilhada Cliente/Operador agora fixa somente esses seis rótulos em branco puro (`#FFFFFF`); cores dinâmicas da bola e o título CENTRO mantêm o comportamento anterior.
+- O Chromium verifica Cliente e Operador em computador/celular, incluindo a cor original do CENTRO. A revisão aguarda CI e aprovação visual; não publicada.
 
 ## [Em desenvolvimento] — 2026-12-05 — Espelhamento oficial das filas A/B
 

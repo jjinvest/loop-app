@@ -2,7 +2,7 @@
 // Fonte visual única do tabuleiro LOOP: o servidor decide posições e eventos.
 // Nunca completa filas, acende luzes ou identifica terceiros por estimativa.
 (function(){
- function criar({elemento,aoAbrirPosicao}={}){
+ function criar({elemento,aoAbrirPosicao,corIdentificadoresVagas}={}){
   if(typeof elemento!=='function')
    throw Error('TABULEIRO_ELEMENTO_OBRIGATORIO');
   const $=elemento;
@@ -88,12 +88,20 @@
    const nickArea=esfera.querySelector?.('.nick-posicao-tabuleiro');
    if(nickArea)nickArea.textContent=detalhe;
    const titulo=esfera.querySelector?.('.titulo-espaco-tabuleiro-demo');
-   for(const el of [area,nickArea,titulo]){
+   for(const el of [area,nickArea]){
     if(!el?.style)continue;
     if(typeof el.style.setProperty==='function'){
      if(aparencia.texto)el.style.setProperty('color',aparencia.texto,'important');
      else el.style.removeProperty('color');
     }else el.style.color=aparencia.texto||'';
+   }
+   if(titulo?.style){
+    const corTitulo=!centro&&corIdentificadoresVagas==='#FFFFFF'?
+     '#FFFFFF':aparencia.texto;
+    if(typeof titulo.style.setProperty==='function'){
+     if(corTitulo)titulo.style.setProperty('color',corTitulo,'important');
+     else titulo.style.removeProperty('color');
+    }else titulo.style.color=corTitulo||'';
    }
    area.classList.toggle('posicao-dourado',dourada(p));
    area.classList.toggle('posicao-azul',pendente(p));

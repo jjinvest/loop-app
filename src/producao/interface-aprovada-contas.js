@@ -2353,7 +2353,7 @@
    if(Number.isSafeInteger(x.posicoesAtivas))adicionar('Posições ativas',x.posicoesAtivas);
   }catch{if(modal.open)estado.textContent='Cadastro indisponível nesta sessão.';}
  }
- const visualTabuleiro=window.LoopTabuleiroVisual.criar({elemento:$,aoAbrirPosicao:(p,fila)=>void abrirDetalheBolaFila(p,fila)});
+ const visualTabuleiro=window.LoopTabuleiroVisual.criar({elemento:$,aoAbrirPosicao:(p,fila)=>void abrirDetalheBolaFila(p,fila),corIdentificadoresVagas:'#FFFFFF'});
  let consultaPedidosEmCurso=0,paginaPedidosReal=0,totalPedidosReal=null;
  const rotulosPedidos={
   AGUARDANDO_PAGAMENTO:['Aguardando pagamento','pendente'],

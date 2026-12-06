@@ -8,7 +8,7 @@ const {renderizarInterfaceAprovada}=
  require('../src/producao/interface-aprovada-loop');
 const pasta=path.resolve(__dirname,'../src');
 const ler=p=>fs.readFileSync(path.join(pasta,p),'utf8');
-function fake(){
+function fake(opcoes={}){
  const criados=[];
  function elemento(){
   const classe=new Set();
@@ -30,11 +30,14 @@ function fake(){
  for(const n of ['tabuleiroMotorCentro',...Array.from({length:6},(_,i)=>
   'tabuleiroMotorVaga'+(i+1))]){
   elementos[n]=elemento();elementos[n].esfera=elemento();
-  elementos[n].esfera.nick=elemento();elementos[n].esfera.bola=elemento();
+  elementos[n].esfera.nick=elemento();elementos[n].esfera.titulo=elemento();
+  elementos[n].esfera.bola=elemento();
   elementos[n].esfera.bola.classList.contains=n=>n==='bola-tabuleiro-interior';
   elementos[n].esfera.bola.nick=elementos[n].esfera.nick;
   elementos[n].esfera.querySelector=(selector)=>selector==='.nick-posicao-tabuleiro'?
-   elementos[n].esfera.nick:selector==='.bola-tabuleiro-interior'?elementos[n].esfera.bola:null;
+   elementos[n].esfera.nick:selector==='.titulo-espaco-tabuleiro-demo'?
+    elementos[n].esfera.titulo:selector==='.bola-tabuleiro-interior'?
+     elementos[n].esfera.bola:null;
   elementos[n].parentElement=elementos[n].esfera.bola;
   elementos[n].esfera.bola.parentElement=elementos[n].esfera;
  }
@@ -45,7 +48,7 @@ function fake(){
  },createTextNode(text){const e=elemento();e.textContent=text;return e;}},Number,Object,String,Array};
  vm.runInNewContext(ler('shared/tabuleiro-visual-loop.js'),contexto);
  return {visual:contexto.window.LoopTabuleiroVisual.criar({
-  elemento:id=>elementos[id]
+  elemento:id=>elementos[id],...opcoes
  }),el:elementos,criados};
 }
 test('mesmo desenho das filas e bolinhas nas duas interfaces',()=>{
@@ -206,17 +209,30 @@ test('Etapa 5 deixa branco puro apenas o encaixe externo da vaga 3',()=>{
   'a correção não define estilo para a bola interior');
 });
 
-test('identificadores das vagas 1 a 6 são brancos e excluem o CENTRO',()=>{
- const css=ler('producao/acabamento-botoes-real.css');
- const inicio=css.indexOf('Identificadores numéricos das seis vagas');
- assert.notEqual(inicio,-1);
- const regra=css.slice(inicio);
- for(let i=1;i<=6;i++)assert.ok(regra.includes(
-  '.mapa-tabuleiro-posicoes-demo > .tabuleiro-vaga-'+i+
-  ' > .titulo-espaco-tabuleiro-demo'));
- assert.match(regra,/\{\s*color:#FFFFFF!important;\s*\}/);
- assert.doesNotMatch(regra,/tabuleiro-centro/,
-  'o CENTRO conserva a cor já aprovada');
+test('a instância real do renderer separa rótulos da identidade da bola',()=>{
+ const motor=ler('shared/tabuleiro-visual-loop.js');
+ const real=ler('producao/interface-aprovada-contas.js');
+ assert.match(motor,/corIdentificadoresVagas==='#FFFFFF'/);
+ assert.match(motor,/!centro&&corIdentificadoresVagas/);
+ assert.match(real,/LoopTabuleiroVisual\.criar\(\{elemento:\$,aoAbrirPosicao:[^}]*corIdentificadoresVagas:'#FFFFFF'\}\)/);
+});
+
+test('rótulos brancos não mudam a cor da bola nem o título do CENTRO',()=>{
+ const {visual,el}=fake({corIdentificadoresVagas:'#FFFFFF'});
+ visual.preencherVaga('tabuleiroMotorVaga1',{numero:31,origemFila:'A'});
+ assert.equal(el.tabuleiroMotorVaga1.esfera.titulo.style.color,'#FFFFFF');
+ assert.equal(el.tabuleiroMotorVaga1.style.color,'#392406');
+ visual.preencherVaga('tabuleiroMotorCentro',{numero:32,origemFila:'B'},true);
+ assert.equal(el.tabuleiroMotorCentro.esfera.titulo.style.color,'#111827');
+ assert.equal(el.tabuleiroMotorCentro.style.color,'#111827');
+ const visitante=fake();
+ visitante.visual.preencherVaga('tabuleiroMotorVaga2',{numero:33,origemFila:'B'});
+ assert.equal(visitante.el.tabuleiroMotorVaga2.esfera.titulo.style.color,'#111827');
+});
+
+test('a interface real compartilhada ativa branco apenas para Cliente e Operador',()=>{
+ const real=ler('producao/interface-aprovada-contas.js');
+ assert.match(real,/LoopTabuleiroVisual\.criar\(\{elemento:\$,aoAbrirPosicao:[^}]*corIdentificadoresVagas:'#FFFFFF'\}\)/);
 });
 
 test('painel responsivo preserva paginação em 30 sem reordenar as filas',()=>{

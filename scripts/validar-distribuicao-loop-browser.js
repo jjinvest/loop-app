@@ -43,7 +43,7 @@ function paginaAutenticada(perfil){
   '<title>Tabuleiro '+perfil+'</title></head><body><main class="cliente-integrado">'+quadro+
   '<p id="estadoTeste" role="status"></p></main><script src="/identidade/assets/tabuleiro-visual.js"></script><script>'+ 
   'window.loopVisualTeste='+estado+';const $=id=>document.getElementById(id);'+
-  'const v=window.LoopTabuleiroVisual.criar({elemento:$});'+
+  'const v=window.LoopTabuleiroVisual.criar({elemento:$,corIdentificadoresVagas:"#FFFFFF"});'+
   'loopVisualTeste.vagas.forEach((p,i)=>v.preencherVaga("tabuleiroMotorVaga"+(i+1),p));'+
   'v.preencherVaga("tabuleiroMotorCentro",loopVisualTeste.centro,true);'+
   'v.preencherFila("motorFilaA",Array.from({length:10},(_,i)=>({numero:1234567+i,ordem:i+1,nickVisual:i===0?"TesteA":"FilaA"+(i+1),indicacoesVinculadas:i===0?2:0,dourada:i===4})),"A");'+
@@ -107,7 +107,7 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
      Array(6).fill('rgb(255, 255, 255)'),
      perfil+' '+device.nome+': identificadores 1 a 6 em branco puro');
     assert.equal(medidas.bolas[6].rotulo,'CENTRO');
-    assert.equal(medidas.bolas[6].corRotulo,'rgb(245, 201, 104)',
+    assert.equal(medidas.bolas[6].corRotulo,'rgb(17, 24, 39)',
      perfil+' '+device.nome+': cor aprovada do CENTRO preservada');
     assert.equal(medidas.bolas[2].fundoExterno,'rgb(255, 255, 255)',
      perfil+' '+device.nome+': encaixe externo da vaga 3 branco puro');
@@ -168,7 +168,7 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
    await page.screenshot({path:path.join(raiz,'artifacts/distribuicao-loop-visual',perfil+'-'+device.nome+'.png'),fullPage:true});
    if(perfil!=='visitante'){
     const aparenciasInterior=await page.evaluate(()=>{
-     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
+     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id),corIdentificadoresVagas:'#FFFFFF'});
      const area=document.getElementById('tabuleiroMotorVaga3');
      const bola=area.parentElement;
      const externa=area.closest('.espaco-tabuleiro-demo');
@@ -183,6 +183,8 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
       v.preencherVaga('tabuleiroMotorVaga3',p);
       return {interna:getComputedStyle(bola).backgroundImage,
        texto:area.textContent,
+       corNumero:getComputedStyle(area).color,
+       corRotulo:getComputedStyle(externa.querySelector('.titulo-espaco-tabuleiro-demo')).color,
        externa:getComputedStyle(externa).backgroundColor,
        diametro:bola.getBoundingClientRect().width,
        fracao:bola.getBoundingClientRect().width/externa.getBoundingClientRect().width};
@@ -191,6 +193,13 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
     assert.equal(new Set(aparenciasInterior.map(x=>x.interna)).size,5,
      perfil+' '+device.nome+': cores dinâmicas A/B/azul/verde/dourada preservadas');
     const diametroBase=aparenciasInterior[0].diametro;
+    assert.deepEqual(aparenciasInterior.map(x=>x.corNumero),[
+     'rgb(57, 36, 6)','rgb(17, 24, 39)','rgb(255, 255, 255)',
+     'rgb(255, 255, 255)','rgb(87, 58, 11)'
+    ],perfil+' '+device.nome+': cores dinâmicas do número interno preservadas');
+    assert.deepEqual(aparenciasInterior.map(x=>x.corRotulo),
+     Array(5).fill('rgb(255, 255, 255)'),
+     perfil+' '+device.nome+': rótulo externo segue branco em todos os estados');
     for(const [i,estado] of aparenciasInterior.entries()){
      assert.equal(estado.externa,'rgb(255, 255, 255)');
      assert.equal(estado.texto,'#'+String(73101+i).padStart(7,'0'));
@@ -201,11 +210,11 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
     }
    }
    await page.evaluate(()=>{
-    const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
+    const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id),corIdentificadoresVagas:'#FFFFFF'});
     v.preencherVaga('tabuleiroMotorVaga3',null);
    });
    await page.evaluate(()=>{
-    const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
+    const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id),corIdentificadoresVagas:'#FFFFFF'});
     v.preencherVaga('tabuleiroMotorVaga6',null);
     v.preencherVaga('tabuleiroMotorVaga5',{numero:1234567,nickVisual:'TesteA',origemFila:'A'});
    });

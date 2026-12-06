@@ -452,7 +452,7 @@
     },
     {
       "path": "scripts/validar-distribuicao-loop-browser.js",
-      "sha": "4bdb51a600206791fea0064b6a569e1dcfffc30c"
+      "sha": "3de78bad2a019d2f0fa0cb2dcbe68fbd26d1aebd"
     },
     {
       "path": "scripts/validar-filtros-akitemm-pc-celular-browser.js",
@@ -1308,7 +1308,7 @@
     },
     {
       "path": "src/producao/acabamento-botoes-real.css",
-      "sha": "01d76b153b373b53eedbec4fc810f9728c4f1cc5"
+      "sha": "524545b6275b2dbfc24584e6ef7a15648e53b873"
     },
     {
       "path": "src/producao/aceite-posicao-azul-ensaio-sqlite.js",
@@ -1552,7 +1552,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "ea260e1a5e60cd9828b3d86c557ba8e2ab687827"
+      "sha": "007f812999ac6b084764ea0a9046ea6d348dd3b3"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -1928,7 +1928,7 @@
     },
     {
       "path": "src/shared/tabuleiro-visual-loop.js",
-      "sha": "eab95017402a47117cb488431bad6865a88719d6"
+      "sha": "749f49a337bcf02217bf3adf95016726c1bbc486"
     },
     {
       "path": "src/shared/visor-catraca.js",
@@ -3720,7 +3720,7 @@
     },
     {
       "path": "test/tabuleiro-visual-unico.test.js",
-      "sha": "94cf39d2e6721adaca68b94fd882370237549f05"
+      "sha": "7d00f2980670346347402f86ee8ec5bc8c6aaad9"
     },
     {
       "path": "test/termos-minhas-posicoes-vigentes.test.js",
@@ -7791,6 +7791,48 @@
       "antes": "2ad9e45a69254f0ba892b049cfe03ff838ebf952",
       "depois": "94cf39d2e6721adaca68b94fd882370237549f05",
       "objetivo": "Identificadores das vagas 1 a 6 em branco puro no Cliente e Operador, sem modificar a cor do CENTRO; validação Chromium desktop/celular."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "src/producao/acabamento-botoes-real.css",
+      "antes": "01d76b153b373b53eedbec4fc810f9728c4f1cc5",
+      "depois": "524545b6275b2dbfc24584e6ef7a15648e53b873",
+      "objetivo": "Separar a cor dos identificadores externos das cores dinâmicas internas; apenas Cliente/Operador usam identificadores brancos; CENTRO e Visitante mantêm comportamento original."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "src/shared/tabuleiro-visual-loop.js",
+      "antes": "eab95017402a47117cb488431bad6865a88719d6",
+      "depois": "749f49a337bcf02217bf3adf95016726c1bbc486",
+      "objetivo": "Separar a cor dos identificadores externos das cores dinâmicas internas; apenas Cliente/Operador usam identificadores brancos; CENTRO e Visitante mantêm comportamento original."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "src/producao/interface-aprovada-contas.js",
+      "antes": "ea260e1a5e60cd9828b3d86c557ba8e2ab687827",
+      "depois": "007f812999ac6b084764ea0a9046ea6d348dd3b3",
+      "objetivo": "Separar a cor dos identificadores externos das cores dinâmicas internas; apenas Cliente/Operador usam identificadores brancos; CENTRO e Visitante mantêm comportamento original."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "4bdb51a600206791fea0064b6a569e1dcfffc30c",
+      "depois": "b138b7ba0235edb13b78816b7de258c39646d9e8",
+      "objetivo": "Separar a cor dos identificadores externos das cores dinâmicas internas; apenas Cliente/Operador usam identificadores brancos; CENTRO e Visitante mantêm comportamento original."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "test/tabuleiro-visual-unico.test.js",
+      "antes": "94cf39d2e6721adaca68b94fd882370237549f05",
+      "depois": "7d00f2980670346347402f86ee8ec5bc8c6aaad9",
+      "objetivo": "Separar a cor dos identificadores externos das cores dinâmicas internas; apenas Cliente/Operador usam identificadores brancos; CENTRO e Visitante mantêm comportamento original."
+    },
+    {
+      "data": "2026-12-06",
+      "path": "scripts/validar-distribuicao-loop-browser.js",
+      "antes": "b138b7ba0235edb13b78816b7de258c39646d9e8",
+      "depois": "3de78bad2a019d2f0fa0cb2dcbe68fbd26d1aebd",
+      "objetivo": "Separar a cor dos identificadores externos das cores dinâmicas internas; apenas Cliente/Operador usam identificadores brancos; CENTRO e Visitante mantêm comportamento original."
     }
   ],
   "candidatoDesenvolvimento": {
