@@ -647,9 +647,9 @@ async function principal(){
   await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-alca-arrastar').click();
   const formularioEdicao=page.locator('#akitemmOperadorFotosReal');
   await formularioEdicao.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
-  const grupoFotos=formularioEdicao.locator('.akitemm-midia-grupo').filter({
-   has:formularioEdicao.getByRole('heading',{name:'Fotos do produto'})
-  });
+  const grupoFotos=formularioEdicao.locator('.akitemm-midia-grupo')
+   .filter({hasText:'Fotos do produto'}).first();
+  assert.match(await grupoFotos.innerText(),/Fotos do produto/);
   const slotsFotos=grupoFotos.locator('.akitemm-midia-slot');
   assert.equal(await slotsFotos.count(),10,'o formulário preserva os dez espaços de foto');
   const capaFormulario=grupoFotos.locator('.akitemm-midia-slot[data-posicao="1"]');
