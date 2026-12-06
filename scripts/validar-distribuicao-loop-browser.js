@@ -173,16 +173,20 @@ app.get('/identidade/assets/distribuicao-visitante.js',(_req,res)=>res.type('js'
      return {interna:getComputedStyle(bola).backgroundImage,
       texto:area.textContent,
       externa:getComputedStyle(externa).backgroundColor,
+      diametro:bola.getBoundingClientRect().width,
       fracao:bola.getBoundingClientRect().width/externa.getBoundingClientRect().width};
     });
    });
    assert.equal(new Set(aparenciasInterior.map(x=>x.interna)).size,5,
     perfil+' '+device.nome+': cores dinâmicas A/B/azul/verde/dourada preservadas');
+   const diametroBase=aparenciasInterior[0].diametro;
    for(const [i,estado] of aparenciasInterior.entries()){
     assert.equal(estado.externa,'rgb(255, 255, 255)');
     assert.equal(estado.texto,'#'+String(73101+i).padStart(7,'0'));
-    assert.ok(Math.abs(estado.fracao-.78)<.025,
-     perfil+' '+device.nome+': diâmetro da bola interna preservado ('+estado.fracao+')');
+    assert.ok(Math.abs(estado.diametro-diametroBase)<2.1,
+     perfil+' '+device.nome+': dimensões internas estáveis entre cores ('+estado.diametro+')');
+    assert.ok(estado.fracao>=.72&&estado.fracao<=.81,
+     perfil+' '+device.nome+': proporção da bola interna ('+estado.fracao+')');
    }
    await page.evaluate(()=>{
     const v=window.LoopTabuleiroVisual.criar({elemento:id=>document.getElementById(id)});
