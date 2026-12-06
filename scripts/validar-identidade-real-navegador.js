@@ -1490,9 +1490,8 @@ async function main(){
    assert.match(estiloPainel.fundoBotao,/linear-gradient/);
    await painelVisual.locator('.loop03-documento-posicao > summary').click();
    const metadadoPainel=painelVisual.locator('.loop03-documento-posicao-identificacao');
-   await metadadoPainel.filter({hasText:/Versão 1\.0 — Minuta para revisão/})
-    .waitFor({state:'visible'});
-   assert.equal(await metadadoPainel.innerText(),'Versão 1.0 — Minuta para revisão');
+   assert.equal(await metadadoPainel.count(),0,
+    'o rótulo editorial não é exibido separadamente no leitor de termos');
    const leituraPainel=painelVisual.locator('.loop03-documento-posicao > p');
    await leituraPainel.filter({hasText:/FIM DO TEXTO INTEGRAL\./})
     .waitFor({state:'visible'});
@@ -1505,7 +1504,8 @@ async function main(){
     .replace(/\n\n(?=CAPÍTULO I —)/,'\n')
     .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
    assert.equal(textoPainel,textoPainelEsperado);
-   assert.equal((textoPainel.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,0);
+   assert.doesNotMatch(await painelVisual.innerText(),/Versão 1\.0 — Minuta para revisão/,
+    'nenhuma parte visível do painel repete o rótulo editorial');
    assert.doesNotMatch(textoPainel,/Documento em revisão/);
    assert.match(textoPainel,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\nCAPÍTULO I —/);
    assert.match(textoPainel,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0(?!\.)/);
@@ -1526,8 +1526,8 @@ async function main(){
    assert.equal(await vazio.getByRole('button',{name:'Confirmar CPF e termos'}).isDisabled(),true);
    await vazio.locator('.loop03-documento-posicao > summary').click();
    const identificacaoTermos=vazio.locator('.loop03-documento-posicao-identificacao');
-   await identificacaoTermos.filter({hasText:/Versão 1\.0 — Minuta para revisão/})
-    .waitFor({state:'visible'});
+   assert.equal(await identificacaoTermos.count(),0,
+    'não existe linha de rótulo editorial na leitura do documento');
    const campoTermos=vazio.locator('.loop03-documento-posicao > p');
    await campoTermos.filter({hasText:/FIM DO TEXTO INTEGRAL\./})
     .waitFor({state:'visible'});
@@ -1543,8 +1543,9 @@ async function main(){
     'o painel altera título e espaçamento visual sem modificar as 35 cláusulas');
    assert.equal((documento.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,0,
     'o rótulo de estado não aparece no corpo das cláusulas');
-   assert.equal(await identificacaoTermos.innerText(),'Versão 1.0 — Minuta para revisão',
-    'o estado/versionamento permanece fora do corpo');
+   assert.doesNotMatch(await vazio.locator('.loop03-controles-cpf-termos').innerText(),
+    /Versão 1\.0 — Minuta para revisão/,
+    'o rótulo editorial não aparece em outra parte visível do cartão');
    assert.doesNotMatch(documento,/Documento em revisão/);
    assert.match(documento,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\nCAPÍTULO I —/,
     'o Capítulo I vem imediatamente após o título');

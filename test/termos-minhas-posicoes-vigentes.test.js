@@ -44,8 +44,7 @@ test('Ler os termos vigentes em Minhas Posições mostra integralmente as 35 cl�
  detalhes.open=true;
  await detalhes.handlers.toggle();
  await new Promise(resolve=>setImmediate(resolve));
- const identificacao=detalhes.children[1];
- const corpo=detalhes.children[2];
+ const corpo=detalhes.children[1];
  const conteudo=corpo.textContent;
  assert.equal(urlConsultada,'/api/loop/termos-participacao');
  const esperado=TEXTO
@@ -55,13 +54,16 @@ test('Ler os termos vigentes em Minhas Posições mostra integralmente as 35 cl�
   .replace(/\n\n(?=CAPÍTULO I —)/,'\n')
   .replace(/\n\n(?=\d{1,2}\. )/g,'\n');
  assert.equal(conteudo,esperado,'somente cabeçalho e espaçamento de exibição são ajustados');
- assert.equal(identificacao.textContent,doc.rotuloVersao,
-  'o estado/versionamento visível fica fora do corpo das cláusulas');
- assert.equal(identificacao.hidden,false);
- assert.equal((conteudo.match(/Versão 1\.0 — Minuta para revisão/g)||[]).length,0,
-  'o rótulo não está no corpo');
- assert.equal(TEXTO.includes(doc.rotuloVersao),true,
-  'o documento canônico mantém a identificação de estado/versionamento');
+ assert.equal(detalhes.children.length,2,
+  'a apresentação não cria uma linha de identificação editorial no leitor');
+ assert.doesNotMatch(detalhes.children.map(x=>x.textContent).join('\n'),
+  /Versão 1\.0 — Minuta para revisão/,
+  'o rótulo editorial não reaparece em nenhuma parte visível do leitor');
+ assert.equal(typeof doc.rotuloVersao,'string',
+  'a identificação interna continua disponível na resposta do documento');
+ assert.ok(doc.rotuloVersao.length>0);
+ assert.match(doc.versao,/^[A-Z0-9.-]+$/);
+ assert.match(doc.hash,/^[a-f0-9]{64}$/);
  assert.match(conteudo,/TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO NO LOOP 3\.0\nCAPÍTULO I —/,
   'o Capítulo I vem logo após o título');
  assert.equal(doc.versao,documentoParticipacao().versao);

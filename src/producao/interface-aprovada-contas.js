@@ -3282,12 +3282,9 @@
    doc.className='loop03-documento-posicao';
    const ler=document.createElement('summary');
    ler.textContent='Ler os termos vigentes';
-   const identificacao=document.createElement('small');
-   identificacao.className='loop03-cpf-termos-estado loop03-documento-posicao-identificacao';
-   identificacao.hidden=true;
    const conteudo=document.createElement('p');
    conteudo.textContent='Toque para consultar os termos vigentes.';
-   doc.append(ler,identificacao,conteudo);
+   doc.append(ler,conteudo);
    let carregando=false,carregado=false;
    doc.addEventListener('toggle',()=>{
     if(!doc.open||carregado||carregando)return;
@@ -3307,9 +3304,8 @@
         clausulas.length!==35||typeof termos.versao!=='string'||!termos.versao||
         !/^[a-f0-9]{64}$/.test(termos.hash||''))
       throw Error('TERMOS_INDISPONIVEIS');
-     // Identificação e versionamento ficam fora do corpo das cláusulas.
-     identificacao.textContent=termos.rotuloVersao||('Versão '+termos.versao);
-     identificacao.hidden=false;
+     // A identificação/versionamento seguem na resposta e no aceite auditável,
+     // mas o rótulo editorial não é repetido na área de leitura do documento.
      conteudo.textContent=termos.texto
       .replace(/^Versão 1\.0 — Minuta para revisão\n?/m,'')
       .replace(/^TERMOS DE ADESÃO E REGULAMENTO DE PARTICIPAÇÃO$/m,
