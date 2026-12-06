@@ -706,6 +706,8 @@ async function principal(){
   await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-alca-arrastar').click();
   const formularioReaberto=page.locator('#akitemmOperadorFotosReal');
   await formularioReaberto.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
+  await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').first()
+   .waitFor({state:'visible'});
   assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
    'as três fotos e os controles de edição persistem após recarregar');
   await formularioReaberto.getByRole('button',{name:'Fechar'}).click();
