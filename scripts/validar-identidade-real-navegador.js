@@ -1595,6 +1595,70 @@ async function main(){
    if(process.argv.includes('--posicoes-only')){
     await page.screenshot({path:path.join(pasta,
      'minhas-posicoes-'+item.nome+'.png'),fullPage:true});
+    const esperada=estadoAutenticado.minhasPosicoes.length+' / '+
+     estadoAutenticado.limitePosicoesAtivas;
+    assert.equal(await page.locator('#loop03TotalIntegrado').innerText(),esperada);
+    assert.equal(await page.locator('#loop03CardPosicoesIntegrado').count(),1,
+     'o resumo do Cliente fica separado do botão de navegação');
+    const geometriaPosicoes=await page.evaluate(()=>{
+     const quadro=document.getElementById('loop03CardPosicoesIntegrado');
+     const titulo=document.querySelector('#loop03AbrirSeletorPosicoesIntegrado small');
+     const total=document.getElementById('loop03TotalIntegrado');
+     const acao=document.getElementById('loop03IrPosicoesIntegrado');
+     const c=quadro.getBoundingClientRect(),t=titulo.getBoundingClientRect(),
+      n=total.getBoundingClientRect(),a=acao.getBoundingClientRect();
+     return {alinhamento:getComputedStyle(titulo).textAlign,
+      centroTitulo:t.left+t.width/2,centroQuadro:c.left+c.width/2,
+      centroTotal:n.left+n.width/2,rodape:c.bottom-a.bottom,
+      acao:getComputedStyle(acao).display};
+    });
+    assert.equal(geometriaPosicoes.alinhamento,'center');
+    assert.ok(Math.abs(geometriaPosicoes.centroTitulo-
+     geometriaPosicoes.centroQuadro)<2,JSON.stringify(geometriaPosicoes));
+    assert.ok(Math.abs(geometriaPosicoes.centroTotal-
+     geometriaPosicoes.centroQuadro)<2,JSON.stringify(geometriaPosicoes));
+    assert.ok(geometriaPosicoes.rodape>=0&&geometriaPosicoes.rodape<16,
+     'botão Ver minhas posições permanece no rodapé: '+JSON.stringify(geometriaPosicoes));
+    assert.equal(await page.locator('#loop03IrPosicoesIntegrado').innerText(),
+     'Ver minhas posições');
+    const abrirAbaCliente=async id=>{
+     if(item.largura<=860&&await page.locator('#loop03MenuIntegrado')
+       .getAttribute('aria-expanded')!=='true')
+      await page.locator('#loop03MenuIntegrado').click();
+     await page.locator('#'+id).click();
+    };
+    for(const id of ['abaResumo','abaTabuleiro','abaPosicoes','abaEquipe',
+     'abaFinanceiro','abaMeusPedidos','abaLinks','abaConta']){
+     await abrirAbaCliente(id);
+     assert.equal(await page.locator('#'+id).getAttribute('aria-selected'),'true');
+     assert.equal(await page.locator('#loop03CardPosicoesIntegrado').isVisible(),true,
+      'quadro de posições visível na aba '+id);
+     assert.equal(await page.locator('#loop03TotalIntegrado').innerText(),esperada,
+      'contagem autenticada permanece na aba '+id);
+     await page.locator('#loop03IrPosicoesIntegrado').click();
+     await page.locator('#abaPosicoes[aria-selected="true"]').waitFor();
+     await page.locator('#posicoesPainel').waitFor({state:'visible'});
+    }
+    await abrirAbaCliente('abaFinanceiro');
+    await page.locator('#loop03AbrirSeletorPosicoesIntegrado').click();
+    await page.locator('#seletorPosicoesResumo').waitFor({state:'visible'});
+    assert.equal(await page.locator('#abaFinanceiro').getAttribute('aria-selected'),'true',
+     'o resumo continua permitindo seleção sem trocar de aba');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#seletorPosicoesResumo').isHidden(),true);
+    if(item.nome==='celular'){
+     const antes=estadoAutenticado.minhasPosicoes.length;
+     assert.ok(antes<estadoAutenticado.limitePosicoesAtivas);
+     motorLoop.registrarCompraEnsaio({titularId:cliente.titularId,
+      pedidoId:'ETAPA4_AUTO_CREATE_CELULAR'});
+     await page.waitForFunction(({total,limite})=>
+      document.getElementById('loop03TotalIntegrado')?.textContent===
+       (total+1)+' / '+limite,
+      {total:antes,limite:estadoAutenticado.limitePosicoesAtivas},
+      {timeout:20000});
+     assert.equal(await page.locator('#conteudoFinanceiro').isVisible(),true,
+      'a posição é atualizada automaticamente sem navegar de aba');
+    }
     await contexto.close();
     if(item.nome==='celular'){
      console.log('MINHAS_POSICOES_AUTENTICADAS_PC_CELULAR_OK');
@@ -1610,7 +1674,7 @@ async function main(){
    assert.equal(await page.locator('#finSaldoPosicoes').innerText(),'—');
    const minimo=await page.locator('#conteudoFinanceiro .fin-nota').innerText();
    assert.match(minimo,/Valor mínimo para saque: R\$ 25,00 \(fixo\)/);
-   const blocoTopo=page.locator('#loop03IrPosicoesIntegrado');
+   const blocoTopo=page.locator('#loop03AbrirSeletorPosicoesIntegrado');
    await blocoTopo.click();
    assert.equal(await page.locator('#seletorPosicoesResumo').isVisible(),true,
     'seletor de posições abre sem sair do Financeiro');

@@ -254,3 +254,18 @@ test('Minhas Posições apresenta cada quantidade titular de 0/10 a 10/10',async
    quantidade+' / 10','quantidade do titular '+quantidade);
  }
 });
+
+test('o contador do Cliente acompanha criação e conclusão no conjunto ativo do snapshot',async()=>{
+ const x=cenario();
+ await x.contexto.atualizarCliente();
+ assert.equal(x.elementos.loop03TotalIntegrado.textContent,'0 / 10');
+ x.cliente.minhasPosicoes=[{numero:81001},{numero:81002}];
+ await x.contexto.atualizarCliente();
+ assert.equal(x.elementos.loop03TotalIntegrado.textContent,'2 / 10',
+  'posição criada no estado autenticado entra na contagem');
+ // Conclusão retira a posição do conjunto ativo publicado pelo motor.
+ x.cliente.minhasPosicoes=[{numero:81002}];
+ await x.contexto.atualizarCliente();
+ assert.equal(x.elementos.loop03TotalIntegrado.textContent,'1 / 10',
+  'posição concluída deixa de compor a contagem ativa');
+});

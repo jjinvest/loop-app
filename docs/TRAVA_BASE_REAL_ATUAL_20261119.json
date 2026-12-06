@@ -460,7 +460,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "78a6c5cf138bb029c41e56b52c003b9918f8292c"
+      "sha": "1fc6383ffe762eca6815077a19a3821b6aa81594"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -1308,7 +1308,7 @@
     },
     {
       "path": "src/producao/acabamento-botoes-real.css",
-      "sha": "e82de070eaba51020115f0d70d1675d6f9cebf07"
+      "sha": "03c5569b7b30e50979a191cad873652c3918f9e3"
     },
     {
       "path": "src/producao/aceite-posicao-azul-ensaio-sqlite.js",
@@ -1552,7 +1552,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "885c8b09ba758c7cd59ec23039216f9bcab83406"
+      "sha": "ea260e1a5e60cd9828b3d86c557ba8e2ab687827"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",
@@ -3376,11 +3376,11 @@
     },
     {
       "path": "test/placar-cliente-hora-real-escritorio.test.js",
-      "sha": "6e67d310d1997c6ff1fd8e33a69e13cb42a32822"
+      "sha": "7f53ecb153ed6b5fe450498348d89ab906420a8f"
     },
     {
       "path": "test/placar-compartilhado-cliente-operador-20261122.test.js",
-      "sha": "c4e0c54f3808010dd9b498ab5e1edcf77ca2afd2"
+      "sha": "9883eb7779ce1627d578a8bda294942bf4b52298"
     },
     {
       "path": "test/planejamento-vendas-fisicas-demo.test.js",

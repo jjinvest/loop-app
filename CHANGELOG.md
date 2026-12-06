@@ -1,3 +1,9 @@
+## [Em desenvolvimento] — 2026-12-06 — Minhas Posições do Cliente, Etapa 4
+
+- O quadro autenticado do Cliente mantém a contagem persistente das posições ativas do titular, com atualização pelo snapshot oficial do motor; a contagem não participa da virada diária. O resumo e a contagem ficam centralizados e continuam abrindo o seletor de posições.
+- “Ver minhas posições” passou a ser uma ação de rodapé que navega para a aba oficial, em todas as abas do escritório. A alteração só transforma o quadro na sessão autenticada do Cliente; ao entrar como Operador, a estrutura e o comportamento originais são restaurados. Nenhuma regra de contagem, dado ou configuração de produção foi alterada.
+- Foram adicionadas verificações autenticadas Chromium em desktop e celular para alinhamento, rodapé, todas as abas, navegação, abertura do seletor e atualização automática após criação. Testes direcionados locais: 63/63 aprovados; CI Linux completo e prova Chromium estão pendentes. Não publicado; aguardando aprovação.
+
 ## [Em desenvolvimento] — 2026-12-05 — Quadros do Cliente da Etapa 3
 
 - Conectada a contagem “Minhas Posições” exclusivamente à lista autenticada do titular no snapshot do motor; a posição selecionada exibe ID, ordem, nick, localização, indicações e estado individuais, atualizando ao escolher outra. Sem seleção, o quadro mostra traço.

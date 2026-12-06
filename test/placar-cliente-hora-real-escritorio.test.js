@@ -209,9 +209,10 @@ test('a virada para meia-noite de Brasília zera imediatamente os contadores di�
  assert.ok(inicio>=0&&fim>inicio,'encontrar o controle real do dia do Cliente');
  let agora=Date.parse('2026-11-23T02:59:59.000Z'),atualizacoes=0;
  const elementos=Object.fromEntries([
-  'painelConta','loop03Giros24Integrado','loop03LuzesHoraIntegrado'
+  'painelConta','loop03TotalIntegrado','loop03Giros24Integrado','loop03LuzesHoraIntegrado'
  ].map(id=>[id,{hidden:id==='painelConta'?false:undefined,
-  textContent:id==='loop03Giros24Integrado'?'8':'48 / 60'}]));
+  textContent:id==='loop03TotalIntegrado'?'3 / 10':
+   id==='loop03Giros24Integrado'?'8':'48 / 60'}]));
  const FakeDate=class extends Date{static now(){return agora;}};
  const ctx={modoOperadorAtual:false,Date:FakeDate,Intl,Math,Number,Object,
   $:id=>elementos[id],visorCatraca:{registrarAgenda(){}},
@@ -224,6 +225,8 @@ test('a virada para meia-noite de Brasília zera imediatamente os contadores di�
  ctx.verificar();
  assert.equal(elementos.loop03Giros24Integrado.textContent,'0');
  assert.equal(elementos.loop03LuzesHoraIntegrado.textContent,'0 / 00');
+ assert.equal(elementos.loop03TotalIntegrado.textContent,'3 / 10',
+  'posições ativas são permanentes e não pertencem aos contadores diários');
  assert.equal(atualizacoes,1);
 });
 

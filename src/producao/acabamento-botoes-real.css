@@ -1408,3 +1408,43 @@ body.loop03-modo-operador #adminFluxoAoVivoDados .loop03-distribuicao-partes>.lo
  .loop03-regulamento-leitura pre{font-size:.87rem;line-height:1.52}
  .loop03-regulamento-confirmar{width:100%}
 }
+
+/* Minhas Posições do CLIENTE: resumo centralizado e navegação no rodapé.
+   A transformação só existe na sessão autenticada de Cliente; o Operador
+   conserva integralmente seu botão e quadro originais. */
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03CardPosicoesIntegrado{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+ gap:0!important;min-width:0;box-sizing:border-box;text-align:center;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03AbrirSeletorPosicoesIntegrado{
+ appearance:none;-webkit-appearance:none;display:flex;flex:1 1 auto;flex-direction:column;
+ align-items:center;justify-content:center;gap:0;width:100%;min-width:0;min-height:0;
+ margin:0;padding:0 2px;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:inherit;
+ font:inherit;text-align:center;cursor:pointer;touch-action:manipulation;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03AbrirSeletorPosicoesIntegrado>small{
+ display:block;width:100%;margin:0;text-align:center;align-self:center;
+ overflow-wrap:normal;line-height:1.2;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03AbrirSeletorPosicoesIntegrado>strong{
+ display:block;width:100%;margin:5px 0 0;text-align:center;align-self:center;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado{
+ appearance:none;-webkit-appearance:none;display:flex;flex:0 0 auto;align-items:center;
+ justify-content:center;align-self:stretch;width:100%;min-width:0;min-height:28px;
+ margin:auto 0 0;padding:3px 5px;border:1px solid #947b55;border-radius:9px;
+ background:linear-gradient(110deg,#302719,#1b1a20);box-shadow:none;
+ color:#f4d58f;font:inherit;font-size:clamp(.58rem,1.7vw,.73rem);
+ font-weight:750;line-height:1.15;text-align:center;cursor:pointer;
+ touch-action:manipulation;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado>span{
+ display:block;width:100%;margin:0;color:inherit;font-size:inherit;line-height:inherit;
+ text-align:center;overflow-wrap:anywhere;
+}
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03AbrirSeletorPosicoesIntegrado:focus-visible,
+body.loop03-logado:not(.loop03-modo-operador) .cliente-integrado #loop03IrPosicoesIntegrado:focus-visible{
+ outline:2px solid #f1d08d;outline-offset:2px;position:relative;z-index:1;
+}

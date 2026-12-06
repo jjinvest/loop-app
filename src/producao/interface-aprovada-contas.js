@@ -1788,6 +1788,8 @@
   $('finConferenciaTitular')?.remove();
   const versao=++versaoEntradaOperador;
   cenarioDisponivel=false;visualTesteModulo=null;
+  fecharPopupReal();
+  restaurarQuadroMinhasPosicoesOriginal();
   modoOperadorAtual=true;csrf=null;
   direcionarAcessosAkitemm('operador');
   posicionarCampoFotoPerfil(true);
@@ -1903,6 +1905,7 @@
   $('conteudoConta').hidden=false;
   // A fonte é o endpoint autenticado do mesmo SQLite, não dados LAB.
   if(s.motorLoopInterno===true){
+   prepararQuadroMinhasPosicoesCliente();
    prepararAbasMotor();
    void carregarMotor();
   }
@@ -2480,7 +2483,55 @@
  function fecharPopupReal(){
   popupPosicoesRealAberto=false;
   $('seletorPosicoesResumo').hidden=true;
-  $('loop03IrPosicoesIntegrado').setAttribute('aria-expanded','false');
+  ($('loop03AbrirSeletorPosicoesIntegrado')||
+   $('loop03IrPosicoesIntegrado'))?.setAttribute('aria-expanded','false');
+ }
+ // No cliente, separar o resumo clicável do botão que leva à aba oficial.
+ // A conversão acontece somente após autenticar um titular LOOP; a estrutura
+ // original é restaurada ao entrar no perfil Operador.
+ function prepararQuadroMinhasPosicoesCliente(){
+  const original=$('loop03IrPosicoesIntegrado');
+  if(!original||$('loop03CardPosicoesIntegrado'))return;
+  const titulo=original.querySelector('small');
+  const total=$('loop03TotalIntegrado');
+  const acao=original.querySelector('span');
+  if(!titulo||!total||!acao)return;
+  const quadro=document.createElement('div');
+  quadro.id='loop03CardPosicoesIntegrado';
+  quadro.className='loop03-indicador loop03-quadro-posicoes';
+  const resumo=document.createElement('button');
+  resumo.type='button';
+  resumo.id='loop03AbrirSeletorPosicoesIntegrado';
+  resumo.className='loop03-abrir-seletor-posicoes';
+  resumo.setAttribute('aria-haspopup','dialog');
+  resumo.setAttribute('aria-expanded','false');
+  resumo.setAttribute('aria-controls','seletorPosicoesResumo');
+  resumo.setAttribute('aria-label','Selecionar uma das minhas posições');
+  resumo.append(titulo,total);
+  const ver=document.createElement('button');
+  ver.type='button';
+  ver.id='loop03IrPosicoesIntegrado';
+  ver.className='loop03-ver-posicoes';
+  ver.setAttribute('aria-label','Ver minhas posições');
+  ver.append(acao);
+  quadro.append(resumo,ver);
+  original.replaceWith(quadro);
+ }
+ function restaurarQuadroMinhasPosicoesOriginal(){
+  const quadro=$('loop03CardPosicoesIntegrado');
+  if(!quadro)return;
+  const titulo=quadro.querySelector('small');
+  const total=$('loop03TotalIntegrado');
+  const acao=quadro.querySelector('#loop03IrPosicoesIntegrado span');
+  if(!titulo||!total||!acao)return;
+  const original=document.createElement('button');
+  original.type='button';
+  original.id='loop03IrPosicoesIntegrado';
+  original.className='loop03-indicador';
+  original.setAttribute('aria-expanded','false');
+  original.setAttribute('aria-controls','seletorPosicoesResumo');
+  original.append(titulo,total,acao);
+  quadro.replaceWith(original);
  }
  // Dois indicadores exclusivamente de posições nas filas:
  // Cliente vê só A; operador vê A e B. Não é número de clientes distintos.
@@ -2926,22 +2977,30 @@
     $('tabuleiroVerPosicoesIntegrado').addEventListener('click',
    ()=>$('abaPosicoes').click());
       // A aba de pedidos usa o livro comercial deste titular, nunca o LAB.
-  // O placar superior seleciona uma posição sem mudar a aba atual.
-  const abrir=$('loop03IrPosicoesIntegrado'),popup=$('seletorPosicoesResumo');
-  abrir.addEventListener('click',()=>{
-   if(modoOperadorAtual){$('abaPosicoes').click();return;}
-   popupPosicoesRealAberto=!popupPosicoesRealAberto;
-   popup.hidden=!popupPosicoesRealAberto;
-   abrir.setAttribute('aria-expanded',String(popupPosicoesRealAberto));
-   if(popupPosicoesRealAberto)preencherPopupReal();
-  });
+  // O resumo mantém a seleção rápida; o botão no rodapé navega sempre
+  // para Minhas Posições. Delegação mantém os controles válidos após trocar
+  // entre sessões de Cliente e Operador sem afetar o quadro administrativo.
+  const popup=$('seletorPosicoesResumo');
   document.addEventListener('click',e=>{
-   if(popupPosicoesRealAberto&&!popup.contains(e.target)&&
-      !abrir.contains(e.target))fecharPopupReal();
+   const alvo=e.target?.closest?.(
+    '#loop03AbrirSeletorPosicoesIntegrado, #loop03IrPosicoesIntegrado');
+   if(alvo){
+    if(alvo.id==='loop03IrPosicoesIntegrado'||modoOperadorAtual){
+     fecharPopupReal();$('abaPosicoes')?.click();return;
+    }
+    popupPosicoesRealAberto=!popupPosicoesRealAberto;
+    popup.hidden=!popupPosicoesRealAberto;
+    alvo.setAttribute('aria-expanded',String(popupPosicoesRealAberto));
+    if(popupPosicoesRealAberto)preencherPopupReal();
+    return;
+   }
+   if(popupPosicoesRealAberto&&!popup.contains(e.target))fecharPopupReal();
   });
   document.addEventListener('keydown',e=>{
    if(popupPosicoesRealAberto&&e.key==='Escape'){
-    fecharPopupReal();abrir.focus();
+    fecharPopupReal();
+    ($('loop03AbrirSeletorPosicoesIntegrado')||
+     $('loop03IrPosicoesIntegrado'))?.focus();
    }
   });
   const seletor=$('seletorPosicaoMotor');
