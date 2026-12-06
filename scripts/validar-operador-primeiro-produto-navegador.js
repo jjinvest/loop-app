@@ -655,8 +655,10 @@ async function principal(){
   const capaFormulario=grupoFotos.locator('.akitemm-midia-slot[data-posicao="1"]');
   const excluirCapa=capaFormulario.locator('.akitemm-excluir-foto-formulario');
   await excluirCapa.waitFor({state:'visible'});
-  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario').count(),3,
-   'cada foto cadastrada, inclusive a capa, tem seu próprio × no formulário');
+  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario').count(),10,
+   'os dez espaços têm um controle individual, oculto até receber foto');
+  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
+   'cada foto cadastrada, inclusive a capa, mostra seu próprio ×');
   const geometriaX=await excluirCapa.evaluate(el=>{
    const b=el.getBoundingClientRect(),i=el.closest('.akitemm-foto-salva')
     .querySelector('img').getBoundingClientRect();
@@ -679,7 +681,7 @@ async function principal(){
   await capaFormulario.locator('.akitemm-foto-salva img').waitFor({state:'hidden'});
   await capaFormulario.getByText('Foto de capa removida. Foto 2 passa a ser a capa disponível.').waitFor();
   assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[2,3]);
-  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario').count(),2,
+  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),2,
    'a edição remove somente o X da imagem apagada e mantém as demais');
   const catalogoAposExclusao=await page.evaluate(async()=>fetch('/api/loja/catalogo',{
    credentials:'same-origin',cache:'no-store'}).then(r=>r.json()));
@@ -704,7 +706,7 @@ async function principal(){
   await page.locator('#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-alca-arrastar').click();
   const formularioReaberto=page.locator('#akitemmOperadorFotosReal');
   await formularioReaberto.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
-  assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario').count(),3,
+  assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
    'as três fotos e os controles de edição persistem após recarregar');
 
   // Visitante usa a MESMA vitrine real criada pelo operador,
