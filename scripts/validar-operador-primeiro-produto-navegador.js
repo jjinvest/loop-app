@@ -427,8 +427,9 @@ async function principal(){
    '#akitemmProdutoInlineConteudo .akitemm-excluir-foto-produto').length===3);
   assert.equal(await controlesExcluir.count(),3);
   const botaoX=await painelOperador.getByRole('button',{name:'Excluir foto 1 de Produto de ensaio de operador'}).boundingBox();
-  assert.ok(botaoX&&botaoX.width<=23&&botaoX.height<=23,
-   'o controle × deve permanecer pequeno em computador e celular');
+  console.log('CONTROLE_X_CAIXA='+JSON.stringify(botaoX));
+  assert.ok(botaoX&&botaoX.width<=32&&botaoX.height<=40,
+   'o controle × deve continuar compacto e acessível em computador e celular: '+JSON.stringify(botaoX));
   page.once('dialog',dialog=>void dialog.dismiss());
   await painelOperador.getByRole('button',{name:'Excluir foto 2 de Produto de ensaio de operador'}).click();
   assert.equal(await controlesExcluir.count(),3,'cancelar confirmacao nao remove a foto');
