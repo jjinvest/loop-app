@@ -15,6 +15,7 @@ const {chromium}=require('playwright');
 const {documentoParticipacao}=require('../src/producao/regulamento-participacao-loop-v1');
 const {gerarPngTeste}=require('./fixtures/gerar-png-teste');
 const {MotorLoopIntegradoSQLite}=require('../src/producao/motor-loop-integrado-sqlite');
+const {OperacaoCatracaAdminSQLite}=require('../src/producao/operacao-catraca-admin-sqlite');
 const {SessaoAdminComercialSQLite,COOKIE_ADMIN}=
  require('../src/producao/sessao-admin-comercial-sqlite');
 const {CatalogoMultiDistribuidoresSQLite}=
@@ -362,6 +363,7 @@ async function main(){
   hashPrivacidade:docs.privacidade.hash
  });
  const motorLoop=new MotorLoopIntegradoSQLite({banco});
+ const operacaoCatraca=new OperacaoCatracaAdminSQLite({banco,motor:motorLoop});
  motorLoop.registrarCompraEnsaio({
   titularId:cliente.titularId,pedidoId:'pedido-browser'
  });
@@ -486,7 +488,7 @@ async function main(){
   tesourariaEnsaio,
   aceitePosicaoAzulEnsaio:integradorComercialEnsaio,
   adminComercial:{auditoria,manutencao,catalogo,controle,sessoes,
-   classificacaoLoop,integradorComercialEnsaio,recuperacaoReservas}
+   operacaoCatraca,classificacaoLoop,integradorComercialEnsaio,recuperacaoReservas}
  });
  let browser=null;
  try{

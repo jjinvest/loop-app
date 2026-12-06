@@ -460,7 +460,7 @@
     },
     {
       "path": "scripts/validar-identidade-real-navegador.js",
-      "sha": "94418678f896c5fd962ad950f37139b6d5e9ee46"
+      "sha": "4c2a370a643e3caf6b0de293793413cb041acb71"
     },
     {
       "path": "scripts/validar-jornada-loja-cores-browser.js",
@@ -1552,7 +1552,7 @@
     },
     {
       "path": "src/producao/interface-aprovada-contas.js",
-      "sha": "45bc53039ae582599be1cfdc2a97da28fb03e091"
+      "sha": "885c8b09ba758c7cd59ec23039216f9bcab83406"
     },
     {
       "path": "src/producao/interface-aprovada-loja.js",

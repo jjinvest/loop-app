@@ -2515,7 +2515,7 @@
   const vaga=/^VAGA_([1-6])$/.exec(p?.local||'');
   const local=p?.local==='CENTRO'?'Centro':vaga?'Vaga '+vaga[1]:
    p?.fila==='A'||p?.fila==='B'?'Fila '+p.fila:
-    p?.local==='EM_REVISAO_PSP'?'Em revisão':'Aguardando definição';
+    p?.local==='EM_REVISAO_PSP'?'Em revisão':'Fila aguardando definição';
   const estado=p?.estadoAdesao==='CONFIRMADA'?'Confirmada':
    p?.estadoAdesao==='ACEITE_ENSAIO'?'Aceite registrado · validação pendente':
    p?.estadoAdesao==='REVISAR_PSP'?'Pedido em revisão':'Aguardando confirmação';
