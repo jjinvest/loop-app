@@ -467,7 +467,7 @@ async function principal(){
   const imagemOperador=page.locator(
    '#catalogoLojaLoop [data-produto-id="primeiro-produto"] .akitemm-imagem-produto img');
   await imagemOperador.scrollIntoViewIfNeeded();
-  const capaOperador=await imagemOperador.evaluate(async img=>{
+  let capaOperador=await imagemOperador.evaluate(async img=>{
    await img.decode();
    return {url:new URL(img.src).pathname,
     largura:img.naturalWidth,altura:img.naturalHeight};
@@ -708,6 +708,11 @@ async function principal(){
   await formularioReaberto.getByRole('heading',{name:'Editar produto · AKITEMM'}).waitFor();
   assert.equal(await formularioReaberto.locator('.akitemm-excluir-foto-formulario:visible').count(),3,
    'as três fotos e os controles de edição persistem após recarregar');
+  capaOperador=await imagemOperador.evaluate(async img=>{
+   await img.decode();
+   return {url:new URL(img.src).pathname,
+    largura:img.naturalWidth,altura:img.naturalHeight};
+  });
 
   // Visitante usa a MESMA vitrine real criada pelo operador,
   // mas não recebe controles de administração nem consegue editar.
