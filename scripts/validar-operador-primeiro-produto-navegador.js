@@ -721,8 +721,8 @@ async function principal(){
   await slotFoto3.locator('.akitemm-foto-salva img').waitFor({state:'hidden'});
   await slotFoto3.getByText('Foto 3 removida do catálogo.').waitFor();
   assert.deepEqual(midia.fotos.listar('primeiro-produto').fotos.map(f=>f.posicao),[4]);
-  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),2,
-   'a edição remove somente o X da imagem apagada e mantém as demais');
+  assert.equal(await grupoFotos.locator('.akitemm-excluir-foto-formulario:visible').count(),1,
+   'a edição remove somente o X da imagem apagada e mantém o da foto restante');
   const catalogoAposExclusao=await page.evaluate(async()=>fetch('/api/loja/catalogo',{
    credentials:'same-origin',cache:'no-store'}).then(r=>r.json()));
   assert.deepEqual(catalogoAposExclusao.produtos.find(x=>x.produtoId==='primeiro-produto')
