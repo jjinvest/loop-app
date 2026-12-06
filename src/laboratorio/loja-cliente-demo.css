@@ -464,6 +464,10 @@ body.akitemm-loja{background:#071018;color:#f0f2f6;font-family:system-ui,-apple-
  background:#14212b;border:1px solid #a18a62;border-radius:7px;cursor:pointer;
 }
 .akitemm-detalhe-miniaturas img{width:100%;height:100%;object-fit:contain}
+.akitemm-detalhe-miniatura-operador{position:relative;flex:0 0 59px;width:59px;height:54px}
+.akitemm-detalhe-miniatura-operador>.akitemm-miniatura-selecionar{display:block;width:59px;height:54px}
+.akitemm-detalhe-miniaturas .akitemm-excluir-foto-produto{position:absolute;z-index:1;top:-6px;right:-6px;display:grid;place-items:center;width:21px!important;min-width:21px!important;height:21px!important;padding:0!important;border:1px solid #f0d28f;border-radius:50%;background:#17232b;color:#fff;font-size:16px;font-weight:800;line-height:1;cursor:pointer;touch-action:manipulation}
+.akitemm-excluir-foto-status:empty{display:none}
 .akitemm-detalhe-informacoes{display:flex;flex-direction:column;gap:10px;min-width:0}
 .akitemm-detalhe-informacoes section{border-top:1px solid #37414c;padding-top:10px}
 .akitemm-detalhe-informacoes h3,.akitemm-detalhe-avaliacoes h3{

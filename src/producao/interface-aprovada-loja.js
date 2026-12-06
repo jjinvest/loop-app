@@ -925,12 +925,27 @@
      destaque.className='akitemm-detalhe-foto-principal';
      destaque.src=fotos[0].url;destaque.alt='Foto principal de '+p.titulo;
      galeria.append(destaque);
-     if(fotos.length>1){
+     if(fotos.length>1||operadorAtivo){
       const miniaturas=document.createElement('div');
       miniaturas.className='akitemm-detalhe-miniaturas';
+      const estadoExclusao=document.createElement('p');
+      estadoExclusao.className='akitemm-excluir-foto-status';
+      estadoExclusao.setAttribute('role','status');
+      const sincronizarCatalogoFoto=principalFoto=>{
+       const card=[...document.querySelectorAll(
+        '#catalogoLojaLoop [data-produto-id]')]
+        .find(x=>x.dataset.produtoId===p.produtoId);
+       const imagemCard=card?.querySelector('.akitemm-imagem-produto img');
+       if(principalFoto){
+        if(imagemCard)imagemCard.src=principalFoto.url;
+       }else imagemCard?.remove();
+      };
       for(const foto of fotos){
+       const item=operadorAtivo?document.createElement('div'):null;
+       if(item)item.className='akitemm-detalhe-miniatura-operador';
        const troca=document.createElement('button');
        troca.type='button';
+       troca.className='akitemm-miniatura-selecionar';
        troca.setAttribute('aria-label','Ver foto '+foto.posicao+' de '+p.titulo);
        const mini=document.createElement('img');
        mini.src=foto.url;mini.alt='Foto '+foto.posicao;
@@ -939,9 +954,74 @@
         destaque.src=foto.url;
         destaque.alt='Foto '+foto.posicao+' de '+p.titulo;
        });
-       miniaturas.append(troca);
+       if(operadorAtivo){
+        const excluir=document.createElement('button');
+        excluir.type='button';excluir.className='akitemm-excluir-foto-produto';
+        excluir.textContent='×';
+        excluir.setAttribute('aria-label','Excluir foto '+foto.posicao+
+         ' de '+p.titulo);
+        excluir.title='Excluir esta foto';
+        excluir.addEventListener('click',async ev=>{
+         ev.preventDefault();ev.stopPropagation();
+         if(!operadorAtivo||!window.confirm('Excluir somente a foto '+
+          foto.posicao+' de "'+p.titulo+'"? O produto e as outras fotos serão preservados.'))
+          return;
+         excluir.disabled=true;estadoExclusao.textContent='Excluindo foto…';
+         try{
+          const sessao=await pegar('/api/admin/comercial/sessao');
+          if(typeof sessao.csrfToken!=='string'||sessao.csrfToken.length<24)
+           throw Error('SESSAO_OPERADOR_INVALIDA');
+          const galeriaAtual=await pegar('/api/admin/catalogo-midia/produtos/'+
+           encodeURIComponent(p.produtoId)+'/fotos');
+          const fotoAtual=galeriaAtual.fotos?.find(x=>x.posicao===foto.posicao);
+          if(!Number.isSafeInteger(fotoAtual?.versao)||fotoAtual.versao<1)
+           throw Error('FOTO_NAO_ENCONTRADA');
+          const resposta=await fetch('/api/admin/catalogo-midia/produtos/'+
+           encodeURIComponent(p.produtoId)+'/fotos/'+foto.posicao,{
+           method:'DELETE',credentials:'same-origin',cache:'no-store',
+           headers:{'Content-Type':'application/json',
+            'X-Loop-Admin-Csrf':sessao.csrfToken},
+           body:JSON.stringify({revisaoEsperada:fotoAtual.versao})
+          });
+          const resultado=await resposta.json().catch(()=>({}));
+          if(!resposta.ok||resultado.excluida!==true||
+             resultado.produtoId!==p.produtoId||
+             !Array.isArray(resultado.fotos))
+           throw Error(resultado.erro||'FOTO_NAO_EXCLUIDA');
+          const restantes=resultado.fotos.filter(x=>
+           Number.isSafeInteger(x?.posicao)&&x.posicao>=1&&x.posicao<=10&&
+           x.url==='/api/loja/produtos/'+p.produtoId+'/foto/'+x.posicao
+          ).sort((a,b)=>a.posicao-b.posicao);
+          const principal=restantes.find(x=>x.posicao===1)||restantes[0]||null;
+          p.fotos=restantes;
+          item.remove();
+          if(foto.posicao===1||
+             destaque.getAttribute('src')===foto.url){
+           if(principal){
+            destaque.src=principal.url;
+            destaque.alt='Foto principal de '+p.titulo;
+           }else{
+            destaque.remove();
+            const semFoto=document.createElement('p');
+            semFoto.className='akitemm-fotos-indisponiveis';
+            semFoto.textContent='Fotografias ainda não disponíveis.';
+            galeria.insertBefore(semFoto,galeria.firstChild);
+           }
+          }
+          if(!restantes.length)miniaturas.remove();
+          sincronizarCatalogoFoto(principal);
+          estadoExclusao.textContent='Foto removida do catálogo.';
+         }catch(e){
+          estadoExclusao.textContent='Não foi possível excluir a foto: '+
+           (e.message||'FOTO_EXCLUSAO_INDISPONIVEL');
+          excluir.disabled=false;
+         }
+        });
+        item.append(troca,excluir);miniaturas.append(item);
+       }else miniaturas.append(troca);
       }
-      galeria.append(miniaturas);
+      if(operadorAtivo)galeria.append(miniaturas,estadoExclusao);
+      else galeria.append(miniaturas);
      }
     }else{
      const aviso=document.createElement('p');

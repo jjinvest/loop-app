@@ -1,3 +1,9 @@
+## [Em desenvolvimento] — 2026-12-06 — Gestão individual de fotos AKITEMM, Etapa 7
+
+- Na galeria de detalhes, somente a sessão autenticada do Operador recebe o botão × em cada miniatura. A ação pede confirmação e remove a foto da galeria ativa do catálogo persistente por revisão esperada e CSRF; a API recusa cliente/visitante, chamadas sem Operador e chamadas sem CSRF.
+- A exclusão preserva produto, descrição, preços, configuração, demais fotos e versões imutáveis do histórico. Quando a foto principal (posição 1) é removida, a próxima foto ativa vira a capa no detalhe, no catálogo e após recarregar. Reutilizar a posição continua a sequência de versões.
+- Foram adicionados testes SQLite/HTTP isolados para confirmação, permissões, conflito de revisão, exclusão, persistência, fallback e preservação do histórico. A prova Chromium existente cobre a operação autenticada em celular e computador e a ausência de botão/acesso à API para Cliente autenticado e Visitante. Checks CI aguardando execução no GitHub Actions; sem publicação, aguardando aprovação.
+
 ## [Em desenvolvimento] — 2026-12-06 — Ajuste do encaixe da vaga 3, Etapa 5
 
 - Somente o círculo externo da vaga 3 da Distribuição recebe fundo branco puro (#FFFFFF) e borda clara, no acabamento de produção compartilhado por Cliente, Operador e Visitante. O ajuste não redefine a bola interna; a cor e identidade dinâmica continuam vindo do renderer oficial.

@@ -12,11 +12,13 @@ function montarRotasCatalogoMidiaOperador({
  autorizarOperador,validarCsrf
 }={}){
  if(typeof app?.get!=='function'||typeof app?.post!=='function'||
+    typeof app?.delete!=='function'||
     !catalogoMidia||typeof catalogoMidia.repo?.buscar!=='function'||
     typeof catalogoMidia.repo?.listar!=='function'||
     typeof catalogoMidia.fotos?.salvar!=='function'||
     typeof catalogoMidia.fotos?.listar!=='function'||
     typeof catalogoMidia.fotos?.abrir!=='function'||
+    typeof catalogoMidia.fotos?.remover!=='function'||
     catalogoMidia.fotos.banco!==catalogoMidia.repo.banco||
     (catalogoPrincipal!==null&&(
      typeof catalogoPrincipal?.listarProdutosAdministrativos!=='function'||
@@ -553,6 +555,38 @@ function montarRotasCatalogoMidiaOperador({
      msg==='FOTO_PRODUTO_NAO_ENCONTRADO'?404:
      /FOTO_.*INVALID|IMAGEM_|MIME_/.test(msg)?400:503;
     return res.status(code).json({erro:code===503?'FOTO_REAL_INDISPONIVEL':msg});
+   }
+  });
+ app.delete('/api/admin/catalogo-midia/produtos/:produtoId/fotos/:posicao',
+  autorizarOperador,validarCsrf,verificarId,(req,res)=>{
+   const id=req.params.produtoId,posicao=Number(req.params.posicao);
+   const body=req.body;
+   if(!req.is('application/json')||!body||Array.isArray(body)||
+      Object.keys(body).sort().join(',')!=='revisaoEsperada'||
+      !Number.isSafeInteger(body.revisaoEsperada)||body.revisaoEsperada<1)
+    return res.status(400).json({erro:'FOTO_EXCLUSAO_PARAMETROS_INVALIDOS'});
+   try{
+    if(!existe(id))
+     return res.status(404).json({erro:'PRODUTO_NAO_ENCONTRADO'});
+    const removida=catalogoMidia.fotos.remover({
+     produtoId:id,posicao,revisaoEsperada:body.revisaoEsperada
+    });
+    const fotos=catalogoMidia.fotos.listar(id).fotos.map(f=>({
+     posicao:f.posicao,versao:f.versao,mime:f.mime,bytes:f.bytes,
+     url:urlFoto(id,f.posicao)
+    }));
+    return res.json({produtoId:id,posicao,excluida:removida.excluida,
+     versao:removida.versao,fotos,
+     fotoPrincipal:fotos.find(f=>f.posicao===1)||fotos[0]||null,
+     origem:'CATALOGO_REAL_PERSISTENTE',checkoutReal:false
+    });
+   }catch(e){
+    const codigo=e?.codigo||'FOTO_EXCLUSAO_INDISPONIVEL';
+    const status=codigo==='FOTO_CONFLITO_REVISAO'?409:
+     codigo==='FOTO_NAO_ENCONTRADA'||codigo==='FOTO_PRODUTO_NAO_ENCONTRADO'?404:
+     /INVALID/.test(codigo)?400:503;
+    return res.status(status).json({erro:status===503?
+     'FOTO_EXCLUSAO_INDISPONIVEL':codigo});
    }
   });
  // Vídeo de demonstração opcional, independente de fotos e de pagamentos.

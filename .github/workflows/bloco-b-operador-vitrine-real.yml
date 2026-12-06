@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/loop-integracao-acoplada-20261118
+      - desenvolvimento
     paths:
       - 'scripts/validar-operador-primeiro-produto-navegador.js'
       - 'src/producao/operador-loja-fotos-real.js'
@@ -26,6 +27,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   operador:
+    strategy:
+      fail-fast: false
+      matrix:
+        computador: [false, true]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -44,5 +49,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verificar sintaxe
         run: node --check scripts/validar-operador-primeiro-produto-navegador.js
-      - name: Verificar zero produtos - cadastrar - foto - publicar sem checkout
+      - name: Verificar fotos e permissões em celular/computador
+        env:
+          AKITEMM_PC_PROVA: ${{ matrix.computador && '1' || '0' }}
         run: node scripts/validar-operador-primeiro-produto-navegador.js

@@ -11,7 +11,7 @@ test('API exige classificação explícita, capa e preço; opcionais não bloque
  let explicita=false,fotos=[],preco=null,publicacoes=0;
  const banco={};
  const midia={repo:{banco,buscar:()=>({id:'produto'}),listar:()=>[]},
-  fotos:{banco,salvar:()=>{},listar:()=>({fotos}),abrir:()=>{}},
+  fotos:{banco,salvar:()=>{},listar:()=>({fotos}),abrir:()=>{},remover:()=>({excluida:true})},
   video:{estado:()=>({arquivoAnexado:true}),abrir:()=>({conteudo:Buffer.alloc(1024,7)})}};
  montarRotasCatalogoMidiaOperador({app,catalogoMidia:midia,
   catalogoPrincipal:{listarProdutosAdministrativos:()=>[],buscarProdutoAdministrativo:()=>({produtoId:'produto'}),
@@ -91,4 +91,51 @@ test('galeria profissional oferece dez fotos, capa, vídeo opcional e validaçã
  const edicao=js.slice(js.indexOf('async function abrirProduto(id)'));
  assert.match(edicao,/const entrega=camposEntrega\(form\)/);
  assert.match(edicao,/foto\.carregar\(galeriaSalva\.fotos\)/);
+});
+
+test('exclusao de foto exige Operador e CSRF, preserva produto e historico e persiste a capa substituta',async t=>{
+ const express=require('express'),{once}=require('node:events');
+ const {DatabaseSync}=require('node:sqlite');
+ const {FotosProdutoCandidatoSQLite}=require('../src/domain/fotos-produto-candidato-sqlite');
+ const {gerarPngTeste}=require('../scripts/fixtures/gerar-png-teste');
+ const {montarRotasCatalogoMidiaOperador}=require('../src/producao/rotas-catalogo-midia-operador');
+ const banco=new DatabaseSync(':memory:');t.after(()=>banco.close());
+ const produto={id:'produto-teste',titulo:'Produto preservado',preco:12500,descricao:'Descricao original',configuracao:{ativo:true}};
+ const repo={banco,buscar:id=>id===produto.id?produto:null,listar:()=>[produto]};
+ const fotos=new FotosProdutoCandidatoSQLite({banco,catalogo:{buscar:async id=>repo.buscar(id)},permitirIdComercial:true});
+ const png=gerarPngTeste();
+ await fotos.salvar({produtoId:produto.id,posicao:1,bytes:png,mime:'image/png',revisaoEsperada:0});
+ await fotos.salvar({produtoId:produto.id,posicao:2,bytes:png,mime:'image/png',revisaoEsperada:0});
+ const app=express();app.use(express.json());
+ montarRotasCatalogoMidiaOperador({app,catalogoMidia:{repo,fotos},
+  autorizarOperador:(req,res,next)=>req.get('x-perfil')==='operador'?next():res.sendStatus(401),
+  validarCsrf:(req,res,next)=>req.get('x-csrf')==='csrf-de-teste'?next():res.sendStatus(403)});
+ const srv=app.listen(0,'127.0.0.1');await once(srv,'listening');
+ t.after(()=>new Promise(resolve=>srv.close(resolve)));
+ const base='http://127.0.0.1:'+srv.address().port+'/api/admin/catalogo-midia/produtos/'+produto.id;
+ const corpo={revisaoEsperada:1};
+ for(const perfil of ['cliente','visitante','']){
+  const headers={'Content-Type':'application/json',...(perfil?{'x-perfil':perfil}:{})};
+  assert.equal((await fetch(base+'/fotos/1',{method:'DELETE',headers,body:JSON.stringify(corpo)})).status,401);
+ }
+ assert.equal((await fetch(base+'/fotos/1',{method:'DELETE',headers:{'Content-Type':'application/json','x-perfil':'operador'},body:JSON.stringify(corpo)})).status,403);
+ const headers={'Content-Type':'application/json','x-perfil':'operador','x-csrf':'csrf-de-teste'};
+ const stale=await fetch(base+'/fotos/1',{method:'DELETE',headers,body:JSON.stringify({revisaoEsperada:9})});
+ assert.equal(stale.status,409);
+ const removida=await fetch(base+'/fotos/1',{method:'DELETE',headers,body:JSON.stringify(corpo)});
+ assert.equal(removida.status,200);
+ const resultado=await removida.json();
+ assert.equal(resultado.excluida,true);assert.equal(resultado.produtoId,produto.id);
+ assert.equal(resultado.fotoPrincipal.posicao,2);
+ assert.deepEqual(resultado.fotos.map(f=>f.posicao),[2]);
+ assert.equal((await fetch(base+'/foto/1',{headers:{'x-perfil':'operador'}})).status,404);
+ assert.equal((await fetch(base+'/foto/2',{headers:{'x-perfil':'operador'}})).status,200);
+ const reaberta=new FotosProdutoCandidatoSQLite({banco,catalogo:{buscar:async id=>repo.buscar(id)},permitirIdComercial:true});
+ assert.deepEqual(reaberta.listar(produto.id).fotos.map(f=>f.posicao),[2]);
+ assert.equal(banco.prepare('SELECT COUNT(*) AS n FROM akitemm_fotos_produto_versoes_lab').get().n,2,
+  'o historico imutavel das fotos deve ser preservado');
+ assert.deepEqual(repo.buscar(produto.id),produto);
+ const recriada=await reaberta.salvar({produtoId:produto.id,posicao:1,bytes:png,mime:'image/png',revisaoEsperada:0});
+ assert.equal(recriada.versao,2,'reutilizar vaga continua a versao historica');
+ assert.deepEqual(reaberta.listar(produto.id).fotos.map(f=>f.posicao),[1,2]);
 });

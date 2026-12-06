@@ -57,7 +57,8 @@ function preparar(t,{semClassificacao=false,comMidia=false}={}){
  const catalogoMidia=comMidia?{
   repo:{banco,buscar:()=>null,buscarRegistro:()=>null,listar:()=>[]},
   fotos:{banco,salvar:async()=>({versao:1}),listar:()=>({fotos:fotosMidia}),
-   abrir:()=>({mime:'image/png',dados:Buffer.from('capa')})}
+   abrir:()=>({mime:'image/png',dados:Buffer.from('capa')}),
+   remover:()=>({excluida:true})}
  }:null;
  const adminComercial={catalogo,controle,sessoes,auditoria,manutencao};
  if(classificacaoLoop)adminComercial.classificacaoLoop=classificacaoLoop;

@@ -76,19 +76,50 @@ class FotosProdutoCandidatoSQLite{
     this.banco.exec('COMMIT');
     return {produtoId,posicao,versao,repetido:true};
    }
+   // As versões permanecem imutáveis mesmo quando a foto é retirada da
+   // galeria ativa. Ao reutilizar a posição, continue a sequência histórica.
+   const ultimaVersao=this.banco.prepare([
+    'SELECT COALESCE(MAX(versao),0) AS versao',
+    'FROM akitemm_fotos_produto_versoes_lab',
+    'WHERE produto_id=? AND posicao=?'
+   ].join(' ')).get(produtoId,posicao).versao;
+   const novaVersao=ultimaVersao+1;
    this.banco.prepare([
     'INSERT INTO akitemm_fotos_produto_versoes_lab',
     '(produto_id,posicao,versao,sha256,mime,bytes,conteudo,criado_em)',
     'VALUES(?,?,?,?,?,?,?,?)'
-   ].join(' ')).run(produtoId,posicao,versao+1,hash,limpa.mime,
+   ].join(' ')).run(produtoId,posicao,novaVersao,hash,limpa.mime,
     limpa.dados.length,limpa.dados,new Date().toISOString());
    this.banco.prepare([
     'INSERT INTO akitemm_fotos_produto_atuais_lab(produto_id,posicao,versao)',
     'VALUES(?,?,?) ON CONFLICT(produto_id,posicao)',
     'DO UPDATE SET versao=excluded.versao'
-   ].join(' ')).run(produtoId,posicao,versao+1);
+   ].join(' ')).run(produtoId,posicao,novaVersao);
    this.banco.exec('COMMIT');
-   return {produtoId,posicao,versao:versao+1,repetido:false};
+   return {produtoId,posicao,versao:novaVersao,repetido:false};
+  }catch(e){this.banco.exec('ROLLBACK');throw e;}
+ }
+ remover({produtoId,posicao,revisaoEsperada}={}){
+  this._validar(produtoId,posicao);
+  if(!Number.isSafeInteger(revisaoEsperada)||revisaoEsperada<1)
+   falha('FOTO_REVISAO_INVALIDA');
+  this.banco.exec('BEGIN IMMEDIATE');
+  try{
+   const atual=this.banco.prepare([
+    'SELECT versao FROM akitemm_fotos_produto_atuais_lab',
+    'WHERE produto_id=? AND posicao=?'
+   ].join(' ')).get(produtoId,posicao);
+   if(!atual)falha('FOTO_NAO_ENCONTRADA');
+   if(atual.versao!==revisaoEsperada)falha('FOTO_CONFLITO_REVISAO');
+   const removida=this.banco.prepare([
+    'DELETE FROM akitemm_fotos_produto_atuais_lab',
+    'WHERE produto_id=? AND posicao=? AND versao=?'
+   ].join(' ')).run(produtoId,posicao,revisaoEsperada);
+   if(removida.changes!==1)falha('FOTO_CONFLITO_REVISAO');
+   const fotos=this.listar(produtoId).fotos;
+   this.banco.exec('COMMIT');
+   return {produtoId,posicao,excluida:true,versao:revisaoEsperada,
+    proximaFoto:fotos.find(f=>f.posicao===1)||fotos[0]||null};
   }catch(e){this.banco.exec('ROLLBACK');throw e;}
  }
  abrir(id,posicao){

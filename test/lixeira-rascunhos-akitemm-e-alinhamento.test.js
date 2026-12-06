@@ -214,7 +214,7 @@ test('rota real remove vários rascunhos distintos, preserva publicados e exige 
  const midia={
   repo:{banco:db,buscar:()=>null,listar:()=>[],
    buscarRegistro:()=>null,arquivarRascunho:()=>{throw Error('nao deve ser chamado');}},
-  fotos:{banco:db,salvar:()=>{},listar:()=>({fotos:[]}),abrir:()=>{}}
+  fotos:{banco:db,salvar:()=>{},listar:()=>({fotos:[]}),abrir:()=>{},remover:()=>({excluida:true})}
  };
  const app=express();app.use(express.json());
  const auth=(req,res,next)=>req.get('x-operador')==='sim'?next():
