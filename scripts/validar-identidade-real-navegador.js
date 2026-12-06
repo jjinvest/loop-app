@@ -1378,6 +1378,14 @@ async function main(){
     'Listas de fila com rolagem independente para dez ou mais posições');
    const relogio=page.locator('#relogioTabuleiroIntegrado');
    await relogio.waitFor({state:'visible'});
+   const estadoRelogioCliente=await page.evaluate(async()=>{
+    const r=await fetch('/api/loop/estado',{credentials:'same-origin',cache:'no-store'});
+    const d=await r.json();
+    return {status:r.status,agenda:d.agenda,visor:document.getElementById('relogioTabuleiroIntegrado')?.innerText,
+     titulo:document.getElementById('tituloRelogioTabuleiro')?.innerText,
+     estado:document.getElementById('estadoRelogioTabuleiro')?.innerText};
+   });
+   console.log('E2E_RELOGIO_CLIENTE='+JSON.stringify(estadoRelogioCliente));
    assert.equal(await relogio.innerText(),'--:--',
     'sem agenda homologada nao anunciar contagem ficticia');
    assert.match(await page.locator('#tituloRelogioTabuleiro').innerText(),
