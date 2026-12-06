@@ -43,6 +43,7 @@ const {TABELAS_COMERCIAIS,validarRecuperacaoComercial}=
 const {TABELAS_TESOURARIA_ENSAIO,TesourariaModularEnsaioSQLite}=
  require('./tesouraria-modular-ensaio-sqlite');
 const TABELA_FOTO_OPERADOR_REAL='loop_real_operador_foto_perfil';
+const TABELA_CURTIDAS_PRODUTO='akitemm_produto_curtidas';
 const TABELAS_DOURADAS=Object.freeze(['loop_real_douradas_operador']);
 const MAGIC=Buffer.from('LOOPREALBKP1','ascii');
 const HEADER=40,TAG=16;
@@ -194,9 +195,21 @@ function validarIdentidade(arquivo){
    ...TABELAS_TESOURARIA_ENSAIO,
    ...TABELAS_PROMOCAO_ENSAIO,...TABELAS_LOTES_ENSAIO,
    ...TABELAS_PREFLIGHT,...TABELAS_RECUPERACAO,...TABELAS_LIVRO,
-   ...TABELAS_OUTBOX_COMPRA,...TABELAS_DOURADAS,TABELA_FOTO_OPERADOR_REAL];
+   ...TABELAS_OUTBOX_COMPRA,...TABELAS_DOURADAS,TABELA_FOTO_OPERADOR_REAL,
+   TABELA_CURTIDAS_PRODUTO];
   if(lista.some(x=>!todos.includes(x)))
    falha('BACKUP_IDENTIDADE_NAO_COBRE_TABELAS_COMERCIAIS');
+  if(lista.includes(TABELA_CURTIDAS_PRODUTO)){
+   const colunas=b.prepare('PRAGMA table_info('+TABELA_CURTIDAS_PRODUTO+')').all();
+   const fk=b.prepare('PRAGMA foreign_key_list('+TABELA_CURTIDAS_PRODUTO+')').all();
+   if(colunas.map(x=>x.name).join(',')!=='produto_id,titular_id,criado_em'||
+      colunas[0].pk!==1||colunas[1].pk!==2||colunas[2].pk!==0||
+      !fk.some(x=>x.table==='loop_real_contas'&&x.from==='titular_id'&&
+       x.to==='id'&&x.on_delete==='RESTRICT')||
+      b.prepare('SELECT 1 FROM '+TABELA_CURTIDAS_PRODUTO+
+       ' WHERE length(produto_id) NOT BETWEEN 1 AND 80 OR criado_em<=0 LIMIT 1').get())
+    falha('BACKUP_INTERACOES_PRODUTO_ESTRUTURA_INVALIDA');
+  }
   // As douradas operacionais entram no MESMO backup de identidade/motor.
   // Uma linha sem posição dourada no snapshot impede backup e recuperação.
   if(lista.includes('loop_real_douradas_operador')){

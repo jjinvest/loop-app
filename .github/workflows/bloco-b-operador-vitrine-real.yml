@@ -16,6 +16,7 @@ on:
       - 'src/candidato/vitrine-horizontal.css'
       - 'test/interacoes-produto-akitemm-sqlite.test.js'
       - 'test/entrada-real-catalogo-midia-conta-unica.test.js'
+      - 'test/backup-identidade-real-restauracao.test.js'
       - '.github/workflows/bloco-b-operador-vitrine-real.yml'
   pull_request:
     paths:

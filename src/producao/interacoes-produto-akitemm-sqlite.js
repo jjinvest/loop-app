@@ -57,25 +57,17 @@ class InteracoesProdutoAkitemmSQLite{
    }
   }
   const curtidas=this.banco.prepare([
-   'SELECT produto_id,COUNT(*) AS total FROM akitemm_produto_curtidas',
+   'SELECT produto_id,COUNT(*) AS total,',
+   'MAX(CASE WHEN titular_id=? THEN 1 ELSE 0 END) AS minha',
+   'FROM akitemm_produto_curtidas',
    'WHERE produto_id IN ('+ids.map(()=>'?').join(',')+') GROUP BY produto_id'
-  ].join(' ')).all(...ids);
+  ].join(' ')).all(titularId,...ids);
   for(const row of curtidas){
    const item=resultado.get(row.produto_id);
-   if(!item||!Number.isSafeInteger(row.total)||row.total<0)
+   if(!item||!Number.isSafeInteger(row.total)||row.total<0||
+      ![0,1].includes(row.minha))
     falhar('INTERACOES_PRODUTO_CURTIDAS_INVALIDAS');
-   item.curtidas=row.total;
-  }
-  if(titularId!==null){
-   const minhas=this.banco.prepare([
-    'SELECT produto_id FROM akitemm_produto_curtidas',
-    'WHERE titular_id=? AND produto_id IN ('+ids.map(()=>'?').join(',')+')'
-   ].join(' ')).all(titularId,...ids);
-   for(const row of minhas){
-    const item=resultado.get(row.produto_id);
-    if(!item)falhar('INTERACOES_PRODUTO_TITULAR_FORA_DO_CATALOGO');
-    item.curtidoPeloCliente=true;
-   }
+   item.curtidas=row.total;item.curtidoPeloCliente=row.minha===1;
   }
   return resultado;
  }

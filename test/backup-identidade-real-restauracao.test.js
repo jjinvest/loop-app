@@ -21,6 +21,8 @@ const {ManutencaoComercialSQLite}=
 const {validarIdentidade,criarBackupIdentidadeReal,
  restaurarBackupIdentidadeReal}=
  require('../src/producao/backup-identidade-real');
+const {InteracoesProdutoAkitemmSQLite}=
+ require('../src/producao/interacoes-produto-akitemm-sqlite');
 const TEXTO='Consentimento fictício somente para prova técnica de recuperação. '+
  'Cadastro de identidade do Escritório LOOP e AKITEMM sem dinheiro nem posições reais.';
 function fixture(t){
@@ -55,6 +57,29 @@ async function cadastrar(x,nick,email,cpf=null){
   hashPrivacidade:d.privacidade.hash
  });
 }
+
+test('backup e restauração isolada conservam curtidas por titular e total do produto',async t=>{
+ if(process.platform==='android')return t.skip('restauração SQLite com hardlink exige runner Linux');
+ const x=fixture(t);
+ const a=await cadastrar(x,'AnaLike','ana-like@example.invalid');
+ const b=await cadastrar(x,'BiaLike','bia-like@example.invalid');
+ const likes=new InteracoesProdutoAkitemmSQLite({banco:x.banco,agora:()=>Date.now()});
+ likes.definirCurtida({produtoId:'produto-teste',titularId:a.titularId,curtido:true});
+ likes.definirCurtida({produtoId:'produto-teste',titularId:b.titularId,curtido:true});
+ assert.equal(validarIdentidade(x.arquivo).integridade,'ok');
+ await criarBackupIdentidadeReal({origem:x.arquivo,destino:x.backup,
+  chaveBackup:x.chaveBackup,autorizado:true});
+ const restaurado=await restaurarBackupIdentidadeReal({origem:x.backup,
+  destino:x.restauro,chaveBackup:x.chaveBackup,autorizado:true});
+ assert.equal(restaurado.integridadeSQLite,'ok');
+ const db=new DatabaseSync(x.restauro,{readOnly:true});
+ try{
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM akitemm_produto_curtidas')
+   .get().n,2);
+  assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
+ }finally{db.close();}
+});
+
 test('snapshot cifrado do SQLite WAL e restauração isolada preservam contas e revogam cookies',async t=>{
  const x=fixture(t);
  const a=await cadastrar(x,'Ana','ana@example.invalid','52998224725');
