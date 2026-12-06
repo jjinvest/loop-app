@@ -69,7 +69,7 @@
     },
     {
       "path": "src/laboratorio/loja-cliente-demo.css",
-      "sha": "44753cf86d7d61f6a23bbada6aab3bd039a155c4"
+      "sha": "a01c60553fd21affc58f45a740ca793b8a67fbb2"
     },
     {
       "path": "src/laboratorio/loja-cliente-demo.html",
@@ -147,5 +147,9 @@
     "26/11/2026: proprietário autorizou reduzir de 20 para 10 lugares visíveis antes da rolagem interna nas filas A/B do computador, igual ao celular; preservar bolas, números, ordem, demais elementos e funcionamento.",
     "03/12/2026: o proprietário aprovou o desenho da catraca: preservar a distribuição e paleta; rótulos 1–6 e CENTRO externos ao encaixe; bola original interna a 78%, com número/nick e identidade/cor preservados ao mover; indicações permanecem nas filas. Atualizados exclusivamente os hashes do HTML do tabuleiro e do CSS correspondente; os demais 22 arquivos congelados permanecem iguais.",
     "03/12/2026: revisão visual expressamente autorizada para navegação e atalhos responsivos da Central real do Administrador; alteração CSS limitada a seletores .central-admin-* e sem mudanças visuais nas telas de Cliente, Operador e Visitante. Hash renovado exclusivamente para src/candidato/escritorio-admin-candidato-ui.css após revisão de escopo e validação Chromium em desktop e celular."
+  ],
+  "autorizacaoAtual": "undefined 06/12/2026: Etapa 7 solicitada pelo proprietário, ajuste estritamente localizado no detalhe do produto AKITEMM: ícone × de exclusão de foto somente para Operador autenticado; alvos visuais/táteis aprovados como 22/44 px. Renovada apenas a referência SHA do CSS desta loja; os demais 23 arquivos visuais permanecem congelados.",
+  "renovacoesAutorizadas": [
+    "06/12/2026: Etapa 7 solicitada pelo proprietário, ajuste estritamente localizado no detalhe do produto AKITEMM: ícone × de exclusão de foto somente para Operador autenticado; alvos visuais/táteis aprovados como 22/44 px. Renovada apenas a referência SHA do CSS desta loja; os demais 23 arquivos visuais permanecem congelados."
   ]
 }

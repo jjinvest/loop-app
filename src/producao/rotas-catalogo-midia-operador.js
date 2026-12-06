@@ -573,7 +573,7 @@ function montarRotasCatalogoMidiaOperador({
     });
     const fotos=catalogoMidia.fotos.listar(id).fotos.map(f=>({
      posicao:f.posicao,versao:f.versao,mime:f.mime,bytes:f.bytes,
-     url:urlFoto(id,f.posicao)
+     url:'/api/loja/produtos/'+id+'/foto/'+f.posicao
     }));
     return res.json({produtoId:id,posicao,excluida:removida.excluida,
      versao:removida.versao,fotos,

@@ -127,6 +127,7 @@ test('exclusao de foto exige Operador e CSRF, preserva produto e historico e per
  const resultado=await removida.json();
  assert.equal(resultado.excluida,true);assert.equal(resultado.produtoId,produto.id);
  assert.equal(resultado.fotoPrincipal.posicao,2);
+ assert.equal(resultado.fotoPrincipal.url,'/api/loja/produtos/'+produto.id+'/foto/2');
  assert.deepEqual(resultado.fotos.map(f=>f.posicao),[2]);
  assert.equal((await fetch(base+'/foto/1',{headers:{'x-perfil':'operador'}})).status,404);
  assert.equal((await fetch(base+'/foto/2',{headers:{'x-perfil':'operador'}})).status,200);
